@@ -3,7 +3,12 @@
 ## Unreleased
 
 - Added translations for every language Craft ships with. ([#248](https://github.com/craftcms/shopify/pull/248))
+- Bulk operation processing jobs are now retried up to three times. ([#242](https://github.com/craftcms/shopify/issues/242))
+- Added `craft\shopify\jobs\ProcessBulkOperationData::MAX_ATTEMPTS`.
+- Added `craft\shopify\services\BulkOperations::failProcessingBulkOperation()`.
 - Fixed a bug where some control panel strings couldn’t be translated. ([#248](https://github.com/craftcms/shopify/pull/248))
+- Fixed a bug where a failed bulk operation processing job blocked the sync queue for 24 hours. ([#242](https://github.com/craftcms/shopify/issues/242))
+- Fixed a bug where a finished bulk operation could block the sync queue for 24 hours. ([#242](https://github.com/craftcms/shopify/issues/242))
 
 ## 8.3.1 - 2026-11-17
 
@@ -114,6 +119,14 @@ See [Upgrading](https://github.com/craftcms/shopify/blob/8.x/README.md#upgrading
 - Removed the `shopify/shopify-api` Composer dependency.
 - Fixed a bug where validation errors for the “Context Pricing Countries” setting weren’t displaying correctly.
 - Fixed a bug where `inventory_levels/update` webhooks weren’t triggering a product sync.
+
+## 7.5.0 - 2026-11-30
+
+- Bulk operation processing jobs are now retried up to three times. ([#242](https://github.com/craftcms/shopify/issues/242))
+- Added `craft\shopify\jobs\ProcessBulkOperationData::MAX_ATTEMPTS`.
+- Added `craft\shopify\services\BulkOperations::failProcessingBulkOperation()`.
+- Fixed a bug where a failed bulk operation processing job blocked the sync queue for 24 hours. ([#242](https://github.com/craftcms/shopify/issues/242))
+- Fixed a bug where a finished bulk operation could block the sync queue for 24 hours. ([#242](https://github.com/craftcms/shopify/issues/242))
 
 ## 7.4.1 - 2026-11-17
 
