@@ -1,6 +1,6 @@
 # Release Notes for Shopify
 
-## Unreleased
+## 7.5.0 - 2026-11-30
 
 - Bulk operation processing jobs are now retried up to three times. ([#242](https://github.com/craftcms/shopify/issues/242))
 - Added `craft\shopify\jobs\ProcessBulkOperationData::MAX_ATTEMPTS`.
