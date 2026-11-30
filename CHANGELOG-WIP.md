@@ -80,3 +80,5 @@
 - The Shopify GraphQL object types now extend `CraftCms\Cms\Gql\Types\ObjectType`.
 - `CraftCms\Shopify\Gql\Interfaces\Elements\Product::getType()` no longer accepts a `$fields` argument.
 - `CraftCms\Shopify\Gql\Types\Generators\ProductType::generateTypes()` now returns `CraftCms\Cms\Gql\Types\ObjectType` objects.
+- Renamed `craft\shopify\fields\Products` to `CraftCms\Shopify\Product\Fields\Products`, which now extends `CraftCms\Cms\Field\BaseRelationField`. The old class name is a deprecated alias.
+- Renamed `craft\shopify\linktypes\Product` to `CraftCms\Shopify\Product\LinkTypes\ProductLinkType`, which now extends `CraftCms\Cms\Field\LinkTypes\BaseElementLinkType`. The old class name is a deprecated alias.

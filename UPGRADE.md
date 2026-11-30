@@ -402,6 +402,19 @@ Event::listen(function(GqlTypeFieldsResolving $event): void {
 
 The product queries’ element arguments now come from Craft’s element query params for products, so their descriptions say “Shopify products” instead of “elements”. Products have no drafts, so the draft arguments (`drafts`, `draftOf` and so on) still never match a product. They’re kept for schemas that can query drafts, so existing queries that pass them keep working.
 
+### Products field and product link type
+
+The Shopify Products field and the product link type for Link fields extend Craft 6’s relation field and element link type, and have new names:
+
+| Before | After |
+| --- | --- |
+| `craft\shopify\fields\Products` | `CraftCms\Shopify\Product\Fields\Products` |
+| `craft\shopify\linktypes\Product` | `CraftCms\Shopify\Product\LinkTypes\ProductLinkType` |
+
+The old names are deprecated aliases. `php artisan craft:up` renames the field type stored in the database and project config, so existing Products fields keep their settings, selection conditions and related products. Link fields store the link type by its ID (`shopifyproduct`), which hasn’t changed.
+
+The field’s settings screen and product select input are Craft 6’s, as for Entries fields. In GraphQL, a Products field’s query complexity now also counts each `relatedTo*` argument, as Craft’s relation fields do.
+
 ### Feed Me
 
 The Feed Me integration is untested on Craft 6, and will be updated once Feed Me supports Craft 6.

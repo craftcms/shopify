@@ -7,61 +7,12 @@
 
 namespace craft\shopify\fields;
 
-use Craft;
-use craft\fields\BaseRelationField;
-use craft\helpers\Gql;
-use CraftCms\Shopify\Gql\Arguments\Elements\Product as ProductArguments;
-use CraftCms\Shopify\Gql\Interfaces\Elements\Product as ProductInterface;
-use CraftCms\Shopify\Gql\Resolvers\Elements\Product as ProductResolver;
-use CraftCms\Shopify\Product\Elements\Product;
-use GraphQL\Type\Definition\Type;
+/** @deprecated in 9.0.0. Use {@see \CraftCms\Shopify\Product\Fields\Products} instead. */
+class_alias(\CraftCms\Shopify\Product\Fields\Products::class, 'craft\shopify\fields\Products');
 
-/**
- * Class Shopify Product Field
- *
- * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
- * @since 3.0
- *
- * @property-read array $contentGqlType
- */
-class Products extends BaseRelationField
-{
-    /**
-     * @inheritdoc
-     */
-    public static function displayName(): string
+/** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
+if (false) {
+    class Products extends \CraftCms\Shopify\Product\Fields\Products
     {
-        return Craft::t('shopify', 'Shopify Products');
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public static function defaultSelectionLabel(): string
-    {
-        return Craft::t('shopify', 'Add a product');
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public static function elementType(): string
-    {
-        return Product::class;
-    }
-
-    /**
-     * @inheritdoc
-     * @since 7.1.0
-     */
-    public function getContentGqlType(): Type|array
-    {
-        return [
-            'name' => $this->handle,
-            'type' => Type::listOf(ProductInterface::getType()),
-            'args' => ProductArguments::getArguments(),
-            'resolve' => ProductResolver::class . '::resolve',
-            'complexity' => Gql::eagerLoadComplexity(),
-        ];
     }
 }

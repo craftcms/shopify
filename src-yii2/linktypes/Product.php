@@ -7,30 +7,12 @@
 
 namespace craft\shopify\linktypes;
 
-use craft\fields\linktypes\BaseElementLinkType;
-use CraftCms\Shopify\Product\Elements\Product as ProductElement;
+/** @deprecated in 9.0.0. Use {@see \CraftCms\Shopify\Product\LinkTypes\ProductLinkType} instead. */
+class_alias(\CraftCms\Shopify\Product\LinkTypes\ProductLinkType::class, 'craft\shopify\linktypes\Product');
 
-/**
- * Shopify Product link type.
- *
- * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
- * @since 5.3.0
- */
-class Product extends BaseElementLinkType
-{
-    /**
-     * @inheritdoc
-     */
-    protected static function elementType(): string
+/** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
+if (false) {
+    class Product extends \CraftCms\Shopify\Product\LinkTypes\ProductLinkType
     {
-        return ProductElement::class;
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public static function displayName(): string
-    {
-        return ProductElement::lowerDisplayName();
     }
 }
