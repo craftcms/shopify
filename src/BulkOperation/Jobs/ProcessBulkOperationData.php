@@ -17,12 +17,21 @@ use CraftCms\Shopify\Product\Products;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Override;
+use Throwable;
 
 /**
  * Processes the data from a completed bulk operation.
  */
 class ProcessBulkOperationData extends BatchedJob
 {
+    /**
+     * How many times a batch is attempted before the job fails. Items are saved by their Shopify ID,
+     * so a retried batch updates whatever the failed attempt already saved.
+     */
+    public const MAX_ATTEMPTS = 3;
+
+    public int $tries = self::MAX_ATTEMPTS;
+
     /**
      * Where the data file is kept between batches. Set when the first batch downloads it.
      */
@@ -160,6 +169,15 @@ class ProcessBulkOperationData extends BatchedJob
 
         // Otherwise, start the next queued bulk op on Shopify if there is one
         $bulkOperations->nextBulkOperation();
+    }
+
+    /**
+     * Fails the bulk operation once a batch has run out of attempts, including when its worker died.
+     * Otherwise the operation stays `processing`, which blocks the sync queue until it’s failed as stuck.
+     */
+    public function failed(?Throwable $e): void
+    {
+        app(BulkOperations::class)->failProcessingBulkOperation($this->bulkOperationShopifyGid);
     }
 
     /**
