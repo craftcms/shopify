@@ -7,79 +7,12 @@
 
 namespace craft\shopify\gql\types;
 
-use Craft;
-use craft\gql\base\ObjectType;
-use craft\gql\GqlEntityRegistry;
-use GraphQL\Type\Definition\Type;
+/** @deprecated in 9.0.0. Use {@see \CraftCms\Shopify\Gql\Types\Option} instead. */
+class_alias(\CraftCms\Shopify\Gql\Types\Option::class, 'craft\shopify\gql\types\Option');
 
-/**
- * Class Option
- *
- * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
- * @since 7.1.0
- */
-class Option extends ObjectType
-{
-    /**
-     * @return string
-     */
-    public static function getName(): string
+/** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
+if (false) {
+    class Option extends \CraftCms\Shopify\Gql\Types\Option
     {
-        return 'ShopifyOption';
-    }
-
-    public static function getType(): Type
-    {
-        if ($type = GqlEntityRegistry::getEntity(self::getName())) {
-            return $type;
-        }
-
-        return GqlEntityRegistry::createEntity(self::getName(), new self([
-            'name' => static::getName(),
-            'fields' => self::class . '::getFieldDefinitions',
-            'description' => '',
-        ]));
-    }
-
-    public static function getFieldDefinitions(): array
-    {
-        return Craft::$app->getGql()->prepareFieldDefinitions([
-            'id' => [
-                'name' => 'id',
-                'type' => Type::string(),
-            ],
-            'name' => [
-                'name' => 'name',
-                'type' => Type::string(),
-            ],
-            'position' => [
-                'name' => 'position',
-                'type' => Type::int(),
-            ],
-            'values' => [
-                'name' => 'values',
-                'type' => Type::listOf(Type::string()),
-            ],
-            'optionValues' => [
-                'name' => 'optionValues',
-                'type' => Type::listOf(GqlEntityRegistry::getOrCreate('ShopifyOptionOptionValue', fn() => new \GraphQL\Type\Definition\ObjectType([
-                    'name' => 'ShopifyOptionOptionValue',
-                    'fields' => [
-                        'id' => [
-                            'name' => 'id',
-                            'type' => Type::string(),
-                        ],
-                        'name' => [
-                            'name' => 'name',
-                            'type' => Type::string(),
-                        ],
-                        'hasVariants' => [
-                            'name' => 'hasVariants',
-                            'type' => Type::boolean(),
-                        ],
-                    ],
-                ]))),
-            ],
-        ], self::getName());
     }
 }

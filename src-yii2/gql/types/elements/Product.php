@@ -7,37 +7,12 @@
 
 namespace craft\shopify\gql\types\elements;
 
-use craft\gql\types\elements\Element as ElementType;
-use craft\shopify\gql\interfaces\elements\Product as ProductInterface;
-use GraphQL\Type\Definition\ResolveInfo;
+/** @deprecated in 9.0.0. Use {@see \CraftCms\Shopify\Gql\Types\Elements\Product} instead. */
+class_alias(\CraftCms\Shopify\Gql\Types\Elements\Product::class, 'craft\shopify\gql\types\elements\Product');
 
-/**
- * Class Product
- *
- * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
- * @since 7.1.0
- */
-class Product extends ElementType
-{
-    /**
-     * @inheritdoc
-     */
-    public function __construct(array $config)
+/** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
+if (false) {
+    class Product extends \CraftCms\Shopify\Gql\Types\Elements\Product
     {
-        $config['interfaces'] = [
-            ProductInterface::getType(),
-        ];
-
-        parent::__construct($config);
-    }
-
-    protected function resolve(mixed $source, array $arguments, mixed $context, ResolveInfo $resolveInfo): mixed
-    {
-        $fieldName = $resolveInfo->fieldName;
-        return match ($fieldName) {
-            // @TODO remove this when the conflict in (https://github.com/craftcms/cms/blob/7b889521442ef68be39edf52b55f4747da722e94/src/gql/ElementQueryConditionBuilder.php#L290-L321) is resolved
-            'variants' => $source->getVariants(),
-            default => parent::resolve($source, $arguments, $context, $resolveInfo),
-        };
     }
 }

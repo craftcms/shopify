@@ -350,7 +350,57 @@ The old registry class forwards its static methods to the new one, and the old h
 
 ### GraphQL
 
-`craft\shopify\gql\types\generators\ProductType::generateTypes()` returns `GraphQL\Type\Definition\ObjectType` objects instead of `craft\gql\base\ObjectType` objects. The GraphQL schema itself is unchanged.
+The `shopifyProducts`, `shopifyProduct` and `shopifyProductCount` queries, their arguments and fields, and the “Shopify Products › View products” schema scope (`ShopifyProduct:read`) work as before. Existing schemas and tokens don’t need to change.
+
+The GraphQL classes are built on Craft 6’s GraphQL classes, and have new names:
+
+| Before | After |
+| --- | --- |
+| `craft\shopify\gql\arguments\elements\Product` | `CraftCms\Shopify\Gql\Arguments\Elements\Product` |
+| `craft\shopify\gql\interfaces\elements\Product` | `CraftCms\Shopify\Gql\Interfaces\Elements\Product` |
+| `craft\shopify\gql\queries\Product` | `CraftCms\Shopify\Gql\Queries\Product` |
+| `craft\shopify\gql\resolvers\elements\Product` | `CraftCms\Shopify\Gql\Resolvers\Elements\Product` |
+| `craft\shopify\gql\types\elements\Product` | `CraftCms\Shopify\Gql\Types\Elements\Product` |
+| `craft\shopify\gql\types\generators\ProductType` | `CraftCms\Shopify\Gql\Types\Generators\ProductType` |
+| `craft\shopify\gql\types\Image` | `CraftCms\Shopify\Gql\Types\Image` |
+| `craft\shopify\gql\types\Metafield` | `CraftCms\Shopify\Gql\Types\Metafield` |
+| `craft\shopify\gql\types\Option` | `CraftCms\Shopify\Gql\Types\Option` |
+| `craft\shopify\gql\types\Variant` | `CraftCms\Shopify\Gql\Types\Variant` |
+
+The old names are deprecated aliases. The object types extend `CraftCms\Cms\Gql\Types\ObjectType` instead of `craft\gql\base\ObjectType`, and `ProductType::generateTypes()` returns `CraftCms\Cms\Gql\Types\ObjectType` objects. `ShopifyProductInterface::getType()` no longer accepts a `$fields` argument, and its `resolveType` callback is `resolveElementTypeName()`, which adds the `gqlTypePrefix`.
+
+To add fields to the product and other Shopify types, listen for Craft’s `GqlTypeFieldsResolving` event instead of `TypeManager::EVENT_DEFINE_GQL_TYPE_FIELDS`:
+
+Before:
+
+```php
+use craft\events\DefineGqlTypeFieldsEvent;
+use craft\gql\TypeManager;
+use craft\shopify\elements\Product;
+use yii\base\Event;
+
+Event::on(TypeManager::class, TypeManager::EVENT_DEFINE_GQL_TYPE_FIELDS, function(DefineGqlTypeFieldsEvent $event) {
+    if ($event->typeName === Product::GQL_TYPE_NAME) {
+        $event->fields['myField'] = [/* ... */];
+    }
+});
+```
+
+After:
+
+```php
+use CraftCms\Cms\Gql\Events\GqlTypeFieldsResolving;
+use CraftCms\Shopify\Product\Elements\Product;
+use Illuminate\Support\Facades\Event;
+
+Event::listen(function(GqlTypeFieldsResolving $event): void {
+    if ($event->typeName === Product::GQL_TYPE_NAME) {
+        $event->fields['myField'] = [/* ... */];
+    }
+});
+```
+
+The product queries’ element arguments now come from Craft’s element query params for products, so their descriptions say “Shopify products” instead of “elements”. Products have no drafts, so the draft arguments (`drafts`, `draftOf` and so on) still never match a product. They’re kept for schemas that can query drafts, so existing queries that pass them keep working.
 
 ### Feed Me
 
