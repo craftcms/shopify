@@ -39,10 +39,8 @@ return new class() extends Migration {
         }
     }
 
+    /** Fields created since the upgrade can’t be told apart from migrated ones. */
     public function down(): void
     {
-        DB::table(CraftTable::FIELDS)
-            ->where('type', Products::class)
-            ->update(['type' => self::OLD_TYPE]);
     }
 };
