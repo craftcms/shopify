@@ -1,6 +1,6 @@
 # Release Notes for Shopify
 
-## Unreleased
+## 8.4.0 - 2026-11-30
 
 - Added translations for every language Craft ships with. ([#248](https://github.com/craftcms/shopify/pull/248))
 - Bulk operation processing jobs are now retried up to three times. ([#242](https://github.com/craftcms/shopify/issues/242))
