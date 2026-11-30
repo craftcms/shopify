@@ -18,6 +18,8 @@ use CraftCms\Shopify\BulkOperation\Models\BulkOperation;
  */
 class ProcessBulkOperationData extends BaseJob
 {
+    public const MAX_ATTEMPTS = ProcessBulkOperationDataJob::MAX_ATTEMPTS;
+
     public string $bulkOperationShopifyGid = '';
 
     public string $dataUrl = '';
