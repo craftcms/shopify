@@ -13,8 +13,6 @@ use craft\shopify\fieldlayoutelements\MetafieldsField;
 use craft\shopify\fieldlayoutelements\OptionsField;
 use craft\shopify\fieldlayoutelements\VariantsField;
 use craft\shopify\fields\Products as ProductsField;
-use craft\shopify\gql\interfaces\elements\Product as GqlProductInterface;
-use craft\shopify\gql\queries\Product as GqlProductQueries;
 use craft\shopify\linktypes\Product as ProductLinkType;
 use craft\shopify\utilities\Sync;
 use CraftCms\Cms\Cp\Data\NavItem;
@@ -38,6 +36,8 @@ use CraftCms\Shopify\Console\Commands\SyncProductsCommand;
 use CraftCms\Shopify\Database\Table;
 use CraftCms\Shopify\GarbageCollection\Actions\DeleteRemovedProducts;
 use CraftCms\Shopify\GarbageCollection\Actions\PurgeBulkOperations;
+use CraftCms\Shopify\Gql\Interfaces\Elements\Product as GqlProductInterface;
+use CraftCms\Shopify\Gql\Queries\Product as GqlProductQueries;
 use CraftCms\Shopify\Product\Elements\Product;
 use CraftCms\Shopify\Product\Policies\ProductPolicy;
 use CraftCms\Shopify\Product\Products;
@@ -143,7 +143,7 @@ class Plugin extends BasePlugin
 
         Event::listen(function(GqlSchemaComponentsResolving $event): void {
             $event->queries[t('Shopify Products', category: 'shopify')] = [
-                (new Product())->getGqlTypeName() . ':read' => ['label' => t('View products', category: 'shopify')],
+                Product::GQL_TYPE_NAME . ':read' => ['label' => t('View products', category: 'shopify')],
             ];
         });
 

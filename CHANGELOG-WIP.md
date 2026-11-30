@@ -16,6 +16,7 @@
 - Syncing products from Shopify no longer creates a revision of each product.
 - Fixed a bug where garbage collection never deleted products that had been removed from Shopify.
 - Fixed a SQL error when the product index was sorted by Variants or Shopify Edit. They’re no longer sort options.
+- Fixed a bug where GraphQL queries returned `null` for products when the `gqlTypePrefix` config setting was set.
 
 ### Extensibility
 
@@ -54,7 +55,6 @@
 - Removed `craft\shopify\services\Api::EVENT_DEFINE_PRODUCT_GQL_FIELDS`.
 - Removed `craft\shopify\services\Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT`.
 - `CraftCms\Shopify\Product\Queries\ProductQuery::statusCondition()` now returns a `Closure`.
-- `craft\shopify\gql\types\generators\ProductType::generateTypes()` now returns `GraphQL\Type\Definition\ObjectType` objects.
 - `CraftCms\Shopify\BulkOperation\BulkOperations::queueNextBulkOperation()` no longer returns `false` when the processing job can’t be queued.
 - Removed `craft\shopify\elements\Product::init()`, `prepareEditScreen()`, `getSidebarHtml()`, `hasContent()`, `canView()`, `canSave()`, `canDelete()` and `canCreateDrafts()`.
 - Removed `craft\shopify\elements\Product::searchableAttributes()`. `CraftCms\Shopify\Product\Elements\Product::defineSearchableAttributes()` is overridden instead.
@@ -76,3 +76,7 @@
 - Renamed `craft\shopify\webhooks\WebhookRegistry` to `CraftCms\Shopify\Webhook\WebhookRegistry`, which is now a singleton with instance methods. The old class is deprecated, and forwards its static methods to the new one.
 - Renamed `craft\shopify\handlers\Webhook` to `CraftCms\Shopify\Webhook\WebhookHandler`, which now takes the Shopify services as constructor arguments. The old class name is a deprecated alias.
 - Renamed `craft\shopify\enums\WebhookTopics` to `CraftCms\Shopify\Webhook\Enums\WebhookTopics`. The old enum name is a deprecated alias.
+- Renamed the `craft\shopify\gql` classes to `CraftCms\Shopify\Gql`, which now extend Craft 6’s GraphQL classes. The old class names are deprecated aliases.
+- The Shopify GraphQL object types now extend `CraftCms\Cms\Gql\Types\ObjectType`.
+- `CraftCms\Shopify\Gql\Interfaces\Elements\Product::getType()` no longer accepts a `$fields` argument.
+- `CraftCms\Shopify\Gql\Types\Generators\ProductType::generateTypes()` now returns `CraftCms\Cms\Gql\Types\ObjectType` objects.

@@ -687,47 +687,42 @@ Craft uses dedicated field names and types for argument inputs, so the above sin
 
 GraphQL is inherently strictly “typed,” which means that the arbitrary shape of Products’ `data` attribute is not selectable or navigable.
 
-If you wish to expose [additional fields](#craftshopifyservicesapievent_define_product_gql_fields) you have synchronized from the API, they must be added as Craft builds the product element schema:
+If you wish to expose [additional fields](#craftcmsshopifyapieventsproductgqlfieldsresolving) you have synchronized from the API, they must be added as Craft builds the product element schema:
 
 ```php
-use craft\base\Event;
-use craft\events\DefineGqlTypeFieldsEvent;
-use craft\gql\TypeManager;
-use craft\shopify\elements\Product;
+use CraftCms\Cms\Gql\Events\GqlTypeFieldsResolving;
+use CraftCms\Shopify\Product\Elements\Product;
 use GraphQL\Type\Definition\Type;
+use Illuminate\Support\Facades\Event;
 
-Event::on(
-    TypeManager::class,
-    TypeManager::EVENT_DEFINE_GQL_TYPE_FIELDS,
-    function(DefineGqlTypeFieldsEvent $event) {
-        // Exit early unless it’s the “type” definition we want to modify:
-        if ($event->typeName !== Product::GQL_TYPE_NAME) {
-            return;
-        }
-
-        // Register a new field that can resolve the supplemental `data`:
-        $event->fields['shopifyCategory'] = [
-            'name' => 'shopifyCategory',
-            'type' => Type::string(),
-            'description' => 'The Shopify “Standard Product Taxonomy” name.',
-            'resolve' => function(Product $source) {
-                return $source->getData()['category']['name'] ?? null;
-            },
-        ];
+Event::listen(function(GqlTypeFieldsResolving $event): void {
+    // Exit early unless it’s the “type” definition we want to modify:
+    if ($event->typeName !== Product::GQL_TYPE_NAME) {
+        return;
     }
-)
+
+    // Register a new field that can resolve the supplemental `data`:
+    $event->fields['shopifyCategory'] = [
+        'name' => 'shopifyCategory',
+        'type' => Type::string(),
+        'description' => 'The Shopify “Standard Product Taxonomy” name.',
+        'resolve' => function(Product $source) {
+            return $source->getData()['category']['name'] ?? null;
+        },
+    ];
+});
 ```
 
 As long as you keep your “resolver” in sync with your additional selections, you should be able to pass through those values.
-The same strategy can be used to decorate other [built-in types](https://github.com/craftcms/shopify/tree/7.x/src/gql/types/) for images, metafields, options, and variants.
-You can alter multiple types in a single `EVENT_DEFINE_GQL_TYPE_FIELDS` handler:
+The same strategy can be used to decorate other [built-in types](https://github.com/craftcms/shopify/tree/9.x/src/Gql/Types/) for images, metafields, options, and variants.
+You can alter multiple types in a single `GqlTypeFieldsResolving` listener:
 
 ```php
-if ($event->typeName === \craft\shopify\elements\Product::GQL_TYPE_NAME) {
+if ($event->typeName === \CraftCms\Shopify\Product\Elements\Product::GQL_TYPE_NAME) {
     // Manipulate product element fields...
 }
 
-if ($event->typeName === \craft\shopify\gql\types\Image::getName()) {
+if ($event->typeName === \CraftCms\Shopify\Gql\Types\Image::getName()) {
     // Manipulate fields on "image" objects...
 }
 ```

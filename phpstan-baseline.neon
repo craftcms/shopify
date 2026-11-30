@@ -37,54 +37,6 @@ parameters:
 			path: src-yii2/enums/BulkOperationStatus.php
 
 		-
-			message: '#^Call to an undefined method yii\\console\\Application\|yii\\web\\Application\<yii\\web\\IdentityInterface\>\:\:getGql\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/gql/arguments/elements/Product.php
-
-		-
-			message: '#^Call to an undefined method yii\\console\\Application\|yii\\web\\Application\<yii\\web\\IdentityInterface\>\:\:getGql\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/gql/interfaces/elements/Product.php
-
-		-
-			message: '#^Call to an undefined method yii\\console\\Application\|yii\\web\\Application\<yii\\web\\IdentityInterface\>\:\:getGql\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/gql/types/Image.php
-
-		-
-			message: '#^Call to an undefined method yii\\console\\Application\|yii\\web\\Application\<yii\\web\\IdentityInterface\>\:\:getGql\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/gql/types/Metafield.php
-
-		-
-			message: '#^Call to an undefined method yii\\console\\Application\|yii\\web\\Application\<yii\\web\\IdentityInterface\>\:\:getGql\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/gql/types/Option.php
-
-		-
-			message: '#^Call to an undefined method yii\\console\\Application\|yii\\web\\Application\<yii\\web\\IdentityInterface\>\:\:getGql\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/gql/types/Variant.php
-
-		-
-			message: '#^Call to an undefined method yii\\console\\Application\|yii\\web\\Application\<yii\\web\\IdentityInterface\>\:\:getFields\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/gql/types/generators/ProductType.php
-
-		-
-			message: '#^Call to an undefined method yii\\console\\Application\|yii\\web\\Application\<yii\\web\\IdentityInterface\>\:\:getGql\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/gql/types/generators/ProductType.php
-
-		-
 			message: '#^Call to an undefined method yii\\base\\View\:\:registerAssetBundle\(\)\.$#'
 			identifier: method.notFound
 			count: 1
