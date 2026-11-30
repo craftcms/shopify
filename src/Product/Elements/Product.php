@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\Product\Elements;
 
-use craft\shopify\collections\VariantCollection;
-use craft\shopify\fieldlayoutelements\MetafieldsField;
-use craft\shopify\fieldlayoutelements\OptionsField;
-use craft\shopify\fieldlayoutelements\VariantsField;
-use craft\shopify\models\Variant;
 use CraftCms\Cms\Cp\Data\ActionItem;
 use CraftCms\Cms\Element\Conditions\Contracts\ElementConditionInterface;
 use CraftCms\Cms\Element\Element;
@@ -21,7 +16,12 @@ use CraftCms\Cms\Support\Url;
 use CraftCms\Shopify\Api\Api;
 use CraftCms\Shopify\Helpers\Metafield as MetafieldHelper;
 use CraftCms\Shopify\Helpers\Product as ProductHelper;
+use CraftCms\Shopify\Product\Collections\VariantCollection;
 use CraftCms\Shopify\Product\Conditions\ProductCondition;
+use CraftCms\Shopify\Product\Data\Variant;
+use CraftCms\Shopify\Product\FieldLayoutElements\MetafieldsField;
+use CraftCms\Shopify\Product\FieldLayoutElements\OptionsField;
+use CraftCms\Shopify\Product\FieldLayoutElements\VariantsField;
 use CraftCms\Shopify\Product\Models\Product as ProductRecord;
 use CraftCms\Shopify\Product\Products;
 use CraftCms\Shopify\Product\Queries\ProductQuery;

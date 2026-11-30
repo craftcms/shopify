@@ -328,7 +328,7 @@ In addition to the standard [element](https://craftcms.com/docs/5.x/system/eleme
 | `metaFields`                             | [Metafields](https://shopify.dev/docs/api/admin-graphql/2026-01/objects/Metafield) associated with the product.                                                                                       | `Array`   |
 | `images`                                 | Images (or “Media”) attached to the product in Shopify. The complete [MediaImage](https://shopify.dev/docs/api/admin-graphql/2026-01/objects/MediaImage) objects are stored in Craft.                 | `Array`   |
 | `options`                                | [ProductOption](https://shopify.dev/docs/api/admin-graphql/2026-01/objects/ProductOption) objects, as configured in Shopify. Each option has a `name`, `position`, and an array of in-use `values`.   | `Array`   |
-| `defaultVariant` (and `cheapestVariant`) | The first known (or cheapest) variant belonging to the product. This is one of the few ancillary resources that we make available as a model (`craft\shopify\models\Variant`).                        | `Variant` |
+| `defaultVariant` (and `cheapestVariant`) | The first known (or cheapest) variant belonging to the product. This is one of the few ancillary resources that we make available as an object (`CraftCms\Shopify\Product\Data\Variant`).                        | `Variant` |
 | `createdAt`                              | When the product was created in your Shopify store. (This will almost always be different from the element’s native `dateCreated` property.)                                                          | `DateTime` |
 | `publishedAt`                            | When the product was published in your Shopify store.                                                                                                                                                 | `DateTime` |
 | `updatedAt`                              | When the product was last updated in your Shopify store. (This will almost always be different from the element’s native `dateUpdated` property.)                                                     | `DateTime` |
@@ -428,10 +428,10 @@ For administrators, you can even link directly to the Shopify admin:
 
 Products synchronized from Shopify have a dedicated field layout, which means they support Craft’s full array of [content tools](https://craftcms.com/docs/5.x/system/fields.html). In addition, you may place these read-only native fields anywhere in the layout to customize your authoring experience:
 
-- **Variants:** A static table with variants’ names, SKUs, and prices.
-- **Options:** A list of defined options, their options, and whether any variants exist
+- **Variants:** A static table with variants’ names, SKUs, and prices. Each name links to the variant in Shopify.
+- **Options:** A static table with the product’s options, their values, and whether any variants use each value.
 - **Meta fields:** A static table displaying product meta fields as key-value pairs.
-- **Media:** Displays a list of images attached to the product.
+- **Media:** A static table with the images attached to the product, and their alt text.
 
 The product field layout can be edited by going to **Shopify** → **Settings** → **Products**.
 
@@ -782,7 +782,7 @@ Products don’t have a price, despite what the Shopify UI might imply—instead
 
 You can get an array (or, more accurately, a [collection](https://craftcms.com/docs/5.x/development/collections.html)) of variant objects for a product by accessing `product.variants` or calling [`product.getVariants()`](#productgetvariants). The product element also provides convenience methods for getting the [default](#productgetdefaultvariant) and [cheapest](#productgetcheapestvariant) variants.
 
-- Variants are represented by a _model_ (`craft\shopify\models\Variant`), not an element.
+- Variants are represented by a data object (`CraftCms\Shopify\Product\Data\Variant`), not an element.
 - Their native attributes reflect most of what is available via their corresponding [API object](https://shopify.dev/docs/api/admin-graphql/2026-01/objects/ProductVariant); additional fields may be available within their `data` attribute.
 - Like products, a `metafields` attribute provides access to additional store-defined data;
 

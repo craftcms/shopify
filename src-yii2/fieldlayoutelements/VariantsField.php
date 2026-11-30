@@ -7,91 +7,12 @@
 
 namespace craft\shopify\fieldlayoutelements;
 
-use Craft;
-use craft\fieldlayoutelements\BaseNativeField;
-use craft\helpers\Cp;
-use craft\helpers\Html;
-use CraftCms\Cms\Element\Contracts\ElementInterface;
-use CraftCms\Shopify\Product\Elements\Product;
-use yii\base\InvalidArgumentException;
+/** @deprecated in 9.0.0. Use {@see \CraftCms\Shopify\Product\FieldLayoutElements\VariantsField} instead. */
+class_alias(\CraftCms\Shopify\Product\FieldLayoutElements\VariantsField::class, 'craft\shopify\fieldlayoutelements\VariantsField');
 
-/**
- * VariantsField represents a Variants field that can be included within a product’s product field layout designer.
- *
- * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
- * @since 7.0.0
- */
-class VariantsField extends BaseNativeField
-{
-    /**
-     * @inheritdoc
-     */
-    public string $attribute = 'variants';
-
-    /**
-     * @inheritdoc
-     */
-    public function hasCustomWidth(): bool
+/** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
+if (false) {
+    class VariantsField extends \CraftCms\Shopify\Product\FieldLayoutElements\VariantsField
     {
-        return false;
-    }
-
-    /**
-     * @inheritdoc
-     */
-    protected function defaultLabel(?ElementInterface $element = null, bool $static = false): ?string
-    {
-        return Craft::t('shopify', 'Variants');
-    }
-
-    /**
-     * @inheritdoc
-     */
-    protected function inputHtml(?ElementInterface $element = null, bool $static = false): ?string
-    {
-        if (!$element instanceof Product) {
-            throw new InvalidArgumentException(__CLASS__ . ' can only be used in product field layouts.');
-        }
-
-        $variants = $element->getVariants();
-        $variantRows = [];
-
-        $cols = [
-            'title' => ['heading' => Craft::t('shopify', 'Variant'), 'type' => 'html'],
-            'sku' => ['heading' => Craft::t('shopify', 'SKU'), 'type' => 'html'],
-            'price' => ['heading' => Craft::t('shopify', 'Price'), 'type' => 'html'],
-        ];
-
-        foreach ($variants as $variant) {
-            $link = sprintf('%s/variants/%s', $element->getShopifyEditUrl(), $variant->shopifyId);
-
-            $title = $variant->title;
-            $sku = $variant->sku;
-            $price = $variant->price;
-
-            $variantRows[] = [
-                'title' => Html::a(Html::encode($title), $link, [
-                    'aria-label' => Craft::t('shopify', 'Edit variant {title} on Shopify', ['title' => $title]),
-                    'target' => '_blank',
-                    'class' => '',
-                ]),
-                'sku' => Html::tag('code', $sku),
-                'price' => $price,
-            ];
-        }
-
-        if (empty($variantRows)) {
-            return Html::beginTag('div', ['class' => 'zilch']) .
-                    Html::tag('p', Craft::t('shopify', 'This product has no variants.')) .
-                Html::endTag('div');
-        }
-
-        return Cp::editableTableHtml([
-            'id' => $this->id(),
-            'name' => $this->baseInputName(),
-            'cols' => $cols,
-            'rows' => $variantRows,
-            'static' => true,
-        ]);
     }
 }

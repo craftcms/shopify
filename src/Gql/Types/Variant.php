@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\Gql\Types;
 
-use craft\shopify\models\Variant as VariantModel;
 use CraftCms\Cms\Gql\GqlEntityRegistry;
 use CraftCms\Cms\Gql\Types\ObjectType;
 use CraftCms\Cms\Support\Facades\Gql;
 use CraftCms\Cms\Support\Json;
+use CraftCms\Shopify\Product\Data\Variant as VariantModel;
 use CraftCms\Shopify\Settings;
 use GraphQL\Type\Definition\Type;
 
