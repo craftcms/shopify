@@ -415,7 +415,29 @@ The old names are deprecated aliases. `php artisan craft:up` renames the field t
 
 The field’s settings screen and product select input are Craft 6’s, as for Entries fields. In GraphQL, a Products field’s query complexity now also counts each `relatedTo*` argument, as Craft’s relation fields do.
 
-### Feed Me
+### Product field layout elements and variants
+
+The Variants, Options, Media and Meta fields elements for the product field layout, and the variant classes, have new names:
+
+| Before | After |
+| --- | --- |
+| `craft\shopify\fieldlayoutelements\VariantsField` | `CraftCms\Shopify\Product\FieldLayoutElements\VariantsField` |
+| `craft\shopify\fieldlayoutelements\OptionsField` | `CraftCms\Shopify\Product\FieldLayoutElements\OptionsField` |
+| `craft\shopify\fieldlayoutelements\MediaField` | `CraftCms\Shopify\Product\FieldLayoutElements\MediaField` |
+| `craft\shopify\fieldlayoutelements\MetafieldsField` | `CraftCms\Shopify\Product\FieldLayoutElements\MetafieldsField` |
+| `craft\shopify\models\Variant` | `CraftCms\Shopify\Product\Data\Variant` |
+| `craft\shopify\collections\VariantCollection` | `CraftCms\Shopify\Product\Collections\VariantCollection` |
+
+The old names are deprecated aliases. `php artisan craft:up` renames the elements stored in the product field layout and in project config (`shopify.productFieldLayout`), and keeps their labels, instructions and positions.
+
+The four elements extend Craft 6’s `BaseNativeField` and render read-only tables with `uiNode()`, instead of HTML from `inputHtml()`. Media now lists each image with its alt text.
+
+`Variant` extends `CraftCms\Cms\Component\Component` instead of Yii’s `Model`, and has no `defineRules()`. Shopify’s variant fields, such as `title`, `sku` and `price`, can still be read as properties, and `isset()`, `array_column()` and Twig’s `column` filter now read them too. `VariantCollection::cheapest()` and `Product::getCheapestVariant()` now return the cheapest variant; before, they returned the first one.
+
+Read Shopify’s `displayName` as a property (`variant.displayName`, or `$variant->data['displayName']` in PHP). Calling it as a method, `variant.displayName()`, now runs `Component::displayName()` and returns `Variant`.
+
+A type hint or `instanceof` check against an old class name only matches once the alias has loaded. Use the new names in your code.
+
 
 The Feed Me integration is untested on Craft 6, and will be updated once Feed Me supports Craft 6.
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\Helpers;
 
-use craft\shopify\models\Variant;
 use CraftCms\Cms\Cp\Html\StatusHtml;
 use CraftCms\Cms\Shared\Enums\Color;
 use CraftCms\Cms\Support\DateTimeHelper;
@@ -13,6 +12,7 @@ use CraftCms\Cms\Support\Html;
 use CraftCms\Cms\Support\Str;
 use CraftCms\Cms\Translation\Formatter;
 use CraftCms\Shopify\Api\Models\ShopifyData;
+use CraftCms\Shopify\Product\Data\Variant;
 use CraftCms\Shopify\Product\Elements\Product as ProductElement;
 use DateTimeInterface;
 

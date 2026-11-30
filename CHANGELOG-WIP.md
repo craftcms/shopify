@@ -17,6 +17,9 @@
 - Fixed a bug where garbage collection never deleted products that had been removed from Shopify.
 - Fixed a SQL error when the product index was sorted by Variants or Shopify Edit. They’re no longer sort options.
 - Fixed a bug where GraphQL queries returned `null` for products when the `gqlTypePrefix` config setting was set.
+- The Variants, Options, Media and Meta fields elements on the product edit screen are now read-only Craft 6 tables. Media now lists each image with its alt text.
+- Fixed a bug where `Product::getCheapestVariant()` returned the first variant rather than the cheapest one.
+- Fixed a bug where Twig’s `column` filter returned empty values for variant properties, such as `product.variants|column('title')`.
 
 ### Extensibility
 
@@ -82,3 +85,6 @@
 - `CraftCms\Shopify\Gql\Types\Generators\ProductType::generateTypes()` now returns `CraftCms\Cms\Gql\Types\ObjectType` objects.
 - Renamed `craft\shopify\fields\Products` to `CraftCms\Shopify\Product\Fields\Products`, which now extends `CraftCms\Cms\Field\BaseRelationField`. The old class name is a deprecated alias.
 - Renamed `craft\shopify\linktypes\Product` to `CraftCms\Shopify\Product\LinkTypes\ProductLinkType`, which now extends `CraftCms\Cms\Field\LinkTypes\BaseElementLinkType`. The old class name is a deprecated alias.
+- Renamed the `craft\shopify\fieldlayoutelements` classes to `CraftCms\Shopify\Product\FieldLayoutElements`, which now extend `CraftCms\Cms\FieldLayout\LayoutElements\BaseNativeField` and render with `uiNode()` instead of `inputHtml()`. The old class names are deprecated aliases.
+- Renamed `craft\shopify\models\Variant` to `CraftCms\Shopify\Product\Data\Variant`, which now extends `CraftCms\Cms\Component\Component`. The old class name is a deprecated alias.
+- Renamed `craft\shopify\collections\VariantCollection` to `CraftCms\Shopify\Product\Collections\VariantCollection`. The old class name is a deprecated alias.

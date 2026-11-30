@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\Product;
 
-use craft\shopify\collections\VariantCollection;
-use craft\shopify\models\Variant;
 use CraftCms\Cms\Element\ElementCaches;
 use CraftCms\Cms\Element\Elements;
 use CraftCms\Cms\Field\Fields;
@@ -17,6 +15,8 @@ use CraftCms\Cms\Support\Str;
 use CraftCms\Shopify\Api\Api;
 use CraftCms\Shopify\Api\Models\ShopifyData;
 use CraftCms\Shopify\BulkOperation\BulkOperations;
+use CraftCms\Shopify\Product\Collections\VariantCollection;
+use CraftCms\Shopify\Product\Data\Variant;
 use CraftCms\Shopify\Product\Elements\Product;
 use CraftCms\Shopify\Product\Events\ProductSyncing;
 use GraphQL\QueryBuilder\QueryBuilder;
