@@ -14,8 +14,8 @@ use craft\feedme\base\FieldInterface;
 use craft\feedme\helpers\DataHelper;
 use craft\feedme\Plugin;
 use craft\helpers\Json;
-use craft\shopify\fields\Products as ProductsField;
 use CraftCms\Shopify\Product\Elements\Product as ProductElement;
+use CraftCms\Shopify\Product\Fields\Products as ProductsField;
 
 /**
  *

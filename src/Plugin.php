@@ -12,8 +12,6 @@ use craft\shopify\fieldlayoutelements\MediaField;
 use craft\shopify\fieldlayoutelements\MetafieldsField;
 use craft\shopify\fieldlayoutelements\OptionsField;
 use craft\shopify\fieldlayoutelements\VariantsField;
-use craft\shopify\fields\Products as ProductsField;
-use craft\shopify\linktypes\Product as ProductLinkType;
 use craft\shopify\utilities\Sync;
 use CraftCms\Cms\Cp\Data\NavItem;
 use CraftCms\Cms\FieldLayout\FieldLayout;
@@ -39,6 +37,8 @@ use CraftCms\Shopify\GarbageCollection\Actions\PurgeBulkOperations;
 use CraftCms\Shopify\Gql\Interfaces\Elements\Product as GqlProductInterface;
 use CraftCms\Shopify\Gql\Queries\Product as GqlProductQueries;
 use CraftCms\Shopify\Product\Elements\Product;
+use CraftCms\Shopify\Product\Fields\Products as ProductsField;
+use CraftCms\Shopify\Product\LinkTypes\ProductLinkType;
 use CraftCms\Shopify\Product\Policies\ProductPolicy;
 use CraftCms\Shopify\Product\Products;
 use CraftCms\Shopify\Product\Queries\ProductQuery;
@@ -60,7 +60,7 @@ class Plugin extends BasePlugin
 {
     public const string PC_PATH_PRODUCT_FIELD_LAYOUTS = 'shopify.productFieldLayout';
 
-    public string $schemaVersion = '9.0.0.2';
+    public string $schemaVersion = '9.0.0.3';
 
     public string $minVersionRequired = '8.2.1';
 
