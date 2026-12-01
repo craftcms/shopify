@@ -533,6 +533,7 @@ Directly query against the product’s status in Shopify.
 ```twig
 {% set archivedProducts = craft.shopifyProducts
   .shopifyStatus('archived')
+  .status(null)
   .all() %}
 ```
 

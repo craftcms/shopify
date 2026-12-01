@@ -1,0 +1,6 @@
+{# Mirrors the README's `#### shopifyStatus` query-param example. #}
+{% set archivedProducts = craft.shopifyProducts
+  .shopifyStatus('archived')
+  .status(null)
+  .all() %}
+{{- archivedProducts|map(p => p.shopifyGid)|join(',') -}}

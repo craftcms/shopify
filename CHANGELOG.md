@@ -1,5 +1,9 @@
 # Release Notes for Shopify
 
+## Unreleased
+
+- Fixed a bug where the `shopifyStatus` product query param was case-sensitive on PostgreSQL.
+
 ## 8.4.0 - 2026-11-30
 
 - Added translations for every language Craft ships with. ([#248](https://github.com/craftcms/shopify/pull/248))
