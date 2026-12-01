@@ -274,6 +274,8 @@ Syncs and webhooks no longer create product revisions. A revision only kept the 
 
 The product edit screen shows the Shopify details in the sidebar’s metadata, below the product’s own, instead of in a card with its own styles.
 
+On MySQL and MariaDB, product attributes that Shopify sends as `null`, such as `templateSuffix` for most products, were the string `null`. They're `null` now, as on Postgres, so a migration updates the `shopify_data` columns. Queries and conditions that matched `'null'`, such as `templateSuffix('null')`, match nothing now; use `templateSuffix(':empty:')`. Product query params also behave the same on every database: `:empty:` matches `null` and empty strings, and `totalInventory(':empty:')` no longer matches products with an inventory of `0`.
+
 ### Queue job
 
 The job that processes a sync's data is a Laravel job now, with a new name:
