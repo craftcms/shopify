@@ -140,7 +140,7 @@ describe('the 9.0.0.5 generated column migration', function () {
             $value = $column === 'totalInventory' ? "CAST($value AS SIGNED)" : $value;
             $changes[] = "MODIFY COLUMN `$column` $type GENERATED ALWAYS AS ($value) STORED";
         }
-        DB::statement('ALTER TABLE `'.Table::DATA.'` '.implode(', ', $changes));
+        DB::statement('ALTER TABLE '.DB::getQueryGrammar()->wrapTable(Table::DATA).' '.implode(', ', $changes));
     });
 
     afterEach(function () {

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CraftCms\Shopify\Product\Elements\Product;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     syncProduct(1, ['status' => 'ACTIVE', 'vendor' => 'Jansport', 'productType' => 'bags', 'tags' => ['Clogs', 'winter'], 'templateSuffix' => null, 'totalInventory' => 5]);
@@ -63,8 +64,9 @@ it('filters by the Shopify product columns', function (callable $param, array $e
 ]);
 
 it('sorts by the generated columns', function () {
-    expect(Product::find()->status(null)->orderBy('vendor')->orderBy('shopifyId')->pluck('shopifyId')->map(fn ($id) => (int) $id)->all())
-        ->toBe([1, 2, 3, 4]);
+    // Descending, so the result differs from the default Shopify ID order.
+    expect(Product::find()->status(null)->orderBy('vendor', 'desc')->orderBy('shopifyId')->pluck('shopifyId')->map(fn ($id) => (int) $id)->all())
+        ->toBe([3, 4, 2, 1]);
 });
 
 it('reads the product attributes from the data row', function () {
@@ -84,6 +86,14 @@ it('eager loads the variants, images and metafields', function () {
     $product = Product::find()->shopifyId(6656149192755)->withAll()->one();
     $data = collect(file(bulkDataFixture()))->map(fn ($line) => json_decode($line, true))
         ->where('__parentId', 'gid://shopify/Product/6656149192755');
+
+    // The getters lazy-load on their own, so check they don't need to.
+    DB::enableQueryLog();
+    $product->getVariants();
+    $product->getImages();
+    $product->getMetafields();
+    expect(DB::getQueryLog())->toBeEmpty();
+    DB::disableQueryLog();
 
     expect($product->getVariants())->toHaveCount($data->filter(fn ($item) => str_contains($item['id'], '/ProductVariant/'))->count())
         ->and($product->getImages())->toHaveCount($data->filter(fn ($item) => str_contains($item['id'], '/MediaImage/'))->count())

@@ -44,7 +44,8 @@ abstract class TestCase extends PluginTestCase
         $database = env('DB_DATABASE');
 
         if ($database === null) {
-            $database = sys_get_temp_dir().'/craft-shopify-tests.sqlite';
+            // One file per process, so concurrent runs (other checkouts, parallel workers) don't wipe each other's tables.
+            $database = sys_get_temp_dir().'/craft-shopify-tests-'.getmypid().'.sqlite';
             touch($database);
         }
 

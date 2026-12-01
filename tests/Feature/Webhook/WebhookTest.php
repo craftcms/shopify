@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use CraftCms\Cms\Database\Table as CraftTable;
 use CraftCms\Shopify\Api\Models\ShopifyData;
 use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Models\BulkOperation;
 use CraftCms\Shopify\Webhook\Enums\WebhookTopics;
 use CraftCms\Shopify\Webhook\WebhookRegistry;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
@@ -138,11 +140,15 @@ describe('the default handler', function () {
     it('deletes the product, its data and its queued syncs for products/delete', function () {
         fakeShopify(fn () => ['edges' => []]);
         storeShopifyData(bulkDataFixture());
+        $product = syncProduct(6656149192755);
         $queued = bulkOperation(BulkOperationStatus::Queued, ['clearData' => 'gid://shopify/Product/6656149192755']);
 
         postWebhook('actions/shopify/webhook/handle', WebhookTopics::ProductsDelete, ['id' => 6656149192755])->assertOk();
 
-        expect(ShopifyData::query()->count())->toBe(0)
+        // Shopify deleted it for good, so the element is hard deleted. `Product::find()` would miss an orphaned
+        // element, since it joins the data rows the webhook removes.
+        expect(DB::table(CraftTable::ELEMENTS)->where('id', $product->id)->exists())->toBeFalse()
+            ->and(ShopifyData::query()->count())->toBe(0)
             ->and($queued->fresh())->toBeNull();
     });
 
