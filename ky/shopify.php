@@ -30,7 +30,7 @@ return [
     'Data provided for this product is:' => 'Бул товар үчүн берилген маалымат:',
     'Default Product' => 'Демейки товар',
     'Delete {topic} webhook' => '«{topic}» вебхугун өчүрүү',
-    'Draft in Shopify' => 'Shopify’да долбоор',
+    'Draft in Shopify' => 'Shopify’да жумушчу вариант',
     'Edit variant {title} on Shopify' => '«{title}» вариантын Shopify’да түзөтүү',
     'Error authorizing app' => 'Колдонмону авторизациялоодо ката кетти',
     'Failed' => 'Ийгиликсиз',
