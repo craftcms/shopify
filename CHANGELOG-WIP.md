@@ -88,3 +88,6 @@
 - Renamed the `craft\shopify\fieldlayoutelements` classes to `CraftCms\Shopify\Product\FieldLayoutElements`, which now extend `CraftCms\Cms\FieldLayout\LayoutElements\BaseNativeField` and render with `uiNode()` instead of `inputHtml()`. The old class names are deprecated aliases.
 - Renamed `craft\shopify\models\Variant` to `CraftCms\Shopify\Product\Data\Variant`, which now extends `CraftCms\Cms\Component\Component`. The old class name is a deprecated alias.
 - Renamed `craft\shopify\collections\VariantCollection` to `CraftCms\Shopify\Product\Collections\VariantCollection`. The old class name is a deprecated alias.
+- Renamed `craft\shopify\utilities\Sync` to `CraftCms\Shopify\BulkOperation\Utilities\Sync`, which now extends `CraftCms\Cms\Utility\Utility` and renders a core Table node. The old class name is a deprecated alias.
+- Renamed `craft\shopify\enums\BulkOperationStatus` to `CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus`. The old enum name is a deprecated alias.
+- Removed `craft\shopify\web\assets\shopifycp\ShopifyCpAsset`.

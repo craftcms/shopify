@@ -7,48 +7,6 @@ parameters:
 			path: database/migrations/Install.php
 
 		-
-			message: '#^Access to undefined constant craft\\enums\\Color\:\:Blue\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: src-yii2/enums/BulkOperationStatus.php
-
-		-
-			message: '#^Access to undefined constant craft\\enums\\Color\:\:Gray\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: src-yii2/enums/BulkOperationStatus.php
-
-		-
-			message: '#^Access to undefined constant craft\\enums\\Color\:\:Green\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: src-yii2/enums/BulkOperationStatus.php
-
-		-
-			message: '#^Access to undefined constant craft\\enums\\Color\:\:Red\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: src-yii2/enums/BulkOperationStatus.php
-
-		-
-			message: '#^Access to undefined constant craft\\enums\\Color\:\:Yellow\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: src-yii2/enums/BulkOperationStatus.php
-
-		-
-			message: '#^Call to an undefined method yii\\base\\View\:\:registerAssetBundle\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/utilities/Sync.php
-
-		-
-			message: '#^Call to an undefined method yii\\base\\View\:\:renderTemplate\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src-yii2/utilities/Sync.php
-
-		-
 			message: '#^Access to property \$fields on an unknown class craft\\feedme\\events\\RegisterFeedMeFieldsEvent\.$#'
 			identifier: class.notFound
 			count: 2

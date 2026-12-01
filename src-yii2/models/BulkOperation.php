@@ -8,7 +8,7 @@
 namespace craft\shopify\models;
 
 use craft\base\Model;
-use craft\shopify\enums\BulkOperationStatus;
+use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Models\BulkOperation as BulkOperationRecord;
 use DateTime;
 
