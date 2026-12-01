@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\BulkOperation\Jobs;
 
-use craft\shopify\enums\BulkOperationStatus;
 use CraftCms\Cms\Asset\AssetsHelper;
 use CraftCms\Cms\Queue\BatchedJob;
 use CraftCms\Cms\Queue\Contracts\Batchable;
@@ -12,6 +11,7 @@ use CraftCms\Cms\Support\Facades\I18N;
 use CraftCms\Shopify\Api\Models\ShopifyData;
 use CraftCms\Shopify\BulkOperation\BulkDataBatcher;
 use CraftCms\Shopify\BulkOperation\BulkOperations;
+use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Models\BulkOperation as BulkOperationRecord;
 use CraftCms\Shopify\Product\Products;
 use Illuminate\Support\Facades\File;

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use craft\shopify\enums\BulkOperationStatus;
 use CraftCms\Cms\Database\Expressions\JsonExtract;
 use CraftCms\Cms\Database\Migration;
 use CraftCms\Cms\Database\Table as CraftTable;
 use CraftCms\Cms\Support\Facades\ProjectConfig;
+use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Models\BulkOperation;
 use CraftCms\Shopify\Database\Table;
 use CraftCms\Shopify\Product\Elements\Product;

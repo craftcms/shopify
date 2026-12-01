@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\BulkOperation;
 
-use craft\shopify\enums\BulkOperationStatus;
 use craft\shopify\exceptions\ShopifyApiException;
 use craft\shopify\models\BulkOperation;
 use CraftCms\Cms\Support\Query;
 use CraftCms\Shopify\Api\Api;
+use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Jobs\ProcessBulkOperationData;
 use CraftCms\Shopify\BulkOperation\Models\BulkOperation as BulkOperationRecord;
 use CraftCms\Shopify\Database\Table;

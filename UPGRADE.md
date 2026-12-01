@@ -438,6 +438,22 @@ Read Shopify’s `displayName` as a property (`variant.displayName`, or `$varian
 
 A type hint or `instanceof` check against an old class name only matches once the alias has loaded. Use the new names in your code.
 
+### Sync utility and control panel assets
+
+The Sync utility and the bulk operation status enum have new names:
+
+| Before | After |
+| --- | --- |
+| `craft\shopify\utilities\Sync` | `CraftCms\Shopify\BulkOperation\Utilities\Sync` |
+| `craft\shopify\enums\BulkOperationStatus` | `CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus` |
+
+The old names are deprecated aliases. The utility’s ID is still `shopify-sync`, so its URL (`admin/utilities/shopify-sync`), the `utility:shopify-sync` permission and `disabledUtilities` settings are unchanged, and users and groups that had the permission keep it.
+
+The utility’s content is now a core Table node, with the same bulk operations and the same Sync all and delete actions. Deleting a row sends a `DELETE` request to `actions/shopify/sync/delete`, which accepts `POST` as before.
+
+`craft\shopify\web\assets\shopifycp\ShopifyCpAsset` and the webpack build were removed, and the plugin has no control panel scripts or styles of its own. The bundle held styles for the product card that Shopify 9 no longer renders, and an empty `Craft.Shopify` object.
+
+`BulkOperationStatus::statusLabelHtml()` now returns a `<craft-badge>`.
 
 The Feed Me integration is untested on Craft 6, and will be updated once Feed Me supports Craft 6.
 
