@@ -34,7 +34,7 @@ class ProductTypeConditionRule extends BaseMultiSelectConditionRule implements E
         // Keep the selected values in the list, even if no product has them any more
         return collect([...$values, ...$this->getValues()])
             ->unique()
-            ->map(fn($type) => ['value' => $type, 'label' => Str::title((string)$type)])
+            ->map(fn ($type) => ['value' => $type, 'label' => Str::title((string) $type)])
             ->values()
             ->all();
     }

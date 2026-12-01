@@ -29,7 +29,7 @@ class Image extends ObjectType
 
         return GqlEntityRegistry::createEntity(self::getName(), new self([
             'name' => static::getName(),
-            'fields' => self::class . '::getFieldDefinitions',
+            'fields' => self::class.'::getFieldDefinitions',
             'description' => '',
         ]));
     }
@@ -64,7 +64,7 @@ class Image extends ObjectType
             ],
             'image' => [
                 'name' => 'image',
-                'type' => GqlEntityRegistry::getOrCreate('ShopifyImage::image', fn() => new \GraphQL\Type\Definition\ObjectType([
+                'type' => GqlEntityRegistry::getOrCreate('ShopifyImage::image', fn () => new \GraphQL\Type\Definition\ObjectType([
                     'name' => 'ShopifyImageImage',
                     'fields' => [
                         'url' => [

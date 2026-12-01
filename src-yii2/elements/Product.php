@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Product\Elements\Product::class, 'craft\shopify\el
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class Product extends \CraftCms\Shopify\Product\Elements\Product
-    {
-    }
+    class Product extends \CraftCms\Shopify\Product\Elements\Product {}
 }

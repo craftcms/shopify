@@ -41,7 +41,7 @@ enum BulkOperationStatus: string
             self::Failed => Color::Red,
         };
 
-        return (string)app(StatusHtml::class)->statusLabelHtml([
+        return (string) app(StatusHtml::class)->statusLabelHtml([
             'color' => $color,
             'label' => $this->statusAsLabel(),
         ]);

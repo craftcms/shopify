@@ -77,14 +77,14 @@ class ProductQuery extends ElementQuery
     /** @param array<string, mixed> $config */
     public function __construct(array $config = [])
     {
-        if (!isset($config['status'])) {
+        if (! isset($config['status'])) {
             $config['status'] = Product::STATUS_LIVE;
         }
 
         parent::__construct(Product::class, $config);
 
         $this->query
-            ->join(Table::DATA . ' as data', 'data.shopifyGid', '=', 'shopify_products.shopifyGid')
+            ->join(Table::DATA.' as data', 'data.shopifyGid', '=', 'shopify_products.shopifyGid')
             ->addSelect([
                 'shopify_products.shopifyId',
                 'shopify_products.shopifyGid',
@@ -102,9 +102,9 @@ class ProductQuery extends ElementQuery
                 'data.data',
             ]);
 
-        $this->beforeQuery(static function(self $query): void {
+        $this->beforeQuery(static function (self $query): void {
             if ($query->shopifyId === []) {
-                throw new QueryAbortedException();
+                throw new QueryAbortedException;
             }
 
             $query->whereParam('shopify_products.shopifyGid', $query->shopifyGid);
@@ -307,7 +307,7 @@ class ProductQuery extends ElementQuery
             return parent::statusCondition($status);
         }
 
-        return fn(Builder $query) => $query
+        return fn (Builder $query) => $query
             ->whereBool('elements.enabled', true)
             ->whereBool('elements_sites.enabled', true)
             ->where('data.shopifyStatus', $shopifyStatus);

@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Product\Conditions\TemplateSuffixConditionRule::cl
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class TemplateSuffixConditionRule extends \CraftCms\Shopify\Product\Conditions\TemplateSuffixConditionRule
-    {
-    }
+    class TemplateSuffixConditionRule extends \CraftCms\Shopify\Product\Conditions\TemplateSuffixConditionRule {}
 }

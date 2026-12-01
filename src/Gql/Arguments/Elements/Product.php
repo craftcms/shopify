@@ -93,13 +93,13 @@ class Product extends ElementArguments
     {
         $arguments = parent::gqlQueryParamArguments($elementType);
 
-        if (!GqlHelper::canQueryDrafts()) {
+        if (! GqlHelper::canQueryDrafts()) {
             return $arguments;
         }
 
         $draftParams = array_filter(
             ElementQueryParam::all(ElementQuery::class),
-            fn(ElementQueryParam $param): bool => $param->requires === ElementCapability::Drafts && GqlAttribute::of($param) !== null,
+            fn (ElementQueryParam $param): bool => $param->requires === ElementCapability::Drafts && GqlAttribute::of($param) !== null,
         );
 
         return array_merge($arguments, static::queryParamArguments(Element::class, array_keys($draftParams)));
@@ -109,7 +109,7 @@ class Product extends ElementArguments
     public static function getContentArguments(): array
     {
         $productFieldArguments = Gql::getContentArguments(
-            contexts: [new ProductElement()],
+            contexts: [new ProductElement],
             elementType: ProductElement::class,
         );
 

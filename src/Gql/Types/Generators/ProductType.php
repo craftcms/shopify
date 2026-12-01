@@ -34,9 +34,9 @@ class ProductType extends Generator implements GeneratorInterface, SingleGenerat
 
     public static function generateType(mixed $context): ObjectType
     {
-        return GqlEntityRegistry::getOrCreate(ProductElement::GQL_TYPE_NAME, fn() => new Product([
+        return GqlEntityRegistry::getOrCreate(ProductElement::GQL_TYPE_NAME, fn () => new Product([
             'name' => ProductElement::GQL_TYPE_NAME,
-            'fields' => function() use ($context) {
+            'fields' => function () use ($context) {
                 $context ??= Fields::getLayoutByType(ProductElement::class);
                 $contentFieldGqlTypes = self::getContentFields($context);
                 $productFields = array_merge(ProductInterface::getFieldDefinitions(), $contentFieldGqlTypes);

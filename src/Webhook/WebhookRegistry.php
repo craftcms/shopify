@@ -47,21 +47,22 @@ class WebhookRegistry
      */
     public function process(array $headers, string $rawBody, string $secret): void
     {
-        $get = static function(array $headers, string $key): string {
+        $get = static function (array $headers, string $key): string {
             $value = $headers[$key] ?? $headers[strtolower($key)] ?? '';
-            return is_array($value) ? ($value[0] ?? '') : (string)$value;
+
+            return is_array($value) ? ($value[0] ?? '') : (string) $value;
         };
 
         $topicValue = $get($headers, 'X-Shopify-Topic');
         $shop = $get($headers, 'X-Shopify-Shop-Domain');
         $hmac = $get($headers, 'X-Shopify-Hmac-SHA256');
 
-        if (!$topicValue || !$shop || !$hmac) {
+        if (! $topicValue || ! $shop || ! $hmac) {
             throw new RuntimeException('Missing required Shopify webhook headers.');
         }
 
         $expected = base64_encode(hash_hmac('sha256', $rawBody, $secret, true));
-        if (!hash_equals($expected, $hmac)) {
+        if (! hash_equals($expected, $hmac)) {
             throw new RuntimeException('Webhook HMAC validation failed.');
         }
 
@@ -71,7 +72,7 @@ class WebhookRegistry
         }
 
         $handler = $this->getHandler($topic);
-        if (!$handler) {
+        if (! $handler) {
             throw new RuntimeException("No handler registered for webhook topic: {$topicValue}");
         }
 

@@ -1,6 +1,8 @@
 <?php
+
 /**
  * @link https://craftcms.com/
+ *
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license https://craftcms.github.io/license/
  */
@@ -12,7 +14,5 @@ class_alias(\CraftCms\Shopify\Gql\Types\Metafield::class, 'craft\shopify\gql\typ
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class Metafield extends \CraftCms\Shopify\Gql\Types\Metafield
-    {
-    }
+    class Metafield extends \CraftCms\Shopify\Gql\Types\Metafield {}
 }

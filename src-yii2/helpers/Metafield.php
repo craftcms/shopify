@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Helpers\Metafield::class, 'craft\shopify\helpers\M
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class Metafield extends \CraftCms\Shopify\Helpers\Metafield
-    {
-    }
+    class Metafield extends \CraftCms\Shopify\Helpers\Metafield {}
 }

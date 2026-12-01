@@ -1,6 +1,8 @@
 <?php
+
 /**
  * @link https://craftcms.com/
+ *
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license https://craftcms.github.io/license/
  */
@@ -12,7 +14,5 @@ class_alias(\CraftCms\Shopify\Product\FieldLayoutElements\OptionsField::class, '
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class OptionsField extends \CraftCms\Shopify\Product\FieldLayoutElements\OptionsField
-    {
-    }
+    class OptionsField extends \CraftCms\Shopify\Product\FieldLayoutElements\OptionsField {}
 }

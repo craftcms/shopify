@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\BulkOperation\BulkDataBatcher::class, 'craft\shopi
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class BulkDataBatcher extends \CraftCms\Shopify\BulkOperation\BulkDataBatcher
-    {
-    }
+    class BulkDataBatcher extends \CraftCms\Shopify\BulkOperation\BulkDataBatcher {}
 }

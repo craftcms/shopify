@@ -22,6 +22,5 @@ class ProductSyncing
         public Product $element,
         /** @var array<string, mixed> The product data from the Shopify API. */
         public array $source,
-    ) {
-    }
+    ) {}
 }

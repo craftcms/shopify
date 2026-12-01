@@ -52,7 +52,7 @@ abstract class BaseTableField extends BaseNativeField
     {
         $product = $context->element;
 
-        if (!$product instanceof Product) {
+        if (! $product instanceof Product) {
             throw new InvalidArgumentException(sprintf('%s can only be used in product field layouts.', static::class));
         }
 

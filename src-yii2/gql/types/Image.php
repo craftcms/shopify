@@ -1,6 +1,8 @@
 <?php
+
 /**
  * @link https://craftcms.com/
+ *
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license https://craftcms.github.io/license/
  */
@@ -12,7 +14,5 @@ class_alias(\CraftCms\Shopify\Gql\Types\Image::class, 'craft\shopify\gql\types\I
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class Image extends \CraftCms\Shopify\Gql\Types\Image
-    {
-    }
+    class Image extends \CraftCms\Shopify\Gql\Types\Image {}
 }

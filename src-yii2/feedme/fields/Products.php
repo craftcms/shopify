@@ -1,6 +1,8 @@
 <?php
+
 /**
  * @link https://craftcms.com/
+ *
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license https://craftcms.github.io/license/
  */
@@ -18,30 +20,22 @@ use CraftCms\Shopify\Product\Elements\Product as ProductElement;
 use CraftCms\Shopify\Product\Fields\Products as ProductsField;
 
 /**
- *
  * @property-read string $mappingTemplate
+ *
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
+ *
  * @since 5.4.0
  */
 class Products extends Field implements FieldInterface
 {
-    /**
-     * @var string
-     */
     public static string $name = 'ShopifyProducts';
 
-    /**
-     * @var string
-     */
     public static string $class = ProductsField::class;
 
-    /**
-     * @var string
-     */
     public static string $elementType = ProductElement::class;
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function getMappingTemplate(): string
     {
@@ -49,7 +43,7 @@ class Products extends Field implements FieldInterface
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function parseField(): mixed
     {
@@ -80,7 +74,7 @@ class Products extends Field implements FieldInterface
         foreach ($value as $dataValue) {
             // Prevent empty or blank values (string or array), which match all elements
             // but sometimes allow for zeros
-            if (empty($dataValue) && empty($default) && ($specialMatchCase && !is_numeric($dataValue))) {
+            if (empty($dataValue) && empty($default) && ($specialMatchCase && ! is_numeric($dataValue))) {
                 continue;
             }
 
@@ -104,7 +98,7 @@ class Products extends Field implements FieldInterface
 
             if (Craft::$app->getFields()->getFieldByHandle($match)) {
                 $prefix = property_exists(Craft::$app->getFields(), 'oldFieldColumnPrefix') ? Craft::$app->getFields()->oldFieldColumnPrefix : '';
-                $columnName = $prefix . $match;
+                $columnName = $prefix.$match;
             }
 
             $query = ProductElement::find();
@@ -144,7 +138,7 @@ class Products extends Field implements FieldInterface
         $foundElements = array_unique($foundElements);
 
         // Protect against sending an empty array - removing any existing elements
-        if (!$foundElements) {
+        if (! $foundElements) {
             return null;
         }
 

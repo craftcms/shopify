@@ -28,7 +28,7 @@ class ShopifyStatusConditionRule extends BaseMultiSelectConditionRule implements
 
     protected function options(): array
     {
-        return array_map(fn(string $status) => ['value' => $status, 'label' => Str::title($status)], [
+        return array_map(fn (string $status) => ['value' => $status, 'label' => Str::title($status)], [
             Product::SHOPIFY_STATUS_ACTIVE,
             Product::SHOPIFY_STATUS_DRAFT,
             Product::SHOPIFY_STATUS_ARCHIVED,

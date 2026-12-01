@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Helpers\ShopifyHelper::class, 'craft\shopify\helpe
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class ShopifyHelper extends \CraftCms\Shopify\Helpers\ShopifyHelper
-    {
-    }
+    class ShopifyHelper extends \CraftCms\Shopify\Helpers\ShopifyHelper {}
 }

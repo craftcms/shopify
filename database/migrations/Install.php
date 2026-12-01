@@ -14,7 +14,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class() extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         $this->createTables();
@@ -40,7 +41,7 @@ return new class() extends Migration {
     private function createTables(): void
     {
         $this->archiveTableIfExists(Table::ACCESS_TOKENS);
-        Schema::create(Table::ACCESS_TOKENS, function(Blueprint $table) {
+        Schema::create(Table::ACCESS_TOKENS, function (Blueprint $table) {
             $table->integer('id', true);
             $table->text('accessToken')->nullable();
             $table->dateTime('dateCreated');
@@ -49,7 +50,7 @@ return new class() extends Migration {
         });
 
         $this->archiveTableIfExists(Table::PRODUCTS);
-        Schema::create(Table::PRODUCTS, function(Blueprint $table) {
+        Schema::create(Table::PRODUCTS, function (Blueprint $table) {
             $table->integer('id')->primary();
             $table->string('shopifyId')->nullable();
             $table->string('shopifyGid')->nullable();
@@ -59,7 +60,7 @@ return new class() extends Migration {
         });
 
         $this->archiveTableIfExists(Table::DATA);
-        Schema::create(Table::DATA, function(Blueprint $table) {
+        Schema::create(Table::DATA, function (Blueprint $table) {
             $table->integer('id', true);
             $table->string('shopifyGid')->nullable();
             $table->string('type')->nullable();
@@ -92,7 +93,7 @@ return new class() extends Migration {
         });
 
         $this->archiveTableIfExists(Table::BULK_OPERATIONS);
-        Schema::create(Table::BULK_OPERATIONS, function(Blueprint $table) {
+        Schema::create(Table::BULK_OPERATIONS, function (Blueprint $table) {
             $table->integer('id', true);
             $table->string('shopifyGid')->nullable();
             $table->text('url')->nullable();
@@ -117,7 +118,7 @@ return new class() extends Migration {
 
     private function addForeignKeys(): void
     {
-        Schema::table(Table::PRODUCTS, fn(Blueprint $table) => $table->foreign('id')->references('id')->on(CraftTable::ELEMENTS)->cascadeOnDelete()->cascadeOnUpdate());
+        Schema::table(Table::PRODUCTS, fn (Blueprint $table) => $table->foreign('id')->references('id')->on(CraftTable::ELEMENTS)->cascadeOnDelete()->cascadeOnUpdate());
     }
 
     /**
@@ -128,7 +129,7 @@ return new class() extends Migration {
         $grammar = DB::connection()->getQueryGrammar();
         $value = new JsonExtract('data', [$key])->getValue($grammar);
 
-        if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+        if (! in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             return $value;
         }
 

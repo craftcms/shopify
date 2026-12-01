@@ -1,6 +1,8 @@
 <?php
+
 /**
  * @link https://craftcms.com/
+ *
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license https://craftcms.github.io/license/
  */
@@ -12,8 +14,7 @@ namespace craft\shopify\exceptions;
  * as opposed to a GraphQL-level error or mutation `userErrors`.
  *
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
+ *
  * @since 8.0.0
  */
-class ShopifyApiCommunicationException extends ShopifyApiException
-{
-}
+class ShopifyApiCommunicationException extends ShopifyApiException {}

@@ -15,9 +15,9 @@ use CraftCms\Cms\Queue\JsonlBatcher;
 class BulkDataBatcher extends JsonlBatcher
 {
     /**
-     * @param string $path The path to the downloaded data file.
-     * @param int $total The number of objects in the file, which Shopify reports as the bulk operation’s `objectCount`.
-     * @param int|null $position The byte position the next slice should read back from.
+     * @param  string  $path  The path to the downloaded data file.
+     * @param  int  $total  The number of objects in the file, which Shopify reports as the bulk operation’s `objectCount`.
+     * @param  int|null  $position  The byte position the next slice should read back from.
      */
     public function __construct(
         string $path,

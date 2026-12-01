@@ -16,9 +16,30 @@ jobs:
     uses: craftcms/.github/.github/workflows/ci.yml@v3
     with:
       craft_version: '6'
-      jobs: '["ecs", "phpstan", "prettier"]'
+      jobs: '["phpstan", "prettier"]'
       notify_slack: true
       slack_subteam: <!subteam^S01CWPYH9D5>
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
       slack_webhook_url: ${{ secrets.SLACK_COMMERCE_WEBHOOK_URL }}
+  # The shared workflow has no Pint job, so code style runs here.
+  pint:
+    name: Code Quality / Pint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: ctype, curl, dom, iconv, intl, json, mbstring, openssl, pcre, pdo, reflection, spl, zip
+          tools: composer:v2
+          coverage: none
+      - name: Set version
+        run: composer config version "6.x-dev"
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@v3
+      - name: Run Pint
+        run: composer check-cs

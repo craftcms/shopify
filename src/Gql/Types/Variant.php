@@ -32,7 +32,7 @@ class Variant extends ObjectType
 
         return GqlEntityRegistry::createEntity(self::getName(), new self([
             'name' => static::getName(),
-            'fields' => self::class . '::getFieldDefinitions',
+            'fields' => self::class.'::getFieldDefinitions',
             'description' => '',
         ]));
     }
@@ -119,16 +119,16 @@ class Variant extends ObjectType
                 'name' => 'metafields',
                 'type' => Type::listOf(Metafield::getType()),
                 'description' => 'Metafields of the variant.',
-                'resolve' => function(VariantModel $source) {
+                'resolve' => function (VariantModel $source) {
                     return collect($source->getMetafields())
                         // Ensure value is encoded as we aren't sure of its type
-                        ->map(fn($value, $key) => ['key' => $key, 'value' => !is_string($value) ? Json::encode($value) : $value])
+                        ->map(fn ($value, $key) => ['key' => $key, 'value' => ! is_string($value) ? Json::encode($value) : $value])
                         ->all();
                 },
             ],
             'selectedOptions' => [
                 'name' => 'selectedOptions',
-                'type' => Type::listOf(GqlEntityRegistry::getOrCreate('ShopifyVariantSelectionOption', fn() => new \GraphQL\Type\Definition\ObjectType([
+                'type' => Type::listOf(GqlEntityRegistry::getOrCreate('ShopifyVariantSelectionOption', fn () => new \GraphQL\Type\Definition\ObjectType([
                     'name' => 'ShopifyVariantSelectionOption',
                     'fields' => [
                         'name' => [
@@ -144,7 +144,7 @@ class Variant extends ObjectType
             ],
             'product' => [
                 'name' => 'product',
-                'type' => GqlEntityRegistry::getOrCreate('ShopifyVariantProduct', fn() => new \GraphQL\Type\Definition\ObjectType([
+                'type' => GqlEntityRegistry::getOrCreate('ShopifyVariantProduct', fn () => new \GraphQL\Type\Definition\ObjectType([
                     'name' => 'ShopifyVariantProduct',
                     'fields' => [
                         'id' => [
@@ -156,7 +156,7 @@ class Variant extends ObjectType
             ],
             'image' => [
                 'name' => 'image',
-                'type' => GqlEntityRegistry::getOrCreate('ShopifyVariantImage', fn() => new \GraphQL\Type\Definition\ObjectType([
+                'type' => GqlEntityRegistry::getOrCreate('ShopifyVariantImage', fn () => new \GraphQL\Type\Definition\ObjectType([
                     'name' => 'ShopifyVariantImage',
                     'fields' => [
                         'altText' => [
@@ -196,7 +196,7 @@ class Variant extends ObjectType
             ],
             'inventoryItem' => [
                 'name' => 'inventoryItem',
-                'type' => GqlEntityRegistry::getOrCreate('ShopifyVariantInventoryItem', fn() => new \GraphQL\Type\Definition\ObjectType([
+                'type' => GqlEntityRegistry::getOrCreate('ShopifyVariantInventoryItem', fn () => new \GraphQL\Type\Definition\ObjectType([
                     'name' => 'ShopifyVariantInventoryItem',
                     'fields' => [
                         'id' => [
@@ -225,7 +225,7 @@ class Variant extends ObjectType
                         ],
                         'unitCost' => [
                             'name' => 'unitCost',
-                            'type' => GqlEntityRegistry::getOrCreate('ShopifyVariantInventoryItemUnitCost', fn() => new \GraphQL\Type\Definition\ObjectType([
+                            'type' => GqlEntityRegistry::getOrCreate('ShopifyVariantInventoryItemUnitCost', fn () => new \GraphQL\Type\Definition\ObjectType([
                                 'name' => 'ShopifyVariantInventoryItemUnitCost',
                                 'fields' => [
                                     'amount' => [
@@ -260,21 +260,21 @@ class Variant extends ObjectType
             $key = trim($country);
 
             // Empty key, or not the right length?
-            if (!$key || strlen($key) !== 2) {
+            if (! $key || strlen($key) !== 2) {
                 continue;
             }
 
-            $name = 'ShopifyVariantContextualPrice' . ucfirst(strtolower($key));
+            $name = 'ShopifyVariantContextualPrice'.ucfirst(strtolower($key));
 
-            $contextualPricing[strtolower($key) . 'ContextualPricing'] = [
-                'name' => strtolower($key) . 'ContextualPricing',
-                'type' => GqlEntityRegistry::getOrCreate($name, fn() => new \GraphQL\Type\Definition\ObjectType([
+            $contextualPricing[strtolower($key).'ContextualPricing'] = [
+                'name' => strtolower($key).'ContextualPricing',
+                'type' => GqlEntityRegistry::getOrCreate($name, fn () => new \GraphQL\Type\Definition\ObjectType([
                     'name' => $name,
                     'fields' => [
                         'price' => [
                             'name' => 'price',
-                            'type' => GqlEntityRegistry::getOrCreate($name . 'Price', fn() => new \GraphQL\Type\Definition\ObjectType([
-                                'name' => $name . 'Price',
+                            'type' => GqlEntityRegistry::getOrCreate($name.'Price', fn () => new \GraphQL\Type\Definition\ObjectType([
+                                'name' => $name.'Price',
                                 'fields' => [
                                     'amount' => [
                                         'name' => 'amount',
@@ -291,8 +291,8 @@ class Variant extends ObjectType
                         ],
                         'compareAtPrice' => [
                             'name' => 'compareAtPrice',
-                            'type' => GqlEntityRegistry::getOrCreate($name . 'CompareAtPrice', fn() => new \GraphQL\Type\Definition\ObjectType([
-                                'name' => $name . 'CompareAtPrice',
+                            'type' => GqlEntityRegistry::getOrCreate($name.'CompareAtPrice', fn () => new \GraphQL\Type\Definition\ObjectType([
+                                'name' => $name.'CompareAtPrice',
                                 'fields' => [
                                     'amount' => [
                                         'name' => 'amount',

@@ -29,7 +29,7 @@ class Option extends ObjectType
 
         return GqlEntityRegistry::createEntity(self::getName(), new self([
             'name' => static::getName(),
-            'fields' => self::class . '::getFieldDefinitions',
+            'fields' => self::class.'::getFieldDefinitions',
             'description' => '',
         ]));
     }
@@ -55,7 +55,7 @@ class Option extends ObjectType
             ],
             'optionValues' => [
                 'name' => 'optionValues',
-                'type' => Type::listOf(GqlEntityRegistry::getOrCreate('ShopifyOptionOptionValue', fn() => new \GraphQL\Type\Definition\ObjectType([
+                'type' => Type::listOf(GqlEntityRegistry::getOrCreate('ShopifyOptionOptionValue', fn () => new \GraphQL\Type\Definition\ObjectType([
                     'name' => 'ShopifyOptionOptionValue',
                     'fields' => [
                         'id' => [

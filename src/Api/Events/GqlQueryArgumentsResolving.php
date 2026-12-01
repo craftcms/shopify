@@ -19,6 +19,5 @@ class GqlQueryArgumentsResolving
         public string $fieldName,
         /** @var array<string, null|scalar|array<?scalar>|Stringable|BackedEnum> */
         public array $arguments,
-    ) {
-    }
+    ) {}
 }

@@ -29,7 +29,7 @@ class Metafield extends ObjectType
 
         return GqlEntityRegistry::createEntity(self::getName(), new self([
             'name' => static::getName(),
-            'fields' => self::class . '::getFieldDefinitions',
+            'fields' => self::class.'::getFieldDefinitions',
             'description' => '',
         ]));
     }

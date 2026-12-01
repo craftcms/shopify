@@ -1,9 +1,15 @@
 includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
     - phpstan-baseline.neon
 
 parameters:
     phpVersion: 80500
     level: 5
+    parallel:
+        # Larastan boots the app in every worker, and on a fresh checkout their first boots race to create Craft's
+        # storage folders in Testbench's skeleton (`mkdir(): File exists`). Commerce 6 analyses in one process too.
+        maximumNumberOfProcesses: 1
     paths:
         - src
         - src-yii2

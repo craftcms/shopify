@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Product\Conditions\ProductTypeConditionRule::class
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class ProductTypeConditionRule extends \CraftCms\Shopify\Product\Conditions\ProductTypeConditionRule
-    {
-    }
+    class ProductTypeConditionRule extends \CraftCms\Shopify\Product\Conditions\ProductTypeConditionRule {}
 }

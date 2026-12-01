@@ -24,7 +24,7 @@ class PurgeBulkOperations extends GarbageCollectionAction
 
     public function __invoke(): void
     {
-        $this->components->task('purging Shopify bulk operations', function(): void {
+        $this->components->task('purging Shopify bulk operations', function (): void {
             $this->bulkOperations->purgeBulkOperations();
         });
     }

@@ -23,20 +23,19 @@ class Metafield
      *
      * Rows that do not carry both `key` and `value` are silently skipped.
      *
-     * @param iterable $rows
      * @return array<string, mixed>
      */
     public static function normalizeToMap(iterable $rows): array
     {
         return collect($rows)
-            ->mapWithKeys(function($d) {
+            ->mapWithKeys(function ($d) {
                 $data = match (true) {
                     $d instanceof ShopifyData => Json::decodeIfJson($d->data),
                     is_string($d) => Json::decodeIfJson($d),
                     default => $d,
                 };
 
-                if (!is_array($data) || !isset($data['key']) || !isset($data['value'])) {
+                if (! is_array($data) || ! isset($data['key']) || ! isset($data['value'])) {
                     return [];
                 }
 
