@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Fixed a bug where the `shopifyStatus` product query param was case-sensitive on PostgreSQL.
+- Fixed a bug where the `shopifyStatus` product query param was case-sensitive on PostgreSQL. ([#274](https://github.com/craftcms/shopify/pull/274))
 
 ## 8.4.0 - 2026-11-30
 
