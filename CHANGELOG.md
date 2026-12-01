@@ -1,5 +1,11 @@
 # Release Notes for Shopify
 
+## Unreleased
+
+- Fixed a bug where products that were draft or archived in Shopify showed as Live. ([#274](https://github.com/craftcms/shopify/pull/274))
+- Fixed a bug where the “Shopify Status” condition rule didn’t match products correctly. ([#274](https://github.com/craftcms/shopify/pull/274))
+- Fixed a bug where the `shopifyStatus` product query param was case-sensitive on PostgreSQL. ([#274](https://github.com/craftcms/shopify/pull/274))
+
 ## 8.4.0 - 2026-11-30
 
 - Added translations for every language Craft ships with. ([#248](https://github.com/craftcms/shopify/pull/248))

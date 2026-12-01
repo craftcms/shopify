@@ -57,7 +57,7 @@ class ShopifyStatusConditionRule extends BaseMultiSelectConditionRule implements
      */
     public function matchElement(ElementInterface $element): bool
     {
-        return $this->matchValue($element->shopifyStatus);
+        return $this->matchValue(StringHelper::toLowerCase($element->shopifyStatus));
     }
 
     /**

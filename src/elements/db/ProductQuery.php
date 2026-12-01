@@ -429,7 +429,7 @@ class ProductQuery extends ElementQuery
         }
 
         if (isset($this->shopifyStatus)) {
-            $this->subQuery->andWhere(Db::parseParam('data.shopifyStatus', $this->shopifyStatus));
+            $this->subQuery->andWhere(Db::parseParam('data.shopifyStatus', $this->shopifyStatus, caseInsensitive: true));
         }
 
         if (isset($this->handle)) {
