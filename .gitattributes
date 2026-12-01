@@ -13,6 +13,7 @@
 /codeception.yml export-ignore
 /composer.lock export-ignore
 /pint.json export-ignore
+/testbench.yaml export-ignore
 /phpstan.neon export-ignore
 /.prettierrc.json export-ignore
 /.prettierignore export-ignore

@@ -1,0 +1,9 @@
+# Larastan boots this app to resolve Craft's macros, such as `whereParam()`. Listing Craft's providers here, as
+# Commerce 6 does, means they load without relying on package discovery.
+providers:
+  - Inertia\ServiceProvider
+  - CraftCms\Aliases\AliasesServiceProvider
+  - CraftCms\DependencyAwareCache\CacheServiceProvider
+  - CraftCms\RulesetValidation\RulesetValidationServiceProvider
+  - CraftCms\Cms\Providers\CraftServiceProvider
+  - CraftCms\Yii2Adapter\Yii2ServiceProvider
