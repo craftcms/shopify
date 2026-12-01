@@ -16,13 +16,14 @@ jobs:
     uses: craftcms/.github/.github/workflows/ci.yml@v3
     with:
       craft_version: '6'
-      jobs: '["phpstan", "prettier"]'
+      jobs: '["prettier"]'
       notify_slack: true
       slack_subteam: <!subteam^S01CWPYH9D5>
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
       slack_webhook_url: ${{ secrets.SLACK_COMMERCE_WEBHOOK_URL }}
-  # The shared workflow has no Pint job, so code style runs here.
+  # The shared workflow has no Pint job, and its PHPStan job builds Codeception when tests/.env.example.mysql
+  # exists, so both run here.
   pint:
     name: Code Quality / Pint
     runs-on: ubuntu-latest
@@ -43,3 +44,82 @@ jobs:
         uses: ramsey/composer-install@v3
       - name: Run Pint
         run: composer check-cs
+  phpstan:
+    name: Code Quality / PHPStan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: ctype, curl, dom, iconv, intl, json, mbstring, openssl, pcre, pdo, reflection, spl, zip
+          tools: composer:v2
+          coverage: none
+      - name: Set version
+        run: composer config version "6.x-dev"
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@v3
+      - name: Run PHPStan
+        run: composer phpstan
+  tests:
+    name: Tests / ${{ matrix.db }}
+    needs: [pint, phpstan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # SQLite and Postgres miss the MySQL-only generated column expressions on shopify_data, and MySQL misses the
+        # Postgres jsonb paths, so the suite runs on each.
+        db: [sqlite, mysql, mariadb, pgsql]
+    services:
+      mysql:
+        image: ${{ matrix.db == 'mysql' && 'mysql:8.0' || '' }}
+        env:
+          MYSQL_ROOT_PASSWORD: mysecretpassword
+          MYSQL_DATABASE: craft_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval 10s --health-timeout 5s --health-retries 5
+      mariadb:
+        image: ${{ matrix.db == 'mariadb' && 'mariadb:11.4' || '' }}
+        env:
+          MARIADB_ROOT_PASSWORD: mysecretpassword
+          MARIADB_DATABASE: craft_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 5
+      pgsql:
+        image: ${{ matrix.db == 'pgsql' && 'postgres:16' || '' }}
+        env:
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: mysecretpassword
+          POSTGRES_DB: craft_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: ctype, curl, dom, iconv, intl, json, mbstring, openssl, pcre, pdo, pdo_sqlite, pdo_mysql, pdo_pgsql, reflection, spl, zip
+          tools: composer:v2
+          coverage: none
+      - name: Set version
+        run: composer config version "6.x-dev"
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@v3
+      # Without tests/.env, the suite runs on SQLite.
+      - name: Copy tests .env
+        if: matrix.db != 'sqlite'
+        run: |
+          cp tests/.env.example.${{ matrix.db }} tests/.env
+          sed -i 's/DB_PASSWORD=/DB_PASSWORD=mysecretpassword/' tests/.env
+      - name: Run tests
+        run: vendor/bin/pest --ci

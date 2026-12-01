@@ -27,14 +27,12 @@
     "guzzlehttp/guzzle": "^7.2"
   },
   "require-dev": {
-    "codeception/codeception": "^5.0.11",
-    "codeception/module-asserts": "^3.0.0",
-    "codeception/module-yii2": "^1.1.9",
     "larastan/larastan": "^3.13",
     "laravel/pint": "^1.22",
     "orchestra/testbench": "^11.0",
-    "phpstan/phpstan": "^2.1",
-    "vlucas/phpdotenv": "^v5.6.3"
+    "pestphp/pest": "^5.0",
+    "pestphp/pest-plugin-laravel": "^5.0",
+    "phpstan/phpstan": "^2.1"
   },
   "autoload": {
     "psr-4": {
@@ -44,10 +42,12 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "craft\\shopify\\tests\\": "tests/"
+      "CraftCms\\Cms\\Database\\Factories\\": "vendor/craftcms/cms/database/Factories/",
+      "CraftCms\\Shopify\\Tests\\": "tests/"
     }
   },
   "extra": {
+    "class": "CraftCms\\Shopify\\Plugin",
     "handle": "shopify",
     "name": "Shopify",
     "description": "Synchronize and extend product data from Shopify.",
@@ -58,16 +58,17 @@
     "check-cs": "pint --test",
     "fix-cs": "pint",
     "phpstan": "phpstan --memory-limit=1G",
-    "testunit": [
+    "test": [
       "Composer\\Config::disableProcessTimeout",
-      "codecept run unit"
+      "pest"
     ]
   },
   "config": {
     "sort-packages": true,
     "allow-plugins": {
       "yiisoft/yii2-composer": true,
-      "craftcms/plugin-installer": true
+      "craftcms/plugin-installer": true,
+      "pestphp/pest-plugin": true
     }
   }
 }

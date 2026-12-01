@@ -10,8 +10,8 @@
 /CHANGELOG.md export-ignore
 /README.md export-ignore
 /SECURITY.md export-ignore
-/codeception.yml export-ignore
 /composer.lock export-ignore
+/phpunit.xml.dist export-ignore
 /pint.json export-ignore
 /testbench.yaml export-ignore
 /phpstan.neon export-ignore
