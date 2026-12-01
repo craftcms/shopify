@@ -7,6 +7,7 @@ namespace CraftCms\Shopify\Product\Queries;
 use Closure;
 use CraftCms\Cms\Element\Queries\ElementQuery;
 use CraftCms\Cms\Element\Queries\Exceptions\QueryAbortedException;
+use CraftCms\Cms\Support\Query;
 use CraftCms\Shopify\Database\Table;
 use CraftCms\Shopify\Product\Elements\Product;
 use CraftCms\Shopify\Product\Products;
@@ -108,7 +109,7 @@ class ProductQuery extends ElementQuery
 
             $query->whereParam('shopify_products.shopifyGid', $query->shopifyGid);
             $query->whereParam('shopify_products.shopifyId', $query->shopifyId);
-            $query->whereParam('data.totalInventory', $query->totalInventory);
+            $query->whereNumericParam('data.totalInventory', $query->totalInventory);
             static::applyProductType($query, $query->productType);
             static::applyShopifyStatus($query, $query->shopifyStatus);
             static::applyHandle($query, $query->handle);
@@ -120,32 +121,32 @@ class ProductQuery extends ElementQuery
 
     public static function applyProductType(BuilderContract $query, mixed $value): void
     {
-        $query->whereParam('data.productType', $value);
+        $query->whereParam('data.productType', $value, columnType: Query::TYPE_STRING);
     }
 
     public static function applyShopifyStatus(BuilderContract $query, mixed $value): void
     {
-        $query->whereParam('data.shopifyStatus', $value);
+        $query->whereParam('data.shopifyStatus', $value, columnType: Query::TYPE_STRING);
     }
 
     public static function applyHandle(BuilderContract $query, mixed $value): void
     {
-        $query->whereParam('data.handle', $value);
+        $query->whereParam('data.handle', $value, columnType: Query::TYPE_STRING);
     }
 
     public static function applyVendor(BuilderContract $query, mixed $value): void
     {
-        $query->whereParam('data.vendor', $value);
+        $query->whereParam('data.vendor', $value, columnType: Query::TYPE_STRING);
     }
 
     public static function applyTags(BuilderContract $query, mixed $value): void
     {
-        $query->whereParam('data.tags', $value);
+        $query->whereParam('data.tags', $value, columnType: Query::TYPE_TEXT);
     }
 
     public static function applyTemplateSuffix(BuilderContract $query, mixed $value): void
     {
-        $query->whereParam('data.templateSuffix', $value);
+        $query->whereParam('data.templateSuffix', $value, columnType: Query::TYPE_STRING);
     }
 
     /**

@@ -121,11 +121,21 @@ return new class() extends Migration {
     }
 
     /**
-     * Returns the SQL that extracts a top-level key from the `data` column as text.
+     * Returns the SQL that extracts a top-level key from the `data` column as text, or NULL if the key is missing or JSON null.
      */
     private function jsonValue(string $key): string
     {
-        return new JsonExtract('data', [$key])->getValue(DB::connection()->getQueryGrammar());
+        $grammar = DB::connection()->getQueryGrammar();
+        $value = new JsonExtract('data', [$key])->getValue($grammar);
+
+        if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            return $value;
+        }
+
+        // MySQL and MariaDB unquote JSON null to the string `null`. Postgres and SQLite return NULL.
+        $extract = sprintf('JSON_EXTRACT(%s, %s)', $grammar->wrap('data'), $grammar->quoteString(sprintf('$."%s"', $key)));
+
+        return "CASE WHEN JSON_TYPE($extract) = 'NULL' THEN NULL ELSE $value END";
     }
 
     private function jsonInteger(string $key): string

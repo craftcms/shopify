@@ -20,6 +20,9 @@
 - The Variants, Options, Media and Meta fields elements on the product edit screen are now read-only Craft 6 tables. Media now lists each image with its alt text.
 - Fixed a bug where `Product::getCheapestVariant()` returned the first variant rather than the cheapest one.
 - Fixed a bug where Twig’s `column` filter returned empty values for variant properties, such as `product.variants|column('title')`.
+- Fixed a bug where products without a template suffix had a template suffix of `null` on MySQL and MariaDB. Product attributes that Shopify sends as `null` are now `null` on every database.
+- Fixed a bug where product data with a `null` total inventory couldn’t be saved on MySQL and MariaDB.
+- Fixed a bug where the `:empty:` product query param only matched empty strings on MySQL, and `totalInventory(':empty:')` matched products with no inventory on MySQL.
 
 ### Extensibility
 
