@@ -90,8 +90,8 @@ class ProcessBulkOperationData extends BatchedJob
             return;
         }
 
-        $bulkOperation->setStatus(BulkOperationStatus::Processing);
-        $bulkOperations->saveBulkOperation($bulkOperation, false);
+        $bulkOperation->status = BulkOperationStatus::Processing;
+        $bulkOperations->saveBulkOperation($bulkOperation);
 
         if ($this->clearData === BulkOperationRecord::CLEAR_DATA_ALL) {
             ShopifyData::query()->delete();
@@ -160,8 +160,8 @@ class ProcessBulkOperationData extends BatchedJob
             return;
         }
 
-        $bulkOperation->setStatus(BulkOperationStatus::Completed);
-        $bulkOperations->saveBulkOperation($bulkOperation, false);
+        $bulkOperation->status = BulkOperationStatus::Completed;
+        $bulkOperations->saveBulkOperation($bulkOperation);
 
         // If a bulk op is already `created` (with its data URL populated), send it to the queue for processing.
         // This can happen if it finished on Shopify’s end while another op was still `processing` locally.
