@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Api\Models\AccessToken::class, 'craft\shopify\reco
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class AccessToken extends \CraftCms\Shopify\Api\Models\AccessToken
-    {
-    }
+    class AccessToken extends \CraftCms\Shopify\Api\Models\AccessToken {}
 }

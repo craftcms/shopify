@@ -45,11 +45,11 @@ class Api
 
     public function __construct(
         private readonly Settings $settings,
-    ) {
-    }
+    ) {}
 
     /**
      * @return string[]
+     *
      * @since 5.3.0
      */
     public function getSupportedApiVersions(): array
@@ -59,6 +59,7 @@ class Api
 
     /**
      * @return WebhookTopics[]
+     *
      * @since 8.0.0
      */
     public function getWebhookTopics(): array
@@ -67,7 +68,6 @@ class Api
     }
 
     /**
-     * @return Query
      * @since 6.0.0
      */
     public function getShopGql(): Query
@@ -114,7 +114,6 @@ class Api
     }
 
     /**
-     * @return Query
      * @since 7.2.0
      */
     public function getShopLocalesGql(): Query
@@ -122,14 +121,12 @@ class Api
         return $this->createQuery('shopLocales', [
             'locale',
             'primary',
-        ], function(QueryBuilder $builder) {
+        ], function (QueryBuilder $builder) {
             $builder->setArgument('published', true);
         });
     }
 
     /**
-     * @param bool $update
-     * @return array|null
      * @since 6.0.0
      */
     public function getShop(bool $update = false): ?array
@@ -138,7 +135,7 @@ class Api
 
         // Check if the data is synced into the DB
         $shopRecord = ShopifyData::query()->where('type', 'Shop')->first();
-        if ($shopRecord && !$update) {
+        if ($shopRecord && ! $update) {
             return $shopRecord->data;
         }
 
@@ -150,8 +147,8 @@ class Api
                 throw new \Exception('Shop data not found in the response.');
             }
 
-            if (!$shopRecord) {
-                $shopRecord = new ShopifyData();
+            if (! $shopRecord) {
+                $shopRecord = new ShopifyData;
             }
 
             $shopRecord->shopifyGid = $response['id'];
@@ -162,15 +159,13 @@ class Api
 
             $shop = $shopRecord->data;
         } catch (\Exception $e) {
-            Log::error('Failed to sync Shopify shop data: ' . $e->getMessage());
+            Log::error('Failed to sync Shopify shop data: '.$e->getMessage());
         }
 
         return $shop;
     }
 
     /**
-     * @param string|null $id
-     * @return Query
      * @since 6.0.0
      */
     public function getProductGql(?string $id = null): Query
@@ -186,12 +181,12 @@ class Api
                 $key = trim($country);
 
                 // Empty key, or not the right length?
-                if (!$key || strlen($key) !== 2) {
+                if (! $key || strlen($key) !== 2) {
                     continue;
                 }
 
                 // We request prices using the proper nested GQL params, but alias it to a key like `ukContextualPricing`:
-                $contextualPricing[strtolower($key) . 'ContextualPricing:contextualPricing(context:{country:' . $key . '})'] = [
+                $contextualPricing[strtolower($key).'ContextualPricing:contextualPricing(context:{country:'.$key.'})'] = [
                     'price' => [
                         'amount',
                         'currencyCode',
@@ -208,8 +203,8 @@ class Api
         $translations = [];
         if (in_array('productTranslations', $this->settings->getAdditionalFeatures())) {
             try {
-                $cacheKey = 'shopify:shopLocales:' . $this->settings->getHostName();
-                $locales = Cache::remember($cacheKey, 86400, fn() => $this->query($this->getShopLocalesGql()));
+                $cacheKey = 'shopify:shopLocales:'.$this->settings->getHostName();
+                $locales = Cache::remember($cacheKey, 86400, fn () => $this->query($this->getShopLocalesGql()));
 
                 if (empty($locales)) {
                     throw new \Exception('Shop locales data not found in the response.');
@@ -287,58 +282,58 @@ class Api
                             'node' => array_merge(
                                 $contextualPricing,
                                 [
-                                'id',
-                                'barcode',
-                                'compareAtPrice',
-                                'createdAt',
-                                'displayName',
-                                'price',
-                                'sku',
-                                'taxable',
-                                'title',
-                                'updatedAt',
-                                'position',
-                                'image' => [
-                                    'altText',
-                                    'height',
                                     'id',
-                                    'url',
-                                    'width',
-                                    'originalSrc',
-                                    'src',
-                                    'transformedSrc',
-                                ],
-                                'inventoryItem' => [
-                                    'id',
-                                    'countryCodeOfOrigin',
+                                    'barcode',
+                                    'compareAtPrice',
                                     'createdAt',
-                                    'updatedAt',
+                                    'displayName',
+                                    'price',
                                     'sku',
-                                    'tracked',
-                                    'unitCost' => [
-                                        'amount',
-                                        'currencyCode',
+                                    'taxable',
+                                    'title',
+                                    'updatedAt',
+                                    'position',
+                                    'image' => [
+                                        'altText',
+                                        'height',
+                                        'id',
+                                        'url',
+                                        'width',
+                                        'originalSrc',
+                                        'src',
+                                        'transformedSrc',
                                     ],
-                                ],
-                                'inventoryPolicy',
-                                'inventoryQuantity',
-                                'metafields' => [
-                                    'edges' => [
-                                        'node' => [
-                                            'id',
-                                            'key',
-                                            'value',
+                                    'inventoryItem' => [
+                                        'id',
+                                        'countryCodeOfOrigin',
+                                        'createdAt',
+                                        'updatedAt',
+                                        'sku',
+                                        'tracked',
+                                        'unitCost' => [
+                                            'amount',
+                                            'currencyCode',
                                         ],
                                     ],
-                                ],
-                                'product' => [
-                                    'id',
-                                ],
-                                'selectedOptions' => [
-                                    'name',
-                                    'value',
-                                ],
-                            ]),
+                                    'inventoryPolicy',
+                                    'inventoryQuantity',
+                                    'metafields' => [
+                                        'edges' => [
+                                            'node' => [
+                                                'id',
+                                                'key',
+                                                'value',
+                                            ],
+                                        ],
+                                    ],
+                                    'product' => [
+                                        'id',
+                                    ],
+                                    'selectedOptions' => [
+                                        'name',
+                                        'value',
+                                    ],
+                                ]),
                         ],
                     ],
                     'vendor',
@@ -351,7 +346,7 @@ class Api
         event($event = new ProductGqlFieldsResolving($fields));
         $fields = $event->fields;
 
-        return $this->createQuery('products', $fields, function(QueryBuilder $builder) use ($id) {
+        return $this->createQuery('products', $fields, function (QueryBuilder $builder) use ($id) {
             if ($id) {
                 // Extract the numeric ID from a full GID or pass through a bare numeric ID
                 $id = Str::afterLast($id, '/');
@@ -361,12 +356,6 @@ class Api
         });
     }
 
-    /**
-     * @param $key
-     * @param $value
-     * @param QueryBuilder $builderQuery
-     * @return void
-     */
     private function prepQueryBuilder($key, $value, QueryBuilder $builderQuery): void
     {
         if (is_array($value)) {
@@ -382,10 +371,6 @@ class Api
     }
 
     /**
-     * @param string $name
-     * @param array $fields
-     * @param callable|null $beforeFields
-     * @return Query
      * @since 6.0.0
      */
     public function createQuery(string $name, array $fields, ?callable $beforeFields = null): Query
@@ -415,21 +400,21 @@ class Api
      *
      * Under normal circumstances, the selected fields (including `userErrors`, when requested) are returned as an array.
      *
-     * @param Query|string $query
-     * @param array|null $variables
      * @return mixed Typically an array with the same structure as the selection, or `null` for nonexistent nodes.
+     *
      * @throws ShopifyApiException when the response looks unusual (i.e. an `errors` key is present, a `data` key was not returned, or `userErrors` was populated), or on a low-level communication failure
-     * @throws \RuntimeException if a session can't be established
+     * @throws RuntimeException if a session can't be established
+     *
      * @since 6.0.0
      */
     public function query(Query|string $query, ?array $variables = null): mixed
     {
         // An invalid session will cause everything to fail:
-        if (!$this->connect()) {
+        if (! $this->connect()) {
             throw new RuntimeException(t('No Shopify session available. Please check your credentials and re-authorize the application, if necessary.', category: 'shopify'));
         }
 
-        $payload = ['query' => (string)$query];
+        $payload = ['query' => (string) $query];
 
         if ($variables) {
             $payload['variables'] = $variables;
@@ -453,7 +438,7 @@ class Api
             }
 
             // GraphQL responses are always nested inside a `data` key:
-            if (!isset($body['data'])) {
+            if (! isset($body['data'])) {
                 throw new ShopifyApiException('No data was returned from the GraphQL query.');
             }
 
@@ -464,8 +449,8 @@ class Api
             $data = Arr::first($data);
 
             // The query may have selected `userErrors`, so we should check and throw:
-            if (!empty($data['userErrors'])) {
-                Log::error('A GraphQL response included `userErrors`: ' . join(', ', array_column($data['userErrors'], 'message')));
+            if (! empty($data['userErrors'])) {
+                Log::error('A GraphQL response included `userErrors`: '.implode(', ', array_column($data['userErrors'], 'message')));
                 throw new ShopifyApiException($data['userErrors'][0]['message']);
             }
 
@@ -473,7 +458,7 @@ class Api
         } catch (ShopifyApiCommunicationException $e) {
             // We only intercept communication-related exceptions, here.
             // Everything else (like a query or mutation issue) is allowed to bubble out so it can be reported to the user.
-            Log::error('Could not run GraphQL query: ' . $e->getMessage());
+            Log::error('Could not run GraphQL query: '.$e->getMessage());
 
             // Re-throw as a generic API error:
             throw new ShopifyApiException('An issue occurred while communicating with the Shopify API. Check the logs for more information.', 0, $e);
@@ -483,25 +468,24 @@ class Api
     /**
      * Queries the data table for records of the specified type, optionally owned by one or more "parent" objects.
      *
-     * @param string $type
-     * @param string|false|null $parentId
-     * @param bool $returnRecords
-     * @return Collection
+     * @param  string|false|null  $parentId
+     *
      * @since 6.0.0
      */
     public function getShopifyDataByType(string $type, array|string|null|false $parentId = null, bool $returnRecords = false): Collection
     {
         $data = ShopifyData::query()
             ->where('type', $type)
-            ->when($parentId !== null, function($query) use ($parentId) {
-                if (!is_array($parentId) || $parentId === []) {
+            ->when($parentId !== null, function ($query) use ($parentId) {
+                if (! is_array($parentId) || $parentId === []) {
                     $query->where('parentId', $parentId ?: null);
+
                     return;
                 }
 
-                $query->where(fn($query) => $query
-                    ->whereIn('parentId', array_filter($parentId, fn($id) => $id !== null))
-                    ->when(in_array(null, $parentId, true), fn($query) => $query->orWhereNull('parentId')));
+                $query->where(fn ($query) => $query
+                    ->whereIn('parentId', array_filter($parentId, fn ($id) => $id !== null))
+                    ->when(in_array(null, $parentId, true), fn ($query) => $query->orWhereNull('parentId')));
             })
             ->orderBy('position')
             ->orderBy('id')
@@ -512,20 +496,19 @@ class Api
             return $data;
         }
 
-        return $data->map(fn($record) => $record->data);
+        return $data->map(fn ($record) => $record->data);
     }
 
     /**
      * Returns or sets up a GraphQL API client.
      *
-     * @see query()
-     * @return GraphqlClient
+     * @see Query()
      * @since 6.0.0
      */
     public function getGqlClient(): GraphqlClient
     {
         if ($this->gqlClient === null) {
-            if (!$this->accessToken) {
+            if (! $this->accessToken) {
                 throw new RuntimeException('Unable to initialize API session. Check that your API credentials are correct and that you have authorized the app.');
             }
 
@@ -544,7 +527,6 @@ class Api
      *
      * Returns true if the plugin is authorized and ready to make API calls, false otherwise.
      *
-     * @return bool
      * @since 8.0
      */
     public function connect(): bool
@@ -553,7 +535,7 @@ class Api
             return true;
         }
 
-        if (!$this->settings->getClientId(true) || !$this->settings->getClientSecret(true)) {
+        if (! $this->settings->getClientId(true) || ! $this->settings->getClientSecret(true)) {
             return false;
         }
 
@@ -567,43 +549,39 @@ class Api
     }
 
     /**
-     * @param string|null $code
-     * @param string|null $shop
-     * @return string|null
      * @since 7.0.0
      */
     public function getAccessToken(?string $code = null, ?string $shop = null, bool $forceRefresh = false): ?string
     {
         // Try and retrieve the access token from the cache
-        if (!$forceRefresh && $accessToken = $this->settings->getAccessToken()) {
+        if (! $forceRefresh && $accessToken = $this->settings->getAccessToken()) {
             return $accessToken;
         }
 
-        if (!$code || !$shop) {
+        if (! $code || ! $shop) {
             return null;
         }
 
         try {
-            /** @phpstan-ignore staticMethod.notFound (Craft registers `create()` as a macro.) */
-            $body = Http::create()->post('https://' . $shop . OAuthFlow::ACCESS_TOKEN_POST_PATH, [
+            $body = Http::create()->post('https://'.$shop.OAuthFlow::ACCESS_TOKEN_POST_PATH, [
                 'client_id' => $this->settings->getClientId(true),
                 'client_secret' => $this->settings->getClientSecret(true),
                 'code' => $code,
                 'expiring' => 0,
             ])->json();
 
-            if (!isset($body['access_token'])) {
+            if (! isset($body['access_token'])) {
                 throw new \Exception('No access token returned from Shopify.');
             }
 
-            $record = AccessToken::query()->first() ?? new AccessToken();
+            $record = AccessToken::query()->first() ?? new AccessToken;
 
             // If there isn't a `.env` file, let's not try and save it there in case that is by design
             $dotEnvPath = app()->environmentFilePath();
             $hasDotEnv = file_exists($dotEnvPath);
 
             $isSavedToFile = true;
-            if (!$hasDotEnv) {
+            if (! $hasDotEnv) {
                 $isSavedToFile = false;
             } else {
                 try {
@@ -611,24 +589,24 @@ class Api
                     $_SERVER[self::API_ACCESS_TOKEN_ENV_VAR] = $body['access_token'];
                 } catch (\Throwable $e) {
                     $isSavedToFile = false;
-                    Log::error('Couldn\'t save the Shopify Access Token in the .env file. ' . $e->getMessage());
+                    Log::error('Couldn\'t save the Shopify Access Token in the .env file. '.$e->getMessage());
                 }
             }
 
-            $record->accessToken = $isSavedToFile ? '$' . self::API_ACCESS_TOKEN_ENV_VAR : Str::encenc($body['access_token']);
+            $record->accessToken = $isSavedToFile ? '$'.self::API_ACCESS_TOKEN_ENV_VAR : Str::encenc($body['access_token']);
 
             $record->save();
 
             return $body['access_token'];
         } catch (\Exception $e) {
-            Log::error('Could not get access token from Shopify: ' . $e->getMessage());
+            Log::error('Could not get access token from Shopify: '.$e->getMessage());
             throw $e;
         }
     }
 
     /**
-     * @return Collection
      * @throws \Exception
+     *
      * @since 6.0.0
      */
     public function getWebhooks(): Collection
@@ -639,14 +617,14 @@ class Api
                 'topic',
                 'uri',
             ],
-        ], function(QueryBuilder $builder) {
+        ], function (QueryBuilder $builder) {
             $builder->setArgument('first', 100);
             $builder->setArgument('uri', $this->settings->getWebhookUrl());
         });
 
         $response = $this->query($query);
 
-        if (empty($response) || !isset($response['nodes'])) {
+        if (empty($response) || ! isset($response['nodes'])) {
             return collect();
         }
 
@@ -654,9 +632,10 @@ class Api
     }
 
     /**
-     * @param string $id Shopify webhook subscription GID
-     * @return bool
+     * @param  string  $id  Shopify webhook subscription GID
+     *
      * @throws ShopifyApiException
+     *
      * @since 6.0.0
      */
     public function deleteWebhookById(string $id): bool
@@ -682,7 +661,7 @@ class Api
             'id' => $id,
         ];
 
-        if (!$this->query($mutation, $variables)) {
+        if (! $this->query($mutation, $variables)) {
             Log::error(sprintf('No data was returned while deleting webhook %s', $id));
             throw new ShopifyApiException('The webhook may not have been deleted.');
         }

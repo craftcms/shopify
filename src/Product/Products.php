@@ -35,23 +35,18 @@ class Products
         private readonly Elements $elements,
         private readonly ElementCaches $elementCaches,
         private readonly Fields $fields,
-    ) {
-    }
+    ) {}
 
     /**
-     * @param string $gid
-     * @return void
      * @since 8.0.0
      */
     public function syncProductByShopifyGid(string $gid): void
     {
         $gid = $this->normalizeShopifyGid($gid);
-        $this->bulkOperations->createBulkOperation((string)$this->api->getProductGql($gid), $gid);
+        $this->bulkOperations->createBulkOperation((string) $this->api->getProductGql($gid), $gid);
     }
 
     /**
-     * @param string $id
-     * @return void
      * @deprecated in 8.0.0. Use [[syncProductByShopifyGid()]] instead.
      */
     public function syncProductByShopifyId(string $id): void
@@ -59,14 +54,10 @@ class Products
         $this->syncProductByShopifyGid($id);
     }
 
-    /**
-     * @param $id
-     * @return void
-     */
     public function syncProductByInventoryItemId($id): void
     {
         // Make sure the ID has the gql prefix
-        $id = $this->normalizeShopifyGid((string)$id, 'InventoryItem');
+        $id = $this->normalizeShopifyGid((string) $id, 'InventoryItem');
 
         $query = $this->api->createQuery('inventoryItem', [
             'id',
@@ -76,13 +67,13 @@ class Products
                     'id',
                 ],
             ],
-        ], function(QueryBuilder $builder) use ($id) {
+        ], function (QueryBuilder $builder) use ($id) {
             $builder->setArgument('id', $id);
         });
 
         $item = $this->api->query($query);
 
-        if (!$item) {
+        if (! $item) {
             return;
         }
 
@@ -94,8 +85,8 @@ class Products
     /**
      * This takes the shopify data from the REST API and creates or updates a product element.
      *
-     * @param array $product
      * @return bool Whether the synchronization succeeded.
+     *
      * @throws \Throwable
      */
     public function createOrUpdateProduct(array $product): bool
@@ -126,7 +117,7 @@ class Products
             ->one();
 
         if ($productElement === null) {
-            $productElement = new Product();
+            $productElement = new Product;
         }
 
         // Set attributes on the element to emulate it having been loaded with JOINed data:
@@ -135,13 +126,13 @@ class Products
 
         event($event = new ProductSyncing($productElement, $product));
 
-        if (!$event->isValid) {
+        if (! $event->isValid) {
             Log::warning("Synchronization of Shopify product ID #{$product['id']} was stopped by a plugin.");
 
             return false;
         }
 
-        if (!$this->elements->saveElement($productElement)) {
+        if (! $this->elements->saveElement($productElement)) {
             Log::error("Failed to synchronize Shopify product ID #{$product['id']}.");
 
             return false;
@@ -151,26 +142,25 @@ class Products
     }
 
     /**
-     * @param string $shopifyId
-     * @return string
      * @since 6.0.0
      */
     public function normalizeShopifyGid(string $shopifyId, string $type = 'Product'): string
     {
-        return str_starts_with($shopifyId, 'gid://shopify/' . $type . '/') ? $shopifyId : 'gid://shopify/' . $type . '/' . $shopifyId;
+        return str_starts_with($shopifyId, 'gid://shopify/'.$type.'/') ? $shopifyId : 'gid://shopify/'.$type.'/'.$shopifyId;
     }
 
     /**
      * Deletes a product element by the Shopify GID.
      *
-     * @param string $gid
      * @return bool Whether the deletion was performed. Returns false if `$gid` is empty.
+     *
      * @throws \Throwable
+     *
      * @since 8.0.0
      */
     public function deleteProductByShopifyGid(string $gid): bool
     {
-        if (!$gid) {
+        if (! $gid) {
             return false;
         }
 
@@ -183,7 +173,7 @@ class Products
 
         $this->deleteShopifyDataByShopifyGid($gid);
 
-        if (!$this->bulkOperations->deleteQueuedBulkOperationsByShopifyGid($gid)) {
+        if (! $this->bulkOperations->deleteQueuedBulkOperationsByShopifyGid($gid)) {
             Log::warning("Could not remove queued bulk operations for deleted product $gid because the queue was busy.");
         }
 
@@ -191,24 +181,22 @@ class Products
     }
 
     /**
-     * @param $id
-     * @return void
      * @throws \Throwable
+     *
      * @deprecated in 8.0.0. Use [[deleteProductByShopifyGid()]] instead.
      */
     public function deleteProductByShopifyId($id): void
     {
-        if (!$id) {
+        if (! $id) {
             return;
         }
 
-        $this->deleteProductByShopifyGid((string)$id);
+        $this->deleteProductByShopifyGid((string) $id);
     }
 
     /**
-     * @param string $gid
-     * @return void
      * @throws \Throwable
+     *
      * @since 8.0.0
      */
     public function deleteShopifyDataByShopifyGid(string $gid): void
@@ -230,7 +218,7 @@ class Products
         }
 
         // Loop through any child data and remove that too
-        while (!empty($childIds)) {
+        while (! empty($childIds)) {
             $childId = array_shift($childIds);
             $shopifyData = ShopifyData::query()->where('parentId', $childId)->get();
             foreach ($shopifyData as $data) {
@@ -241,9 +229,8 @@ class Products
     }
 
     /**
-     * @param string $shopifyId
-     * @return void
      * @throws \Throwable
+     *
      * @deprecated in 8.0.0. Use [[deleteShopifyDataByShopifyGid()]] instead.
      */
     public function deleteShopifyDataByShopifyId(string $shopifyId): void
@@ -252,39 +239,39 @@ class Products
     }
 
     /**
-     * @param array|Product[] $products
-     * @return array
+     * @param  array|Product[]  $products
+     *
      * @since 6.0.0
      */
     public function eagerLoadMetafieldsForProducts(array $products): array
     {
-        return $this->eagerLoadTypeOnProducts($products, 'Metafield', function($product, $rows) {
+        return $this->eagerLoadTypeOnProducts($products, 'Metafield', function ($product, $rows) {
             $product->setMetafields($rows);
         });
     }
 
     /**
-     * @param array|Product[] $products
-     * @return array
+     * @param  array|Product[]  $products
+     *
      * @since 6.0.0
      */
     public function eagerLoadImagesForProducts(array $products): array
     {
-        return $this->eagerLoadTypeOnProducts($products, 'MediaImage', function($product, $rows) {
+        return $this->eagerLoadTypeOnProducts($products, 'MediaImage', function ($product, $rows) {
             $product->setImages(array_column($rows, 'data'));
         });
     }
 
     /**
-     * @param array|Product[] $products
-     * @return array
+     * @param  array|Product[]  $products
+     *
      * @since 6.0.0
      */
     public function eagerLoadVariantsForProducts(array $products): array
     {
         $variantIds = [];
         $variantsByProductId = [];
-        $return = $this->eagerLoadTypeOnProducts($products, 'ProductVariant', function($product, $rows) use (&$variantsByProductId, &$variantIds) {
+        $return = $this->eagerLoadTypeOnProducts($products, 'ProductVariant', function ($product, $rows) use (&$variantsByProductId, &$variantIds) {
             foreach ($rows as $row) {
                 $variantIds[] = $row->shopifyGid;
             }
@@ -294,7 +281,7 @@ class Products
 
         // If we are eager loading the variants, for best performance we should also eager load the metafields on the variants
         $metafieldsData = collect();
-        if (!empty($variantIds)) {
+        if (! empty($variantIds)) {
             $metafieldsData = $this->api
                 ->getShopifyDataByType('Metafield', $variantIds, true)
                 ->groupBy('parentId');
@@ -304,9 +291,9 @@ class Products
             $variants = VariantCollection::make($variantsByProductId[$product->shopifyGid]);
 
             if ($metafieldsData->isNotEmpty()) {
-                $variants->map(function(Variant $variant) use ($metafieldsData) {
+                $variants->map(function (Variant $variant) use ($metafieldsData) {
                     $metafields = $metafieldsData->get($variant->shopifyGid);
-                    if (!empty($metafields)) {
+                    if (! empty($metafields)) {
                         $variant->setMetafields($metafields->all());
                     }
                 });
@@ -319,14 +306,12 @@ class Products
     }
 
     /**
-     * @param array|Product[] $products
-     * @param string $type
-     * @param callable(Product, ShopifyData[]): void $callback
-     * @return array
+     * @param  array|Product[]  $products
+     * @param  callable(Product, ShopifyData[]): void  $callback
      */
     private function eagerLoadTypeOnProducts(array $products, string $type, callable $callback): array
     {
-        $productIds = array_map(fn(Product $product) => $product->shopifyGid, $products);
+        $productIds = array_map(fn (Product $product) => $product->shopifyGid, $products);
 
         $data = $this->api->getShopifyDataByType($type, $productIds, true);
 
@@ -342,12 +327,8 @@ class Products
         return $products;
     }
 
-
     /**
      * Gets a Product element ID from a shopify ID.
-     *
-     * @param $id
-     * @return int
      */
     public function getProductIdByShopifyId($id): int
     {
@@ -368,6 +349,7 @@ class Products
         if (empty($data) || empty(reset($data))) {
             // Delete the field layout
             $this->fields->deleteLayoutsByType(Product::class);
+
             return;
         }
 

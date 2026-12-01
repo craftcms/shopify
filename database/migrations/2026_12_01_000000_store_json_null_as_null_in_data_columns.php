@@ -15,12 +15,13 @@ use Illuminate\Support\Facades\Schema;
  * integer fails the insert in strict mode. Postgres and SQLite already store NULL. Columns that already check
  * JSON_TYPE() are left alone, so this is a no-op on databases installed with the fix.
  */
-return new class() extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         $connection = DB::connection();
 
-        if (!in_array($connection->getDriverName(), ['mysql', 'mariadb'], true)) {
+        if (! in_array($connection->getDriverName(), ['mysql', 'mariadb'], true)) {
             return;
         }
 
@@ -63,7 +64,7 @@ return new class() extends Migration {
                 'MODIFY COLUMN %s %s%s GENERATED ALWAYS AS (%s) STORED',
                 $grammar->wrap($column['name']),
                 $column['type'],
-                $column['collation'] ? ' COLLATE ' . $column['collation'] : '',
+                $column['collation'] ? ' COLLATE '.$column['collation'] : '',
                 $value,
             );
         }

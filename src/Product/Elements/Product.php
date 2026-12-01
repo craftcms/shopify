@@ -86,7 +86,7 @@ class Product extends Element
 
     /**
      * @var bool Whether the product is being saved from Shopify data by a sync or webhook. These saves don't create
-     * revisions, because a revision only keeps what Craft stores, and the next sync would overwrite it anyway.
+     *           revisions, because a revision only keeps what Craft stores, and the next sync would overwrite it anyway.
      */
     public bool $syncing = false;
 
@@ -192,7 +192,7 @@ class Product extends Element
     #[Override]
     public static function find(): ProductQuery
     {
-        return new ProductQuery();
+        return new ProductQuery;
     }
 
     /**
@@ -365,7 +365,7 @@ class Product extends Element
 
     public function getImages(): array
     {
-        if (!$this->shopifyGid) {
+        if (! $this->shopifyGid) {
             return [];
         }
 
@@ -393,7 +393,8 @@ class Product extends Element
     }
 
     /**
-     * @param string|array $value A list-shaped array of `{key, value}` objects, or a JSON-encoded string of the same.
+     * @param  string|array  $value  A list-shaped array of `{key, value}` objects, or a JSON-encoded string of the same.
+     *
      * @throws InvalidArgumentException if the value is not a list-shaped array or JSON string of one.
      */
     public function setMetafields(string|array $value): void
@@ -402,7 +403,7 @@ class Product extends Element
             $value = Json::decodeIfJson($value);
         }
 
-        if (!is_array($value) || !array_is_list($value)) {
+        if (! is_array($value) || ! array_is_list($value)) {
             throw new InvalidArgumentException('setMetafields() expects a list-shaped array of {key, value} objects or a JSON-encoded string of the same.');
         }
 
@@ -411,7 +412,7 @@ class Product extends Element
 
     public function getMetafields(): array
     {
-        if (!$this->shopifyGid) {
+        if (! $this->shopifyGid) {
             return [];
         }
 
@@ -425,7 +426,7 @@ class Product extends Element
     }
 
     /**
-     * @param string|array|Collection<int, Variant> $value
+     * @param  string|array|Collection<int, Variant>  $value
      */
     public function setVariants(string|array|Collection $value): void
     {
@@ -435,7 +436,7 @@ class Product extends Element
 
         if (is_array($value)) {
             $value = VariantCollection::make($value);
-        } elseif (!$value instanceof VariantCollection) {
+        } elseif (! $value instanceof VariantCollection) {
             $value = VariantCollection::make($value->all());
         }
 
@@ -444,7 +445,7 @@ class Product extends Element
 
     public function getVariants(): VariantCollection
     {
-        if (!$this->shopifyGid) {
+        if (! $this->shopifyGid) {
             return VariantCollection::make();
         }
 
@@ -514,7 +515,7 @@ class Product extends Element
     #[Override]
     public function hasRevisions(): bool
     {
-        return !$this->syncing;
+        return ! $this->syncing;
     }
 
     public function getShopifyStatusHtml(): string
@@ -612,13 +613,13 @@ class Product extends Element
     #[Override]
     protected function route(): array|string|null
     {
-        if (!$this->previewing && $this->getStatus() !== self::STATUS_LIVE) {
+        if (! $this->previewing && $this->getStatus() !== self::STATUS_LIVE) {
             return null;
         }
 
         $settings = app(Settings::class);
 
-        if (!$settings->uriFormat) {
+        if (! $settings->uriFormat) {
             return null;
         }
 
@@ -635,7 +636,7 @@ class Product extends Element
     #[Override]
     protected function uiLabel(): ?string
     {
-        if (!isset($this->title) || trim($this->title) === '') {
+        if (! isset($this->title) || trim($this->title) === '') {
             return t('Untitled product', category: 'shopify');
         }
 
@@ -653,7 +654,7 @@ class Product extends Element
     {
         return match ($attribute) {
             'options' => Str::toString(collect($this->getOptions())
-                ->map(fn($option) => !empty($option['values']) ? Str::toString($option['values']) : '')
+                ->map(fn ($option) => ! empty($option['values']) ? Str::toString($option['values']) : '')
                 ->all()),
             default => parent::searchKeywords($attribute),
         };
@@ -665,23 +666,23 @@ class Product extends Element
         return match ($attribute) {
             'shopifyEdit' => Html::a('', $this->getShopifyEditUrl(), ['target' => '_blank', 'data' => ['icon' => 'external']]),
             'shopifyStatus' => $this->getShopifyStatusHtml(),
-            'shopifyId' => (string)$this->shopifyId,
+            'shopifyId' => (string) $this->shopifyId,
             'options' => collect($this->getOptions())
-                ->map(fn(array $option) => Html::tag('span', Html::encode($option['name']), [
-                    'title' => $option['name'] . ' option values: ' . collect($option['values'])->join(', '),
+                ->map(fn (array $option) => Html::tag('span', Html::encode($option['name']), [
+                    'title' => $option['name'].' option values: '.collect($option['values'])->join(', '),
                 ]))
                 ->join(',&nbsp;'),
             'tags' => collect($this->getTags())
-                ->map(fn(string $tag) => Html::tag('div', Html::encode($tag), [
+                ->map(fn (string $tag) => Html::tag('div', Html::encode($tag), [
                     'style' => 'margin-bottom: 2px;',
                     'class' => 'token',
                 ]))
                 ->join('&nbsp;'),
             'variants' => $this->getVariants()
-                ->map(fn(Variant $variant) => Html::encode(Str::title($variant->title)))
+                ->map(fn (Variant $variant) => Html::encode(Str::title($variant->title)))
                 ->join(',&nbsp;'),
-            'templateSuffix' => Html::tag('code', Html::encode((string)$this->templateSuffix)),
-            default => (string)parent::attributeHtml($attribute),
+            'templateSuffix' => Html::tag('code', Html::encode((string) $this->templateSuffix)),
+            default => (string) parent::attributeHtml($attribute),
         };
     }
 
@@ -700,7 +701,7 @@ class Product extends Element
     public function afterSave(bool $isNew): void
     {
         if ($isNew) {
-            $record = new ProductRecord();
+            $record = new ProductRecord;
             $record->id = $this->id;
         } else {
             $record = ProductRecord::query()->find($this->id)

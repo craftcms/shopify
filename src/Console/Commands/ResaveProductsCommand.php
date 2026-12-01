@@ -12,7 +12,7 @@ use Override;
 class ResaveProductsCommand extends ResaveCommand
 {
     #[Override]
-    protected $signature = 'craft:resave:shopify-products' . self::DEFAULT_OPTIONS;
+    protected $signature = 'craft:resave:shopify-products'.self::DEFAULT_OPTIONS;
 
     #[Override]
     protected $description = 'Re-saves Shopify products.';
@@ -22,11 +22,11 @@ class ResaveProductsCommand extends ResaveCommand
 
     public function handle(): int
     {
-        if (!$this->validateResaveOptions()) {
+        if (! $this->validateResaveOptions()) {
             return self::FAILURE;
         }
 
-        if (!empty($this->resolvedWithFields) && !$this->hasTheFields(Fields::getLayoutByType(Product::class))) {
+        if (! empty($this->resolvedWithFields) && ! $this->hasTheFields(Fields::getLayoutByType(Product::class))) {
             $this->components->warn('The Shopify product field layout does not satisfy `--with-fields`.');
 
             return self::FAILURE;

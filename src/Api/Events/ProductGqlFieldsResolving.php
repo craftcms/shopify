@@ -15,6 +15,5 @@ class ProductGqlFieldsResolving
     public function __construct(
         /** @var array<array-key, mixed> The fields to select, nested by connection. */
         public array $fields,
-    ) {
-    }
+    ) {}
 }

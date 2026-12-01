@@ -11,6 +11,7 @@ use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Jobs\ProcessBulkOperationData;
 use CraftCms\Shopify\BulkOperation\Models\BulkOperation;
 use CraftCms\Shopify\Database\Table;
+use CraftCms\Shopify\Product\Elements\Product;
 use GraphQL\InlineFragment;
 use GraphQL\Mutation;
 use GraphQL\Variable;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\Log;
  * 2. A local record is created to track pending synchronizations
  * 3. The plugin checks to see if Shopify is currently processing another bulk operation. If not, we push the query to the API.
  * 4. When a bulk query finishes running on Shopify’s infrastructure, they issue a webhook.
- * 5. In response to the webhook, we store the URL to the operation’s JSONL results and push a {@see ProcessBulkOperationData} to the Craft queue. That job is responsible for actually updating our local {@see \CraftCms\Shopify\Product\Elements\Product} records.
+ * 5. In response to the webhook, we store the URL to the operation’s JSONL results and push a {@see ProcessBulkOperationData} to the Craft queue. That job is responsible for actually updating our local {@see Product} records.
  * 6. After processing a bulk operation, we return to step #3.
  *
  * The system goes “idle” if there are no operations in our queue, or after adding an operation to the local queue while Shopfiy is still processing a prior one.
@@ -60,8 +61,7 @@ class BulkOperations
 
     public function __construct(
         private readonly Api $api,
-    ) {
-    }
+    ) {}
 
     /**
      * Returns all bulk operations, newest first.
@@ -74,8 +74,6 @@ class BulkOperations
     }
 
     /**
-     * @param string $gid
-     * @return BulkOperation|null
      * @since 8.0.0
      */
     public function getBulkOperationByShopifyGid(string $gid): ?BulkOperation
@@ -84,8 +82,6 @@ class BulkOperations
     }
 
     /**
-     * @param string $shopifyId
-     * @return BulkOperation|null
      * @deprecated in 8.0.0. Use [[getBulkOperationByShopifyGid()]] instead.
      */
     public function getBulkOperationByShopifyId(string $shopifyId): ?BulkOperation
@@ -97,10 +93,6 @@ class BulkOperations
      * Queues a bulk operation, unless an identical one is already waiting in the local queue.
      *
      * A queued operation fetches the latest data when it is sent, so a second one would be redundant.
-     *
-     * @param string $query
-     * @param string $clearData
-     * @return bool
      */
     public function createBulkOperation(string $query, string $clearData = BulkOperation::CLEAR_DATA_NONE): bool
     {
@@ -110,12 +102,14 @@ class BulkOperations
             'clearData' => $clearData,
         ]);
 
-        if (!$this->saveQueuedBulkOperation($bulkOperation)) {
+        if (! $this->saveQueuedBulkOperation($bulkOperation)) {
             Log::error('Could not save bulk operation data.');
+
             return false;
         }
 
         $this->nextBulkOperation();
+
         return true;
     }
 
@@ -124,15 +118,16 @@ class BulkOperations
      *
      * Operations that have been sent to Shopify or are being processed are left alone.
      *
-     * @param string $gid The Shopify GID of the object the operations were queued for.
+     * @param  string  $gid  The Shopify GID of the object the operations were queued for.
      * @return bool Whether the operations were deleted. Returns false if the queue is busy.
+     *
      * @since 8.3.0
      */
     public function deleteQueuedBulkOperationsByShopifyGid(string $gid): bool
     {
         // Operations are claimed under this lock, so wait for any in-flight send rather than deleting a row that is about to be dispatched.
         // Keep the wait short, as this runs in a webhook request and Shopify times those out after five seconds.
-        if (!$lock = $this->acquireLock(1)) {
+        if (! $lock = $this->acquireLock(1)) {
             return false;
         }
 
@@ -150,23 +145,18 @@ class BulkOperations
 
     /**
      * Retrieve all a shop’s products.
-     *
-     * @return bool
      */
     public function createProductsBulkOperation(): bool
     {
-        return $this->createBulkOperation((string)$this->api->getProductGql(), BulkOperation::CLEAR_DATA_ALL);
+        return $this->createBulkOperation((string) $this->api->getProductGql(), BulkOperation::CLEAR_DATA_ALL);
     }
 
-    /**
-     * @return bool
-     */
     public function nextBulkOperation(): bool
     {
         // Wait briefly for another process to finish deciding whether to start a bulk op, rather than
         // bailing immediately—most contention here is just two webhooks landing at nearly the same
         // moment, and the holder typically releases well within a second.
-        if (!$lock = $this->acquireLock(1)) {
+        if (! $lock = $this->acquireLock(1)) {
             return false;
         }
 
@@ -194,7 +184,7 @@ class BulkOperations
             $query->reorder('id');
             $bulkOperation = $query->first();
 
-            if (!$bulkOperation) {
+            if (! $bulkOperation) {
                 // We don’t have any queued bulk operations, locally
                 return true;
             }
@@ -254,7 +244,7 @@ class BulkOperations
                 $data = $this->api->query($mutation, ['query' => $bulkOperation->query]);
             } catch (ShopifyApiException $e) {
                 // If there was an issue creating the operation that we haven’t accounted for, just mark it as completed:
-                Log::error('Could not start bulk operation: ' . $e->getMessage());
+                Log::error('Could not start bulk operation: '.$e->getMessage());
 
                 $bulkOperation->status = BulkOperationStatus::Completed;
                 $this->saveBulkOperation($bulkOperation);
@@ -286,21 +276,19 @@ class BulkOperations
      *
      * When we receive a webhook indicating that a bulk operation has finished successfully, the next operation should be queued.
      *
-     * @param array $payload
-     * @return void
      * @since 6.0.0
      */
     public function handleBulkOperationFinished(array $payload): void
     {
         // An API ID must be present in order to do anything:
-        if (!isset($payload['admin_graphql_api_id'])) {
+        if (! isset($payload['admin_graphql_api_id'])) {
             return;
         }
 
         // Load our local record of the bulk op:
         $bulkOperation = $this->getBulkOperationByShopifyGid($payload['admin_graphql_api_id']);
 
-        if (!$bulkOperation) {
+        if (! $bulkOperation) {
             // Ok... maybe it was initiated for a different environment?
             return;
         }
@@ -313,7 +301,8 @@ class BulkOperations
         try {
             $apiObject = $this->api->query($query);
         } catch (\Exception $e) {
-            Log::error('Could not get bulk operation data: ' . $e->getMessage());
+            Log::error('Could not get bulk operation data: '.$e->getMessage());
+
             return;
         }
 
@@ -344,11 +333,11 @@ class BulkOperations
         // Store the new status, and a reference to the external JSONL file:
         $bulkOperation->shopifyStatus = $apiObject['status'];
         $bulkOperation->url = $apiObject['url'];
-        $bulkOperation->objectCount = (int)$apiObject['objectCount'];
+        $bulkOperation->objectCount = (int) $apiObject['objectCount'];
 
         // Shopify omits the URL when the query matched nothing, so there is no data to process.
         // Finish the operation here, because nothing else will move it out of the “created” status.
-        if (!$bulkOperation->url) {
+        if (! $bulkOperation->url) {
             $bulkOperation->status = BulkOperationStatus::Completed;
             $this->saveBulkOperation($bulkOperation);
             $this->nextBulkOperation();
@@ -356,21 +345,18 @@ class BulkOperations
             return;
         }
 
-        if (!$this->saveBulkOperation($bulkOperation)) {
+        if (! $this->saveBulkOperation($bulkOperation)) {
             Log::error('Could not save bulk operation data.');
         }
 
         $this->queueNextBulkOperation();
     }
 
-    /**
-     * @return bool
-     */
     public function queueNextBulkOperation(): bool
     {
         // Wait briefly for another process to finish claiming a bulk op, rather than bailing
         // immediately—see the matching comment in nextBulkOperation().
-        if (!$lock = $this->acquireLock(1)) {
+        if (! $lock = $this->acquireLock(1)) {
             return false;
         }
 
@@ -389,14 +375,13 @@ class BulkOperations
      *
      * This is called when its {@see ProcessBulkOperationData} job has failed and won’t be retried.
      *
-     * @param string $shopifyGid
      * @since 8.4.0
      */
     public function failProcessingBulkOperation(string $shopifyGid): void
     {
         $bulkOperation = $this->getBulkOperationByShopifyGid($shopifyGid);
 
-        if (!$bulkOperation || $bulkOperation->status !== BulkOperationStatus::Processing) {
+        if (! $bulkOperation || $bulkOperation->status !== BulkOperationStatus::Processing) {
             return;
         }
 
@@ -424,8 +409,8 @@ class BulkOperations
             $record = null;
         }
 
-        if (!$record) {
-            $record = new BulkOperation();
+        if (! $record) {
+            $record = new BulkOperation;
         }
 
         $record->clearData = $bulkOperation->clearData;
@@ -436,7 +421,7 @@ class BulkOperations
         $record->status = $bulkOperation->status;
         $record->shopifyStatus = $bulkOperation->shopifyStatus;
 
-        if (!$record->save()) {
+        if (! $record->save()) {
             return false;
         }
 
@@ -447,14 +432,12 @@ class BulkOperations
     }
 
     /**
-     * @param int $id
-     * @return bool
      * @throws \Throwable
      */
     public function deleteBulkOperationById(int $id): bool
     {
         $bulkOperation = BulkOperation::query()->find($id);
-        if (!$bulkOperation) {
+        if (! $bulkOperation) {
             return true;
         }
 
@@ -463,7 +446,7 @@ class BulkOperations
             return false;
         }
 
-        if (!$bulkOperation->delete()) {
+        if (! $bulkOperation->delete()) {
             return false;
         }
 
@@ -471,7 +454,6 @@ class BulkOperations
     }
 
     /**
-     * @return void
      * @throws \Throwable
      */
     public function purgeBulkOperations(): void
@@ -523,21 +505,22 @@ class BulkOperations
         $query->whereNotNull('url')->reorder('id');
         $bulkOperation = $query->first();
 
-        if (!$bulkOperation) {
+        if (! $bulkOperation) {
             return true;
         }
 
         dispatch(new ProcessBulkOperationData(
             bulkOperationShopifyGid: $bulkOperation->shopifyGid,
             dataUrl: $bulkOperation->url,
-            objectCount: (int)$bulkOperation->objectCount,
+            objectCount: (int) $bulkOperation->objectCount,
             clearData: $bulkOperation->clearData,
         ));
 
         $bulkOperation->status = BulkOperationStatus::Processing;
 
-        if (!$this->saveBulkOperation($bulkOperation)) {
+        if (! $this->saveBulkOperation($bulkOperation)) {
             Log::error('Could not save bulk operation data.');
+
             return false;
         }
 
@@ -555,7 +538,7 @@ class BulkOperations
     private function saveQueuedBulkOperation(BulkOperation $bulkOperation): bool
     {
         // Don’t wait: this runs in a webhook request, and a busy lock only means we save a harmless duplicate
-        if (!$lock = $this->acquireLock(0)) {
+        if (! $lock = $this->acquireLock(0)) {
             return $this->saveBulkOperation($bulkOperation);
         }
 

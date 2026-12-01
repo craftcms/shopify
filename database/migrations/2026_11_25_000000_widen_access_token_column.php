@@ -10,10 +10,11 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Craft 6 encrypts the access token with Laravel’s encrypter, whose output is longer than 255 characters.
  */
-return new class() extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
-        Schema::table(Table::ACCESS_TOKENS, function(Blueprint $table) {
+        Schema::table(Table::ACCESS_TOKENS, function (Blueprint $table) {
             $table->text('accessToken')->nullable()->change();
         });
     }

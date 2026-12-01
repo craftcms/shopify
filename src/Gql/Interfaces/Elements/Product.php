@@ -41,9 +41,9 @@ class Product extends Element
 
         $type = GqlEntityRegistry::createEntity(self::getName(), new InterfaceType([
             'name' => static::getName(),
-            'fields' => self::class . '::getFieldDefinitions',
+            'fields' => self::class.'::getFieldDefinitions',
             'description' => 'This is the interface implemented by all products.',
-            'resolveType' => self::class . '::resolveElementTypeName',
+            'resolveType' => self::class.'::resolveElementTypeName',
         ]));
 
         ProductType::generateTypes();
@@ -135,11 +135,11 @@ class Product extends Element
                 'name' => 'metafields',
                 'type' => Type::listOf(Metafield::getType()),
                 'description' => 'The product’s metafields in Shopify.',
-                'resolve' => function(ProductElement $source) {
+                'resolve' => function (ProductElement $source) {
                     // Remap metafields to be an array of key/value pairs instead of an associative array
                     return collect($source->getMetafields())
                         // Ensure value is encoded as we aren't sure of its type
-                        ->map(fn($value, $key) => ['key' => $key, 'value' => !is_string($value) ? Json::encode($value) : $value])
+                        ->map(fn ($value, $key) => ['key' => $key, 'value' => ! is_string($value) ? Json::encode($value) : $value])
                         ->all();
                 },
             ],

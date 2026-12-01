@@ -2,8 +2,8 @@
   "name": "@craftcms/shopify",
   "private": true,
   "scripts": {
-    "check-prettier": "prettier --check .",
-    "fix-prettier": "prettier --write .",
+    "check-prettier": "prettier --check . '!vendor/**'",
+    "fix-prettier": "prettier --write . '!vendor/**'",
     "prepare": "husky install"
   },
   "devDependencies": {

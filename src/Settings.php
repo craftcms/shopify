@@ -49,7 +49,7 @@ class Settings extends PluginSettings
     public string $customScopes = '' {
         set(string $value) {
             // Env var references are kept as-is; plain-text values are normalized.
-            if (!str_starts_with($value, '$')) {
+            if (! str_starts_with($value, '$')) {
                 $value = implode(',', array_filter(array_map(
                     self::normalizeScope(...),
                     explode(',', $value),
@@ -80,7 +80,7 @@ class Settings extends PluginSettings
             'apiVersion' => [new EnvValueRule(['required', Rule::in(array_column(ApiVersion::cases(), 'value'))])],
             'clientId' => [new EnvValueRule(['required', 'string'])],
             'clientSecret' => [new EnvValueRule(['required', 'string'])],
-            'hostName' => [new EnvValueRule(['required', 'string', function(string $attribute, mixed $value, \Closure $fail) {
+            'hostName' => [new EnvValueRule(['required', 'string', function (string $attribute, mixed $value, \Closure $fail) {
                 if (ShopifyHelper::sanitizeShopDomain($value) === null) {
                     $fail(t('The host name must be a valid Shopify store domain.', category: 'shopify'));
                 }
@@ -95,7 +95,7 @@ class Settings extends PluginSettings
      * Ignores `accessToken`, which was a setting before Shopify 7 and can still be in project config or a config
      * file. The access token is stored in the `shopify_accesstokens` table.
      *
-     * @param array<string, mixed> $values
+     * @param  array<string, mixed>  $values
      */
     #[\Override]
     public function setAttributes($values): void
@@ -146,14 +146,14 @@ class Settings extends PluginSettings
      */
     public function getAdditionalFeatures(bool $asScopes = false): array
     {
-        if (!$asScopes) {
+        if (! $asScopes) {
             return $this->additionalFeatures;
         }
 
         $options = $this->getAdditionalFeaturesOptions();
 
         return array_values(array_filter(array_map(
-            fn(string $feature) => $options[$feature]['scope'] ?? null,
+            fn (string $feature) => $options[$feature]['scope'] ?? null,
             $this->additionalFeatures,
         )));
     }
@@ -219,7 +219,7 @@ class Settings extends PluginSettings
             $accessToken = $record?->accessToken ?: '';
 
             // A stored token that isn't an env var reference is encrypted.
-            if ($accessToken !== '' && !str_starts_with($accessToken, '$')) {
+            if ($accessToken !== '' && ! str_starts_with($accessToken, '$')) {
                 try {
                     $accessToken = Str::decdec($accessToken);
                 } catch (DecryptException) {
@@ -236,7 +236,7 @@ class Settings extends PluginSettings
 
     public function getContextualPricingCountries(bool $parse = true): string
     {
-        if (!$parse) {
+        if (! $parse) {
             return $this->contextualPricingCountries ?? '';
         }
 
@@ -260,7 +260,7 @@ class Settings extends PluginSettings
 
     public function getAuthUrl(): string
     {
-        $authPath = Str::chopStart($this->getAuthPath(), Cms::config()->cpTrigger . '/');
+        $authPath = Str::chopStart($this->getAuthPath(), Cms::config()->routing->cpTrigger.'/');
         $url = Url::cpUrl($authPath);
 
         if ($requestedSite = app(RequestedSite::class)->get()?->handle) {
@@ -280,7 +280,7 @@ class Settings extends PluginSettings
      */
     private function normalizePublicDevUrl(string $url): string
     {
-        if (!$publicDevUrl = Env::get('SHOPIFY_PUBLIC_DEV_URL')) {
+        if (! $publicDevUrl = Env::get('SHOPIFY_PUBLIC_DEV_URL')) {
             return $url;
         }
 

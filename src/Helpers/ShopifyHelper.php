@@ -22,11 +22,11 @@ class ShopifyHelper
         $shop = preg_replace('#^https?://#', '', $shop);
 
         // If no dot, assume it's a myshopify subdomain
-        if (!str_contains($shop, '.')) {
+        if (! str_contains($shop, '.')) {
             $shop .= '.myshopify.com';
         }
 
-        if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]*\.(myshopify\.com|myshopify\.io)$/', $shop)) {
+        if (! preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]*\.(myshopify\.com|myshopify\.io)$/', $shop)) {
             return null;
         }
 
@@ -38,7 +38,7 @@ class ShopifyHelper
      */
     public static function validateHmac(array $params, string $secret): bool
     {
-        if (!isset($params['hmac'])) {
+        if (! isset($params['hmac'])) {
             return false;
         }
 
@@ -56,9 +56,9 @@ class ShopifyHelper
         $pairs = [];
         foreach ($params as $key => $value) {
             if (is_array($value)) {
-                $value = '["' . implode('","', $value) . '"]';
+                $value = '["'.implode('","', $value).'"]';
             }
-            $pairs[] = urlencode((string)$key) . '=' . urlencode((string)$value);
+            $pairs[] = urlencode((string) $key).'='.urlencode((string) $value);
         }
 
         return implode('&', $pairs);

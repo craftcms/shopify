@@ -41,10 +41,10 @@ class VariantsField extends BaseTableField
         $editUrl = $product->getShopifyEditUrl();
 
         return $product->getVariants()
-            ->map(fn(Variant $variant) => [
-                'title' => ['label' => (string)$variant->title, 'url' => "$editUrl/variants/$variant->shopifyId"],
-                'sku' => (string)$variant->sku,
-                'price' => (string)$variant->price,
+            ->map(fn (Variant $variant) => [
+                'title' => ['label' => (string) $variant->title, 'url' => "$editUrl/variants/$variant->shopifyId"],
+                'sku' => (string) $variant->sku,
+                'price' => (string) $variant->price,
             ])
             ->values()
             ->all();

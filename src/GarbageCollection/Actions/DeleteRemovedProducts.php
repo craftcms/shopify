@@ -33,8 +33,8 @@ class DeleteRemovedProducts extends GarbageCollectionAction
     public function __invoke(): void
     {
         $rows = DB::table(Table::PRODUCTS, 'products')
-            ->join(CraftTable::ELEMENTS . ' as elements', 'elements.id', '=', 'products.id')
-            ->leftJoin(Table::DATA . ' as data', 'data.shopifyGid', '=', 'products.shopifyGid')
+            ->join(CraftTable::ELEMENTS.' as elements', 'elements.id', '=', 'products.id')
+            ->leftJoin(Table::DATA.' as data', 'data.shopifyGid', '=', 'products.shopifyGid')
             ->whereNull('data.shopifyGid')
             ->whereNull('elements.draftId')
             ->whereNull('elements.revisionId')
@@ -48,12 +48,12 @@ class DeleteRemovedProducts extends GarbageCollectionAction
             return;
         }
 
-        $this->components->task('deleting Shopify products that no longer exist in Shopify', function() use ($rows, $shopifyIds): void {
+        $this->components->task('deleting Shopify products that no longer exist in Shopify', function () use ($rows, $shopifyIds): void {
             $savedShopifyIds = [];
 
             foreach (array_chunk($shopifyIds, 100) as $ids) {
                 $query = (new GqlQuery('products'))
-                    ->setArguments(['first' => 100, 'query' => 'id:' . implode(' OR id:', $ids)])
+                    ->setArguments(['first' => 100, 'query' => 'id:'.implode(' OR id:', $ids)])
                     ->setSelectionSet([
                         (new GqlQuery('edges'))
                             ->setSelectionSet([
@@ -66,12 +66,12 @@ class DeleteRemovedProducts extends GarbageCollectionAction
                 $response = $this->api->query($query);
 
                 // Without an answer from Shopify, these products can't be told apart from removed ones
-                if (!$response) {
+                if (! $response) {
                     return;
                 }
 
                 $savedShopifyIds = array_merge($savedShopifyIds, array_map(
-                    static fn(array $edge): string => str_replace('gid://shopify/Product/', '', $edge['node']['id']),
+                    static fn (array $edge): string => str_replace('gid://shopify/Product/', '', $edge['node']['id']),
                     $response['edges'],
                 ));
             }

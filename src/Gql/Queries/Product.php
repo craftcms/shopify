@@ -23,7 +23,7 @@ class Product extends Query
     #[Override]
     public static function getQueries(bool $checkToken = true): array
     {
-        if ($checkToken && !isset(GqlHelper::extractAllowedEntitiesFromSchema()[ProductElement::GQL_TYPE_NAME])) {
+        if ($checkToken && ! isset(GqlHelper::extractAllowedEntitiesFromSchema()[ProductElement::GQL_TYPE_NAME])) {
             return [];
         }
 
@@ -31,19 +31,19 @@ class Product extends Query
             'shopifyProducts' => [
                 'type' => Type::listOf(ProductInterface::getType()),
                 'args' => ProductArguments::getArguments(),
-                'resolve' => ProductResolver::class . '::resolve',
+                'resolve' => ProductResolver::class.'::resolve',
                 'description' => 'This query is used to query for products.',
             ],
             'shopifyProductCount' => [
                 'type' => Type::nonNull(Type::int()),
                 'args' => ProductArguments::getArguments(),
-                'resolve' => ProductResolver::class . '::resolveCount',
+                'resolve' => ProductResolver::class.'::resolveCount',
                 'description' => 'This query is used to return the number of products.',
             ],
             'shopifyProduct' => [
                 'type' => ProductInterface::getType(),
                 'args' => ProductArguments::getArguments(),
-                'resolve' => ProductResolver::class . '::resolveOne',
+                'resolve' => ProductResolver::class.'::resolveOne',
                 'description' => 'This query is used to query for a product.',
             ],
         ];

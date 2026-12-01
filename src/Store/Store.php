@@ -24,20 +24,20 @@ class Store
     public function __construct(
         private readonly Settings $settings,
         private readonly Api $api,
-    ) {
-    }
+    ) {}
 
     /**
      * Creates a URL to the external Shopify store.
      *
-     * @param array<string, mixed> $params
+     * @param  array<string, mixed>  $params
+     *
      * @throws RuntimeException when no hostname is set up.
      */
     public function getUrl(string $path = '', array $params = []): string
     {
         $host = $this->settings->getHostName();
 
-        if (!$host) {
+        if (! $host) {
             throw new RuntimeException('Shopify URLs cannot be generated without a hostname configured.');
         }
 

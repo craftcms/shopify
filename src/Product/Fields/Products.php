@@ -45,7 +45,7 @@ class Products extends BaseRelationField
             'name' => $this->handle,
             'type' => Type::listOf(ProductInterface::getType()),
             'args' => ProductArguments::getArguments(),
-            'resolve' => ProductResolver::class . '::resolve',
+            'resolve' => ProductResolver::class.'::resolve',
             'complexity' => GqlHelper::relatedArgumentComplexity(GqlService::GRAPHQL_COMPLEXITY_EAGER_LOAD),
         ];
     }

@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Route;
 
 use function CraftCms\Cms\cp_url;
 
-Route::middleware('can:accessPlugin-shopify')->group(function() {
-    Route::get('shopify', fn(Api $api) => redirect(cp_url($api->connect() ? 'shopify/products' : 'shopify/settings')));
+Route::middleware('can:accessPlugin-shopify')->group(function () {
+    Route::get('shopify', fn (Api $api) => redirect(cp_url($api->connect() ? 'shopify/products' : 'shopify/settings')));
     Route::get('shopify/products', [ProductsController::class, 'index']);
     Route::get('shopify/products/{id}', EditElementController::class)->whereNumber('id');
     Route::get('shopify/webhooks', [WebhooksController::class, 'index']);

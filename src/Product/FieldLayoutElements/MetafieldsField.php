@@ -42,7 +42,7 @@ class MetafieldsField extends BaseTableField
 
         foreach ($product->getMetafields() as $key => $value) {
             $rows[] = [
-                'key' => ['html' => Html::tag('code', Html::encode((string)$key))],
+                'key' => ['html' => Html::tag('code', Html::encode((string) $key))],
                 'value' => ['html' => Html::tag('code', Html::encode(Json::encode($value)))],
             ];
         }

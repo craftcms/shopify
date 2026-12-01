@@ -16,8 +16,8 @@ use Throwable;
 
 class DataResetCommand extends Command
 {
-    use CraftCommand;
     use ConfirmableTrait;
+    use CraftCommand;
 
     #[Override]
     protected $signature = 'shopify:data:reset {--force : Reset the data without confirmation}';
@@ -32,23 +32,23 @@ class DataResetCommand extends Command
     {
         $confirmed = $this->confirmToProceed(
             'Resetting Shopify data permanently deletes all products, variants and sync history from Craft. Data in Shopify is not affected.',
-            fn() => true,
+            fn () => true,
         );
 
-        if (!$confirmed) {
+        if (! $confirmed) {
             return self::SUCCESS;
         }
 
         try {
-            DB::transaction(function() use ($elements) {
-                $this->components->task('Removing products', function() use ($elements) {
+            DB::transaction(function () use ($elements) {
+                $this->components->task('Removing products', function () use ($elements) {
                     foreach (Product::find()->status(null)->unique()->cursor() as $product) {
                         $elements->deleteElement($product, true);
                     }
                 });
 
-                $this->components->task('Removing Shopify data', fn() => DB::table(Table::DATA)->delete());
-                $this->components->task('Removing sync history', fn() => DB::table(Table::BULK_OPERATIONS)->delete());
+                $this->components->task('Removing Shopify data', fn () => DB::table(Table::DATA)->delete());
+                $this->components->task('Removing sync history', fn () => DB::table(Table::BULK_OPERATIONS)->delete());
             });
         } catch (Throwable $e) {
             $this->components->error($e->getMessage());

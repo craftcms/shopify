@@ -26,13 +26,13 @@ class Product
     /**
      * Returns the product’s Shopify details, for the edit screen’s metadata.
      *
-     * @param string[] $exclude Keys to leave out: `variants`, `options` or `metafields`.
+     * @param  string[]  $exclude  Keys to leave out: `variants`, `options` or `metafields`.
      * @return array<string, string|false>
      */
     public static function metadata(ProductElement $product, array $exclude = []): array
     {
         $formatter = I18N::getFormatter();
-        $formatDate = fn(?DateTimeInterface $date) => $date ? $formatter->asDateTime($date, Formatter::FORMAT_WIDTH_SHORT) : false;
+        $formatDate = fn (?DateTimeInterface $date) => $date ? $formatter->asDateTime($date, Formatter::FORMAT_WIDTH_SHORT) : false;
         $variants = $product->getVariants();
         $metafields = $product->getMetafields();
 
@@ -43,11 +43,11 @@ class Product
                 ['target' => '_blank', 'data' => ['icon' => 'external']],
             ),
             t('Product Type', category: 'shopify') => $product->productType ? Html::encode($product->productType) : false,
-            t('Handle', category: 'shopify') => Html::encode((string)$product->handle),
+            t('Handle', category: 'shopify') => Html::encode((string) $product->handle),
             t('Shopify Status', category: 'shopify') => self::shopifyStatusHtml($product),
-            t('Options', category: 'shopify') => !in_array('options', $exclude, true) && $product->getOptions()
+            t('Options', category: 'shopify') => ! in_array('options', $exclude, true) && $product->getOptions()
                 ? collect($product->getOptions())
-                    ->map(fn(array $option) => Html::tag('span', Html::encode($option['name']), [
+                    ->map(fn (array $option) => Html::tag('span', Html::encode($option['name']), [
                         'title' => t('{name} option values: {values}', [
                             'name' => $option['name'],
                             'values' => implode(', ', $option['values']),
@@ -57,19 +57,19 @@ class Product
                 : false,
             t('Tags', category: 'shopify') => $product->getTags()
                 ? Html::tag('div', collect($product->getTags())
-                    ->map(fn(string $tag) => Html::tag('span', Html::encode($tag), ['class' => 'token']))
+                    ->map(fn (string $tag) => Html::tag('span', Html::encode($tag), ['class' => 'token']))
                     ->join(' '))
                 : false,
-            t('Total variants', category: 'shopify') => !in_array('variants', $exclude, true) && $variants->isNotEmpty()
+            t('Total variants', category: 'shopify') => ! in_array('variants', $exclude, true) && $variants->isNotEmpty()
                 ? $formatter->asInteger($variants->count())
                 : false,
-            t('Variants', category: 'shopify') => !in_array('variants', $exclude, true) && $variants->isNotEmpty()
-                ? $variants->map(fn(Variant $variant) => Html::encode($variant->title))->join(', ')
+            t('Variants', category: 'shopify') => ! in_array('variants', $exclude, true) && $variants->isNotEmpty()
+                ? $variants->map(fn (Variant $variant) => Html::encode($variant->title))->join(', ')
                 : false,
-            t('Meta fields', category: 'shopify') => !in_array('metafields', $exclude, true) && $metafields
+            t('Meta fields', category: 'shopify') => ! in_array('metafields', $exclude, true) && $metafields
                 ? Html::encode(implode(', ', array_keys($metafields)))
                 : false,
-            t('Shopify ID', category: 'shopify') => Html::tag('code', (string)$product->shopifyId),
+            t('Shopify ID', category: 'shopify') => Html::tag('code', (string) $product->shopifyId),
             t('Template suffix', category: 'shopify') => $product->templateSuffix
                 ? Html::tag('code', Html::encode($product->templateSuffix))
                 : false,
@@ -97,7 +97,7 @@ class Product
             default => Color::Orange,
         };
 
-        return (string)app(StatusHtml::class)->statusLabelHtml([
+        return (string) app(StatusHtml::class)->statusLabelHtml([
             'color' => $color->value,
             'label' => Str::title($product->shopifyStatus),
         ]);

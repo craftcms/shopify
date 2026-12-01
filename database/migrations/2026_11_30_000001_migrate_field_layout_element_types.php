@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Based on core’s `migrate_entry_types` migration and #258’s `migrate_product_element_types`.
  */
-return new class() extends Migration {
+return new class extends Migration
+{
     private const array TYPES = [
         'craft\shopify\fieldlayoutelements\VariantsField' => FieldLayoutElements\VariantsField::class,
         'craft\shopify\fieldlayoutelements\OptionsField' => FieldLayoutElements\OptionsField::class,
@@ -62,21 +63,19 @@ return new class() extends Migration {
             return self::TYPES[$config] ?? $config;
         }
 
-        if (!is_array($config) && !$config instanceof stdClass) {
+        if (! is_array($config) && ! $config instanceof stdClass) {
             return $config;
         }
 
-        $values = array_map($this->updateConfig(...), (array)$config);
+        $values = array_map($this->updateConfig(...), (array) $config);
 
         if ($config instanceof stdClass) {
-            return $values === (array)$config ? $config : (object)$values;
+            return $values === (array) $config ? $config : (object) $values;
         }
 
         return $values;
     }
 
     /** Layouts saved since the upgrade can’t be told apart from migrated ones. */
-    public function down(): void
-    {
-    }
+    public function down(): void {}
 };

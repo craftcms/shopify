@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\BulkOperation\BulkOperations::class, 'craft\shopif
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class BulkOperations extends \CraftCms\Shopify\BulkOperation\BulkOperations
-    {
-    }
+    class BulkOperations extends \CraftCms\Shopify\BulkOperation\BulkOperations {}
 }

@@ -103,7 +103,7 @@ class Plugin extends BasePlugin
     #[\Override]
     protected static function createSettings(): Settings
     {
-        return new Settings();
+        return new Settings;
     }
 
     #[\Override]
@@ -121,16 +121,16 @@ class Plugin extends BasePlugin
     #[\Override]
     public function register(): void
     {
-        $this->app->singleton(Settings::class, fn() => $this->getSettings());
+        $this->app->singleton(Settings::class, fn () => $this->getSettings());
 
         // Shopify can't send a CSRF token with its webhooks.
         $routes = $this->app->make(Routes::class);
         PreventRequestForgery::except([
             'shopify/webhook/handle',
-            $routes->actionTriggerUriPrefix() . '/shopify/webhook',
-            $routes->actionTriggerUriPrefix() . '/shopify/webhook/handle',
-            $routes->cpActionTriggerUriPrefix() . '/shopify/webhook',
-            $routes->cpActionTriggerUriPrefix() . '/shopify/webhook/handle',
+            $routes->actionTriggerUriPrefix().'/shopify/webhook',
+            $routes->actionTriggerUriPrefix().'/shopify/webhook/handle',
+            $routes->cpActionTriggerUriPrefix().'/shopify/webhook',
+            $routes->cpActionTriggerUriPrefix().'/shopify/webhook/handle',
         ]);
     }
 
@@ -141,13 +141,13 @@ class Plugin extends BasePlugin
 
         Gate::policy(Product::class, ProductPolicy::class);
 
-        Event::listen(function(GqlSchemaComponentsResolving $event): void {
+        Event::listen(function (GqlSchemaComponentsResolving $event): void {
             $event->queries[t('Shopify Products', category: 'shopify')] = [
-                Product::GQL_TYPE_NAME . ':read' => ['label' => t('View products', category: 'shopify')],
+                Product::GQL_TYPE_NAME.':read' => ['label' => t('View products', category: 'shopify')],
             ];
         });
 
-        Event::listen(function(RunningGarbageCollection $event): void {
+        Event::listen(function (RunningGarbageCollection $event): void {
             $event->garbageCollection->runActions([
                 PurgeBulkOperations::class,
                 [DeletePartialElements::class, ['elementType' => Product::class, 'table' => Table::PRODUCTS]],
@@ -206,7 +206,7 @@ class Plugin extends BasePlugin
     #[\Override]
     protected function getNativeFields(): Closure
     {
-        return function(FieldLayout $fieldLayout, array $fields): array {
+        return function (FieldLayout $fieldLayout, array $fields): array {
             if ($fieldLayout->type === Product::class) {
                 $fields[] = VariantsField::class;
                 $fields[] = OptionsField::class;
@@ -221,9 +221,9 @@ class Plugin extends BasePlugin
     private function registerVariables(): void
     {
         $plugin = $this;
-        CraftVariable::macro('shopify', fn() => $plugin);
+        CraftVariable::macro('shopify', fn () => $plugin);
 
-        CraftVariable::macro('shopifyProducts', function(array $criteria = []): ProductQuery {
+        CraftVariable::macro('shopifyProducts', function (array $criteria = []): ProductQuery {
             $query = Product::find();
             Typecast::configure($query, $criteria);
 
@@ -236,11 +236,11 @@ class Plugin extends BasePlugin
      */
     private function registerFeedMeFields(Plugins $plugins): void
     {
-        if (!class_exists(FeedMeFields::class) || !$plugins->getPlugin('feed-me')) {
+        if (! class_exists(FeedMeFields::class) || ! $plugins->getPlugin('feed-me')) {
             return;
         }
 
-        YiiEvent::on(FeedMeFields::class, FeedMeFields::EVENT_REGISTER_FEED_ME_FIELDS, function(RegisterFeedMeFieldsEvent $event) {
+        YiiEvent::on(FeedMeFields::class, FeedMeFields::EVENT_REGISTER_FEED_ME_FIELDS, function (RegisterFeedMeFieldsEvent $event) {
             $event->fields[] = FeedMeProductsField::class;
         });
     }

@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Based on core’s `migrate_field_types` migration.
  */
-return new class() extends Migration {
+return new class extends Migration
+{
     private const string OLD_TYPE = 'craft\shopify\fields\Products';
 
     public function up(): void
@@ -27,7 +28,7 @@ return new class() extends Migration {
         $projectConfig->muteEvents = true;
 
         try {
-            $fieldConfigs = $projectConfig->find(fn(array $item) => ($item['type'] ?? null) === self::OLD_TYPE);
+            $fieldConfigs = $projectConfig->find(fn (array $item) => ($item['type'] ?? null) === self::OLD_TYPE);
 
             foreach (array_keys($fieldConfigs) as $path) {
                 $projectConfig->set("$path.type", Products::class);
@@ -40,7 +41,5 @@ return new class() extends Migration {
     }
 
     /** Fields created since the upgrade can’t be told apart from migrated ones. */
-    public function down(): void
-    {
-    }
+    public function down(): void {}
 };

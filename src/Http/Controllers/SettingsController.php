@@ -63,18 +63,17 @@ readonly class SettingsController
         private Settings $settings,
         private GeneralConfig $generalConfig,
         private UiResolver $uiResolver,
-    ) {
-    }
+    ) {}
 
     public function edit(Api $api): CpScreenResponse
     {
-        $readOnly = !$this->generalConfig->allowAdminChanges;
+        $readOnly = ! $this->generalConfig->allowAdminChanges;
         $values = $this->values($this->settings);
 
         $ui = $this->uiResolver->resolve($this->buildUi($api->connect()), new UiContext(
             values: $values,
             mode: $readOnly ? ControlMode::ReadOnly : ControlMode::Editable,
-            refreshable: !$readOnly,
+            refreshable: ! $readOnly,
         ));
 
         $response = new CpScreenResponse()
@@ -106,7 +105,7 @@ readonly class SettingsController
             'values' => ['required', 'array'],
         ]);
 
-        $settings = new Settings();
+        $settings = new Settings;
         $settings->setAttributes($this->settingsInput($request->input('values')));
 
         $ui = $this->uiResolver->resolve($this->buildUi($api->connect()), new UiContext(
@@ -128,7 +127,7 @@ readonly class SettingsController
         $projectConfig->set(Plugin::PC_PATH_PRODUCT_FIELD_LAYOUTS, [Str::uuid()->toString() => $fieldLayout->getConfig()], 'Save the Shopify product field layout');
         $this->settings->setProductFieldLayout($fieldLayout);
 
-        if (!$settingsSaved) {
+        if (! $settingsSaved) {
             return $this->asModelFailure($this->settings, t('Couldn’t save settings.', category: 'shopify'), 'settings');
         }
 
@@ -144,15 +143,15 @@ readonly class SettingsController
     }
 
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
     private function settingsInput(array $input): array
     {
         $settings = array_intersect_key($input, array_flip(self::SETTINGS));
-        $settings['additionalFeatures'] = array_values(array_filter((array)($settings['additionalFeatures'] ?? [])));
+        $settings['additionalFeatures'] = array_values(array_filter((array) ($settings['additionalFeatures'] ?? [])));
 
-        return array_map(fn(mixed $value) => $value ?? '', $settings);
+        return array_map(fn (mixed $value) => $value ?? '', $settings);
     }
 
     /**
@@ -186,7 +185,7 @@ readonly class SettingsController
     {
         $envTriggers = SelectOptions::getEnvTextExpanderTriggers();
         $envTip = t('Type <kbd>$</kbd> to choose an environment variable.');
-        $envText = fn(string $path) => Text::make($path)->textExpanderTriggers($envTriggers);
+        $envText = fn (string $path) => Text::make($path)->textExpanderTriggers($envTriggers);
 
         $productFields = [
             Field::make($this->settings->getAttributeLabel('uriFormat'), Text::make('uriFormat')->monospace())
@@ -194,7 +193,7 @@ readonly class SettingsController
                 ->tip(t('Leave blank if products don’t have URLs', category: 'shopify')),
         ];
 
-        if (!$this->generalConfig->headlessMode) {
+        if (! $this->generalConfig->headlessMode) {
             $productFields[] = Field::make($this->settings->getAttributeLabel('template'), Combobox::make('template')
                 ->options(SelectOptions::getTemplateSuggestions())
                 ->showAllOnEmpty())
@@ -232,7 +231,7 @@ readonly class SettingsController
                     ->tip(t('Copy these scopes into your Shopify app’s configuration in the Dev Dashboard to ensure your integration works correctly.', category: 'shopify')),
                 Field::make($this->settings->getAttributeLabel('additionalFeatures'), Choice::make('additionalFeatures')
                     ->multiple()
-                    ->options(array_map(fn(array $option) => [
+                    ->options(array_map(fn (array $option) => [
                         'label' => $option['label'],
                         'value' => $option['value'],
                     ], array_values($this->settings->getAdditionalFeaturesOptions())))

@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Product\Conditions\VendorConditionRule::class, 'cr
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class VendorConditionRule extends \CraftCms\Shopify\Product\Conditions\VendorConditionRule
-    {
-    }
+    class VendorConditionRule extends \CraftCms\Shopify\Product\Conditions\VendorConditionRule {}
 }

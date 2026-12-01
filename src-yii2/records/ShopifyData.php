@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Api\Models\ShopifyData::class, 'craft\shopify\reco
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class ShopifyData extends \CraftCms\Shopify\Api\Models\ShopifyData
-    {
-    }
+    class ShopifyData extends \CraftCms\Shopify\Api\Models\ShopifyData {}
 }

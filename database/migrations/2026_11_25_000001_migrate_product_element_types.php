@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Log;
  *
  * Based on core’s `migrate_entry_types` and `migrate_stored_condition_types` migrations.
  */
-return new class() extends Migration {
+return new class extends Migration
+{
     private const array ELEMENT_TYPES = [
         'craft\shopify\elements\Product' => Product::class,
     ];
@@ -94,14 +95,14 @@ return new class() extends Migration {
             return $config;
         }
 
-        if (!is_array($config) && !$config instanceof stdClass) {
+        if (! is_array($config) && ! $config instanceof stdClass) {
             return $config;
         }
 
-        $values = array_map($this->updateConfig(...), (array)$config);
+        $values = array_map($this->updateConfig(...), (array) $config);
 
         if ($config instanceof stdClass) {
-            return $values === (array)$config ? $config : (object)$values;
+            return $values === (array) $config ? $config : (object) $values;
         }
 
         return $values;
@@ -110,13 +111,13 @@ return new class() extends Migration {
     /**
      * Moves the index source settings to the new class name, unless sources were already saved under it.
      *
-     * @param array<string, mixed> $sources
+     * @param  array<string, mixed>  $sources
      * @return array<string, mixed>
      */
     private function renameElementSources(array $sources): array
     {
         foreach (self::ELEMENT_TYPES as $old => $new) {
-            if (!array_key_exists($old, $sources)) {
+            if (! array_key_exists($old, $sources)) {
                 continue;
             }
 
@@ -134,7 +135,5 @@ return new class() extends Migration {
     }
 
     /** Products saved since the upgrade can’t be told apart from migrated ones. */
-    public function down(): void
-    {
-    }
+    public function down(): void {}
 };

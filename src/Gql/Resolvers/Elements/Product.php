@@ -26,13 +26,13 @@ class Product extends ElementResolver
         // If this is the beginning of a resolver chain, start fresh
         if ($source === null) {
             $query = ProductElement::find();
-        // If not, get the prepared element query
+            // If not, get the prepared element query
         } else {
             $query = $source->$fieldName;
         }
 
         // If it's preloaded, it's preloaded.
-        if (!$query instanceof ElementQueryInterface) {
+        if (! $query instanceof ElementQueryInterface) {
             return $query;
         }
 
@@ -46,7 +46,7 @@ class Product extends ElementResolver
             }
         }
 
-        if (!isset(GqlHelper::extractAllowedEntitiesFromSchema()[ProductElement::GQL_TYPE_NAME])) {
+        if (! isset(GqlHelper::extractAllowedEntitiesFromSchema()[ProductElement::GQL_TYPE_NAME])) {
             return ElementCollection::empty();
         }
 

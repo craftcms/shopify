@@ -1,6 +1,8 @@
 <?php
+
 /**
  * @link https://craftcms.com/
+ *
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license https://craftcms.github.io/license/
  */
@@ -12,7 +14,5 @@ class_alias(\CraftCms\Shopify\Product\Data\Variant::class, 'craft\shopify\models
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class Variant extends \CraftCms\Shopify\Product\Data\Variant
-    {
-    }
+    class Variant extends \CraftCms\Shopify\Product\Data\Variant {}
 }

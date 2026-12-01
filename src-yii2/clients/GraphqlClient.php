@@ -1,6 +1,8 @@
 <?php
+
 /**
  * @link https://craftcms.com/
+ *
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license https://craftcms.github.io/license/
  */
@@ -16,6 +18,7 @@ use GuzzleHttp\Exception\GuzzleException;
  * Shopify Admin GraphQL API client.
  *
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
+ *
  * @since 8.0.0
  */
 class GraphqlClient
@@ -40,8 +43,9 @@ class GraphqlClient
     /**
      * Executes a GraphQL query against the Shopify Admin API.
      *
-     * @param array $data An array with at minimum a `query` key, optionally `variables`.
+     * @param  array  $data  An array with at minimum a `query` key, optionally `variables`.
      * @return array The decoded response body.
+     *
      * @throws ShopifyApiCommunicationException on HTTP or communication failure.
      */
     public function query(array $data, array $extraHeaders = []): array
@@ -57,7 +61,7 @@ class GraphqlClient
                 $options,
             );
 
-            return json_decode((string)$response->getBody(), true) ?? [];
+            return json_decode((string) $response->getBody(), true) ?? [];
         } catch (GuzzleException $e) {
             throw new ShopifyApiCommunicationException($e->getMessage(), $e->getCode(), $e);
         }

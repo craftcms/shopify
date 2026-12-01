@@ -30,7 +30,7 @@ class ApiQueryCommand extends Command
         try {
             $data = $api->query($this->argument('gql'));
         } catch (ShopifyApiException $e) {
-            $this->components->error('There was a problem with the query: ' . $e->getMessage());
+            $this->components->error('There was a problem with the query: '.$e->getMessage());
 
             return self::FAILURE;
         }

@@ -7,7 +7,5 @@ class_alias(\CraftCms\Shopify\Product\Queries\ProductQuery::class, 'craft\shopif
 
 /** @phpstan-ignore-next-line Gives IDEs and static analysis a real symbol. */
 if (false) {
-    class ProductQuery extends \CraftCms\Shopify\Product\Queries\ProductQuery
-    {
-    }
+    class ProductQuery extends \CraftCms\Shopify\Product\Queries\ProductQuery {}
 }

@@ -122,7 +122,8 @@ class Variant extends Component
     }
 
     /**
-     * @param string|array $value A list-shaped array of `{key, value}` objects, or a JSON-encoded string of the same.
+     * @param  string|array  $value  A list-shaped array of `{key, value}` objects, or a JSON-encoded string of the same.
+     *
      * @throws InvalidArgumentException if the value is not a list-shaped array or JSON string of one.
      */
     public function setMetafields(string|array $value): void
@@ -131,7 +132,7 @@ class Variant extends Component
             $value = Json::decodeIfJson($value);
         }
 
-        if (!is_array($value) || !array_is_list($value)) {
+        if (! is_array($value) || ! array_is_list($value)) {
             throw new InvalidArgumentException('setMetafields() expects a list-shaped array of {key, value} objects or a JSON-encoded string of the same.');
         }
 
@@ -140,7 +141,7 @@ class Variant extends Component
 
     public function getMetafields(): array
     {
-        if (!$this->shopifyGid) {
+        if (! $this->shopifyGid) {
             return [];
         }
 

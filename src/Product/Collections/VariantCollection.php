@@ -15,6 +15,7 @@ use Override;
  *
  * @template TKey of array-key
  * @template TValue of Variant
+ *
  * @extends Collection<TKey,TValue>
  */
 class VariantCollection extends Collection
@@ -22,8 +23,8 @@ class VariantCollection extends Collection
     /**
      * Creates a collection from variants, `ShopifyData` models or arrays of variant properties.
      *
-     * @param iterable<array-key, mixed>|null $items Variants, `ShopifyData` models, or arrays of variant properties
-     * @param mixed ...$args
+     * @param  iterable<array-key, mixed>|null  $items  Variants, `ShopifyData` models, or arrays of variant properties
+     * @param  mixed  ...$args
      * @return static
      */
     #[Override]
@@ -37,7 +38,7 @@ class VariantCollection extends Collection
                 $item instanceof ShopifyData => new Variant([
                     'id' => $item->id,
                     'shopifyGid' => $item->shopifyGid,
-                    'shopifyId' => $item->shopifyId !== null ? (string)$item->shopifyId : null,
+                    'shopifyId' => $item->shopifyId !== null ? (string) $item->shopifyId : null,
                     'type' => $item->type,
                     'parentId' => $item->parentId,
                     'dateCreated' => $item->dateCreated,

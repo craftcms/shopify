@@ -47,7 +47,7 @@ class Sync extends Utility
     #[Override]
     public static function icon(): string
     {
-        return dirname(__DIR__, 3) . '/resources/icon-mask.svg';
+        return dirname(__DIR__, 3).'/resources/icon-mask.svg';
     }
 
     #[Override]
@@ -56,7 +56,7 @@ class Sync extends Utility
         $formatter = I18N::getFormatter();
         $bulkOperations = app(BulkOperations::class)->getAllBulkOperations();
 
-        $canCreateSync = $bulkOperations->doesntContain(fn(BulkOperation $bulkOperation) => in_array(
+        $canCreateSync = $bulkOperations->doesntContain(fn (BulkOperation $bulkOperation) => in_array(
             $bulkOperation->status,
             [BulkOperationStatus::Created, BulkOperationStatus::Processing],
             true,
@@ -70,7 +70,7 @@ class Sync extends Utility
                 ['key' => 'dateCreated', 'label' => t('Date Created')],
                 ['key' => 'dateUpdated', 'label' => t('Date Updated')],
             ])
-            ->rows($bulkOperations->map(function(BulkOperation $bulkOperation) use ($formatter) {
+            ->rows($bulkOperations->map(function (BulkOperation $bulkOperation) use ($formatter) {
                 $status = $bulkOperation->status;
 
                 return [
@@ -87,12 +87,12 @@ class Sync extends Utility
             ->deletable(action_url('shopify/sync/delete'), t('Are you sure you want to delete this sync?', category: 'shopify'))
             ->emptyMessage('');
 
-        $payload = app(UiResolver::class)->resolve(Ui::make([$table]), new UiContext());
+        $payload = app(UiResolver::class)->resolve(Ui::make([$table]), new UiContext);
 
         $html = '';
 
         if ($canCreateSync) {
-            $html .= Html::tag('div', Html::tag('craft-button', Html::tag('craft-icon', '', ['slot' => 'prefix', 'name' => 'arrows-rotate']) . Html::encode(t('Sync all', category: 'shopify')), [
+            $html .= Html::tag('div', Html::tag('craft-button', Html::tag('craft-icon', '', ['slot' => 'prefix', 'name' => 'arrows-rotate']).Html::encode(t('Sync all', category: 'shopify')), [
                 'variant' => 'accent',
                 'action' => Json::encode([
                     'type' => 'http',

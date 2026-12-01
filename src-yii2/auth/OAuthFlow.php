@@ -1,6 +1,8 @@
 <?php
+
 /**
  * @link https://craftcms.com/
+ *
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license https://craftcms.github.io/license/
  */
@@ -14,12 +16,15 @@ use craft\shopify\Plugin;
  * Handles the Shopify OAuth authorization flow.
  *
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
+ *
  * @since 8.0.0
  */
 class OAuthFlow
 {
     public const STATE_COOKIE_NAME = 'shopify_app_state';
+
     public const STATE_SIG_COOKIE_NAME = 'shopify_app_state_sig';
+
     public const ACCESS_TOKEN_POST_PATH = '/admin/oauth/access_token';
 
     /**
@@ -27,7 +32,7 @@ class OAuthFlow
      *
      * Sets two signed state cookies (via $setCookieFunction) and returns the Shopify authorization URL.
      *
-     * @param callable $setCookieFunction fn(string $name, string $value, int $expire): bool
+     * @param  callable  $setCookieFunction  fn(string $name, string $value, int $expire): bool
      */
     public static function begin(
         string $hostName,

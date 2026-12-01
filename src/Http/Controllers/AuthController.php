@@ -35,18 +35,17 @@ readonly class AuthController
     public function __construct(
         private Settings $settings,
         private Api $api,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request): CpScreenResponse
     {
-        if (!ShopifyHelper::validateHmac($this->rawQuery($request), $this->settings->getClientSecret())) {
+        if (! ShopifyHelper::validateHmac($this->rawQuery($request), $this->settings->getClientSecret())) {
             return $this->screen($this->error(t('Invalid or missing HMAC. Please try re-installing the app.', category: 'shopify')));
         }
 
         if ($request->query('code')) {
             try {
-                if (!$this->fetchAccessToken($request)) {
+                if (! $this->fetchAccessToken($request)) {
                     throw new InvalidOAuthException('Failed to retrieve access token.');
                 }
             } catch (Throwable $e) {
@@ -67,8 +66,8 @@ readonly class AuthController
             $this->settings->getClientId(),
             $this->settings->getScopes(),
             $this->settings->getClientSecret(),
-            function(string $name, string $value, int $expire) {
-                Cookie::queue($name, $value, max(1, (int)ceil(($expire - time()) / 60)));
+            function (string $name, string $value, int $expire) {
+                Cookie::queue($name, $value, max(1, (int) ceil(($expire - time()) / 60)));
 
                 return true;
             },
@@ -77,7 +76,7 @@ readonly class AuthController
         return $this->screen(TemplateContent::make('authorize', EmptyState::make()
             ->label(t('Authorize App', category: 'shopify'))
             ->message(new HtmlString(t('The Shopify store {shop} needs to be authorized to connect with this plugin.', [
-                'shop' => Html::tag('strong', Html::encode((string)$request->query('shop'))),
+                'shop' => Html::tag('strong', Html::encode((string) $request->query('shop'))),
             ], category: 'shopify')))
             ->actions(Button::make()
                 ->label(t('Authorize', category: 'shopify'))
@@ -95,7 +94,7 @@ readonly class AuthController
 
     private function error(string $message): Callout
     {
-        return Callout::make('error', '**' . t('Error authorizing app', category: 'shopify') . "**\n\n" . $message)
+        return Callout::make('error', '**'.t('Error authorizing app', category: 'shopify')."**\n\n".$message)
             ->variant('danger');
     }
 
@@ -110,15 +109,15 @@ readonly class AuthController
         $validState = is_string($state)
             && is_string($signature)
             && hash_equals(hash_hmac('sha256', $state, $this->settings->getClientSecret()), $signature)
-            && hash_equals($state, (string)$request->query('state'));
+            && hash_equals($state, (string) $request->query('state'));
 
-        $shop = ShopifyHelper::sanitizeShopDomain((string)$request->query('shop'));
+        $shop = ShopifyHelper::sanitizeShopDomain((string) $request->query('shop'));
 
-        if (!$validState || !$shop || !ShopifyHelper::validateHmac($this->rawQuery($request), $this->settings->getClientSecret())) {
+        if (! $validState || ! $shop || ! ShopifyHelper::validateHmac($this->rawQuery($request), $this->settings->getClientSecret())) {
             throw new InvalidOAuthException('Invalid OAuth callback.');
         }
 
-        return $this->api->getAccessToken((string)$request->query('code'), $shop, true);
+        return $this->api->getAccessToken((string) $request->query('code'), $shop, true);
     }
 
     /**
@@ -128,7 +127,7 @@ readonly class AuthController
      */
     private function rawQuery(Request $request): array
     {
-        parse_str((string)$request->server('QUERY_STRING'), $query);
+        parse_str((string) $request->server('QUERY_STRING'), $query);
 
         return $query;
     }

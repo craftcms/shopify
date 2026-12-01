@@ -46,7 +46,7 @@ class MediaField extends BaseTableField
                 continue;
             }
 
-            $alt = (string)($image['altText'] ?? $media['alt'] ?? '');
+            $alt = (string) ($image['altText'] ?? $media['alt'] ?? '');
             $rows[] = [
                 'image' => ['html' => Html::tag('img', '', ['src' => $image['url'], 'alt' => $alt, 'width' => 80, 'loading' => 'lazy'])],
                 'alt' => $alt,

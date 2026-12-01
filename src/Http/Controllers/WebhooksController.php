@@ -32,8 +32,7 @@ readonly class WebhooksController
 
     public function __construct(
         private Api $api,
-    ) {
-    }
+    ) {}
 
     public function index(): CpScreenResponse
     {
@@ -58,7 +57,7 @@ readonly class WebhooksController
                     ['key' => 'topic', 'label' => t('Topic', category: 'shopify'), 'thin' => true],
                     ['key' => 'uri', 'label' => t('URI'), 'wrap' => true],
                 ])
-                ->rows($webhooks->map(fn(array $hook) => [
+                ->rows($webhooks->map(fn (array $hook) => [
                     'id' => $hook['id'],
                     'topic' => $hook['topic'],
                     'uri' => $hook['uri'],
@@ -73,7 +72,7 @@ readonly class WebhooksController
             ->title(t('Webhooks', category: 'shopify'))
             ->selectedSubnavItem('webhooks');
 
-        if (!$missingTopics) {
+        if (! $missingTopics) {
             return $response->ui($ui);
         }
 
@@ -120,7 +119,7 @@ readonly class WebhooksController
                     ],
                 ]);
             } catch (ShopifyApiException $e) {
-                Log::error('Could not register webhooks with Shopify API: ' . $e->getMessage());
+                Log::error('Could not register webhooks with Shopify API: '.$e->getMessage());
                 $errors[] = $e->getMessage();
             }
         }
@@ -161,12 +160,12 @@ readonly class WebhooksController
     /**
      * Returns the GraphQL enum values of the webhook topics that have no subscription yet.
      *
-     * @param Collection<int, array{id: string, topic: string, uri: string}> $webhooks
+     * @param  Collection<int, array{id: string, topic: string, uri: string}>  $webhooks
      * @return string[]
      */
     private function missingTopics(Collection $webhooks): array
     {
-        $topics = array_map(fn($topic) => $topic->toGraphQLEnum(), $this->api->getWebhookTopics());
+        $topics = array_map(fn ($topic) => $topic->toGraphQLEnum(), $this->api->getWebhookTopics());
 
         return array_values(array_diff($topics, $webhooks->pluck('topic')->all()));
     }

@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Schema\:\:createIndex\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 4
-			path: database/migrations/Install.php
-
-		-
 			message: '#^Access to property \$fields on an unknown class craft\\feedme\\events\\RegisterFeedMeFieldsEvent\.$#'
 			identifier: class.notFound
 			count: 2
@@ -17,33 +11,3 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: src/Plugin.php
-
-		-
-			message: '#^Call to an undefined method CraftCms\\Shopify\\Product\\Queries\\ProductQuery\:\:whereParam\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: src/Product/Queries/ProductQuery.php
-
-		-
-			message: '#^Call to an undefined method CraftCms\\Shopify\\Product\\Queries\\ProductQuery\:\:whereNumericParam\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Product/Queries/ProductQuery.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Contracts\\Database\\Query\\Builder\:\:whereParam\(\)\.$#'
-			identifier: method.notFound
-			count: 6
-			path: src/Product/Queries/ProductQuery.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Query\\Builder\:\:whereBool\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Product/Queries/ProductQuery.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Http\\Request\:\:isCpRequest\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Settings.php

@@ -43,8 +43,8 @@ class OptionsField extends BaseTableField
             foreach ($option['optionValues'] ?? [] as $i => $value) {
                 $rows[] = [
                     // The option name is only shown next to its first value.
-                    'option' => $i === 0 ? (string)$option['name'] : '',
-                    'value' => (string)$value['name'],
+                    'option' => $i === 0 ? (string) $option['name'] : '',
+                    'value' => (string) $value['name'],
                     'hasVariants' => ($value['hasVariants'] ?? false) ? ['icon' => 'check', 'label' => t('Yes')] : '',
                 ];
             }

@@ -45,7 +45,7 @@ class ProcessBulkOperationData extends BatchedJob
     public ?int $dataFilePosition = null;
 
     /**
-     * @param string $clearData Which data should be cleared before processing: `none`, `all` or a Shopify GID.
+     * @param  string  $clearData  Which data should be cleared before processing: `none`, `all` or a Shopify GID.
      */
     public function __construct(
         public readonly string $bulkOperationShopifyGid,
@@ -86,7 +86,7 @@ class ProcessBulkOperationData extends BatchedJob
         $bulkOperations = app(BulkOperations::class);
         $bulkOperation = $bulkOperations->getBulkOperationByShopifyGid($this->bulkOperationShopifyGid);
 
-        if (!$bulkOperation) {
+        if (! $bulkOperation) {
             return;
         }
 
@@ -106,7 +106,7 @@ class ProcessBulkOperationData extends BatchedJob
     #[Override]
     protected function processItem(mixed $item): void
     {
-        if (!is_array($item) || !isset($item['id'])) {
+        if (! is_array($item) || ! isset($item['id'])) {
             return;
         }
 
@@ -115,7 +115,7 @@ class ProcessBulkOperationData extends BatchedJob
         // Find data records based on their Shopify ID and parent ID. This is to avoid overwriting
         // records with the same ID but different parents (e.g. Metafields, Images etc).
         $record = ShopifyData::query()->where('shopifyGid', $item['id'])->where('parentId', $parentId)->first()
-            ?? new ShopifyData();
+            ?? new ShopifyData;
 
         // Parse Shopify GraphQl ID to get type.
         $type = explode('/', str_replace('gid://shopify/', '', $item['id']))[0];
@@ -156,7 +156,7 @@ class ProcessBulkOperationData extends BatchedJob
         $bulkOperations = app(BulkOperations::class);
         $bulkOperation = $bulkOperations->getBulkOperationByShopifyGid($this->bulkOperationShopifyGid);
 
-        if (!$bulkOperation) {
+        if (! $bulkOperation) {
             return;
         }
 
@@ -196,12 +196,11 @@ class ProcessBulkOperationData extends BatchedJob
         File::delete($this->tempFilePath);
 
         // Download to a separate file, and only move it into place once the download has completed.
-        $downloadPath = $this->tempFilePath . '.download';
+        $downloadPath = $this->tempFilePath.'.download';
         File::ensureDirectoryExists(dirname($downloadPath));
 
         try {
             // Http::create() applies the `craft.guzzle` config and the `httpProxy` setting.
-            /** @phpstan-ignore staticMethod.notFound (Craft registers `create()` as a macro.) */
             Http::create()->sink($downloadPath)->timeout($this->timeout)->get($this->dataUrl);
             File::move($downloadPath, $this->tempFilePath);
         } finally {
