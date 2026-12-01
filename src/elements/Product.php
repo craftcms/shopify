@@ -274,7 +274,7 @@ class Product extends Element
         $status = parent::getStatus();
 
         if ($status === self::STATUS_ENABLED) {
-            return match ($this->shopifyStatus) {
+            return match (StringHelper::toLowerCase($this->shopifyStatus)) {
                 self::SHOPIFY_STATUS_DRAFT => self::STATUS_SHOPIFY_DRAFT,
                 self::SHOPIFY_STATUS_ARCHIVED => self::STATUS_SHOPIFY_ARCHIVED,
                 default => self::STATUS_LIVE,

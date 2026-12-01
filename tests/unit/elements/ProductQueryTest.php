@@ -12,6 +12,7 @@ use Craft;
 use craft\helpers\Db;
 use craft\helpers\StringHelper;
 use craft\shopify\db\Table;
+use craft\shopify\elements\conditions\products\ShopifyStatusConditionRule;
 use craft\shopify\elements\Product;
 use craft\shopify\Plugin;
 use UnitTester;
@@ -94,5 +95,73 @@ class ProductQueryTest extends Unit
             'not' => ['not archived', ['ACTIVE', 'DRAFT']],
             'not list' => [['not', 'active', 'draft'], ['ARCHIVED']],
         ];
+    }
+
+    public function testGetStatusReflectsShopifyStatus(): void
+    {
+        self::assertSame([
+            'ACTIVE' => Product::STATUS_LIVE,
+            'DRAFT' => Product::STATUS_SHOPIFY_DRAFT,
+            'ARCHIVED' => Product::STATUS_SHOPIFY_ARCHIVED,
+        ], $this->_statusesByShopifyStatus());
+
+        // Disabling a product overrides its Shopify status
+        $draft = Product::find()->shopifyGid('gid://shopify/Product/1002')->status(null)->one();
+        $draft->enabled = false;
+        self::assertTrue(Craft::$app->getElements()->saveElement($draft));
+
+        self::assertSame(Product::STATUS_DISABLED, $this->_statusesByShopifyStatus()['DRAFT']);
+    }
+
+    /**
+     * @dataProvider shopifyStatusConditionRuleProvider
+     */
+    public function testShopifyStatusConditionRuleMatchesElementsLikeItsQuery(string $operator, string $value, array $expected): void
+    {
+        $rule = new ShopifyStatusConditionRule();
+        $rule->operator = $operator;
+        $rule->setValues([$value]);
+
+        $query = Product::find()->shopifyGid(array_keys(self::PRODUCTS))->status(null);
+        $matched = $query->collect()
+            ->filter(fn(Product $product) => $rule->matchElement($product))
+            ->map(fn(Product $product) => self::PRODUCTS[$product->shopifyGid])
+            ->sort()
+            ->values()
+            ->all();
+
+        $rule->modifyQuery($query);
+        $queried = $query->collect()
+            ->map(fn(Product $product) => self::PRODUCTS[$product->shopifyGid])
+            ->sort()
+            ->values()
+            ->all();
+
+        self::assertSame($expected, $matched, 'matchElement()');
+        self::assertSame($expected, $queried, 'modifyQuery()');
+    }
+
+    public static function shopifyStatusConditionRuleProvider(): array
+    {
+        return [
+            'is active' => ['in', Product::SHOPIFY_STATUS_ACTIVE, ['ACTIVE']],
+            'is draft' => ['in', Product::SHOPIFY_STATUS_DRAFT, ['DRAFT']],
+            'is archived' => ['in', Product::SHOPIFY_STATUS_ARCHIVED, ['ARCHIVED']],
+            'is not active' => ['ni', Product::SHOPIFY_STATUS_ACTIVE, ['ARCHIVED', 'DRAFT']],
+            'is not draft' => ['ni', Product::SHOPIFY_STATUS_DRAFT, ['ACTIVE', 'ARCHIVED']],
+            'is not archived' => ['ni', Product::SHOPIFY_STATUS_ARCHIVED, ['ACTIVE', 'DRAFT']],
+        ];
+    }
+
+    /**
+     * @return array<string, string|null> Each product's element status, keyed by its Shopify status
+     */
+    private function _statusesByShopifyStatus(): array
+    {
+        $statuses = [];
+        foreach (self::PRODUCTS as $gid => $shopifyStatus) {
+            $statuses[$shopifyStatus] = Product::find()->shopifyGid($gid)->status(null)->one()?->getStatus();
+        }
+        return $statuses;
     }
 }
