@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace CraftCms\Shopify\BulkOperation;
 
 use craft\shopify\exceptions\ShopifyApiException;
-use craft\shopify\models\BulkOperation;
 use CraftCms\Cms\Support\Query;
 use CraftCms\Shopify\Api\Api;
 use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Jobs\ProcessBulkOperationData;
-use CraftCms\Shopify\BulkOperation\Models\BulkOperation as BulkOperationRecord;
+use CraftCms\Shopify\BulkOperation\Models\BulkOperation;
 use CraftCms\Shopify\Database\Table;
 use GraphQL\InlineFragment;
 use GraphQL\Mutation;
@@ -18,8 +17,8 @@ use GraphQL\Variable;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -65,13 +64,13 @@ class BulkOperations
     }
 
     /**
-     * @return Collection
+     * Returns all bulk operations, newest first.
+     *
+     * @return Collection<int, BulkOperation>
      */
     public function getAllBulkOperations(): Collection
     {
-        return $this->createBulkOperationQuery()
-            ->get()
-            ->map(fn(object $row) => new BulkOperation((array)$row));
+        return $this->createBulkOperationQuery()->get();
     }
 
     /**
@@ -81,7 +80,7 @@ class BulkOperations
      */
     public function getBulkOperationByShopifyGid(string $gid): ?BulkOperation
     {
-        return $this->getAllBulkOperations()->firstWhere('shopifyGid', $gid);
+        return $this->createBulkOperationQuery()->where('shopifyGid', $gid)->first();
     }
 
     /**
@@ -103,7 +102,7 @@ class BulkOperations
      * @param string $clearData
      * @return bool
      */
-    public function createBulkOperation(string $query, string $clearData = BulkOperationRecord::CLEAR_DATA_NONE): bool
+    public function createBulkOperation(string $query, string $clearData = BulkOperation::CLEAR_DATA_NONE): bool
     {
         $bulkOperation = new BulkOperation([
             'status' => BulkOperationStatus::Queued,
@@ -156,7 +155,7 @@ class BulkOperations
      */
     public function createProductsBulkOperation(): bool
     {
-        return $this->createBulkOperation((string)$this->api->getProductGql(), BulkOperationRecord::CLEAR_DATA_ALL);
+        return $this->createBulkOperation((string)$this->api->getProductGql(), BulkOperation::CLEAR_DATA_ALL);
     }
 
     /**
@@ -191,17 +190,14 @@ class BulkOperations
 
             // Retrieve the next queued bulk operation, oldest first, so a backlog drains in order
             // rather than letting new work continually jump ahead of it.
-            $result = $this->createBulkOperationQuery()
-                ->where('status', BulkOperationStatus::Queued->value)
-                ->reorder('id')
-                ->first();
+            $query = $this->createBulkOperationQuery()->where('status', BulkOperationStatus::Queued->value);
+            $query->reorder('id');
+            $bulkOperation = $query->first();
 
-            if (!$result) {
+            if (!$bulkOperation) {
                 // We don’t have any queued bulk operations, locally
                 return true;
             }
-
-            $bulkOperation = new BulkOperation((array)$result);
 
             // As of `2026-01` it is possible to have multiple bulk operations running concurrently,
             // but we should still check the API before trying to start another one.
@@ -260,8 +256,8 @@ class BulkOperations
                 // If there was an issue creating the operation that we haven’t accounted for, just mark it as completed:
                 Log::error('Could not start bulk operation: ' . $e->getMessage());
 
-                $bulkOperation->setStatus(BulkOperationStatus::Completed);
-                $this->saveBulkOperation($bulkOperation, false);
+                $bulkOperation->status = BulkOperationStatus::Completed;
+                $this->saveBulkOperation($bulkOperation);
 
                 return false;
             }
@@ -269,7 +265,7 @@ class BulkOperations
             $op = $data['bulkOperation'];
 
             if ($op['status'] === 'CREATED') {
-                $bulkOperation->setStatus(BulkOperationStatus::Created);
+                $bulkOperation->status = BulkOperationStatus::Created;
             }
 
             $bulkOperation->shopifyStatus = $op['status'];
@@ -334,12 +330,12 @@ class BulkOperations
             // Our similarly-named “complete” status is mostly an indication about whether we expect further activity from the operation.
             // Moving it out of the “processing” status also allows a user to delete/purge it from the sync history. {@see \CraftCms\Shopify\Http\Controllers\SyncController::destroy()}
             if (in_array($apiObject['status'], $terminalStatuses)) {
-                $bulkOperation->setStatus(BulkOperationStatus::Completed);
+                $bulkOperation->status = BulkOperationStatus::Completed;
             }
 
             // Save the “real” Shopify status, whatever it was:
             $bulkOperation->shopifyStatus = $apiObject['status'];
-            $this->saveBulkOperation($bulkOperation, false);
+            $this->saveBulkOperation($bulkOperation);
 
             return;
         }
@@ -353,8 +349,8 @@ class BulkOperations
         // Shopify omits the URL when the query matched nothing, so there is no data to process.
         // Finish the operation here, because nothing else will move it out of the “created” status.
         if (!$bulkOperation->url) {
-            $bulkOperation->setStatus(BulkOperationStatus::Completed);
-            $this->saveBulkOperation($bulkOperation, false);
+            $bulkOperation->status = BulkOperationStatus::Completed;
+            $this->saveBulkOperation($bulkOperation);
             $this->nextBulkOperation();
 
             return;
@@ -400,42 +396,36 @@ class BulkOperations
     {
         $bulkOperation = $this->getBulkOperationByShopifyGid($shopifyGid);
 
-        if (!$bulkOperation || $bulkOperation->getStatus() !== BulkOperationStatus::Processing) {
+        if (!$bulkOperation || $bulkOperation->status !== BulkOperationStatus::Processing) {
             return;
         }
 
-        $bulkOperation->setStatus(BulkOperationStatus::Failed);
-        $this->saveBulkOperation($bulkOperation, false);
+        $bulkOperation->status = BulkOperationStatus::Failed;
+        $this->saveBulkOperation($bulkOperation);
 
         $this->queueNextBulkOperation();
         $this->nextBulkOperation();
     }
 
     /**
-     * @param BulkOperation $bulkOperation
-     * @param bool $runValidation
-     * @return bool
+     * Saves a bulk operation to the row with the same ID or, if it has none, the same Shopify GID.
+     *
+     * The model is updated with the saved row. If neither row exists, a new one is created.
      */
-    public function saveBulkOperation(BulkOperation $bulkOperation, bool $runValidation = true): bool
+    public function saveBulkOperation(BulkOperation $bulkOperation): bool
     {
         // Find record if it exists
         if ($bulkOperation->id) {
-            $record = BulkOperationRecord::query()->find($bulkOperation->id);
+            $record = BulkOperation::query()->find($bulkOperation->id);
         } elseif ($bulkOperation->shopifyGid) {
-            $record = BulkOperationRecord::query()->where('shopifyGid', $bulkOperation->shopifyGid)->first();
+            $record = BulkOperation::query()->where('shopifyGid', $bulkOperation->shopifyGid)->first();
         } else {
             // No `id` and no `shopifyGid` yet (e.g. a newly-created, not-yet-dispatched operation).
             $record = null;
         }
 
         if (!$record) {
-            $record = new BulkOperationRecord();
-        }
-
-        if ($runValidation && !$bulkOperation->validate()) {
-            Log::info('Bulk operation not saved due to validation error.');
-
-            return false;
+            $record = new BulkOperation();
         }
 
         $record->clearData = $bulkOperation->clearData;
@@ -443,14 +433,15 @@ class BulkOperations
         $record->url = $bulkOperation->url;
         $record->objectCount = $bulkOperation->objectCount;
         $record->query = $bulkOperation->query;
-        $record->status = $bulkOperation->getStatus()?->value;
+        $record->status = $bulkOperation->status;
         $record->shopifyStatus = $bulkOperation->shopifyStatus;
 
         if (!$record->save()) {
             return false;
         }
 
-        $bulkOperation->id = $record->id;
+        $bulkOperation->setRawAttributes($record->getAttributes(), true);
+        $bulkOperation->exists = true;
 
         return true;
     }
@@ -462,13 +453,13 @@ class BulkOperations
      */
     public function deleteBulkOperationById(int $id): bool
     {
-        $bulkOperation = BulkOperationRecord::query()->find($id);
+        $bulkOperation = BulkOperation::query()->find($id);
         if (!$bulkOperation) {
             return true;
         }
 
         // Cannot delete a bulk operation that is currently processing
-        if ($bulkOperation->status === BulkOperationStatus::Processing->value) {
+        if ($bulkOperation->status === BulkOperationStatus::Processing) {
             return false;
         }
 
@@ -504,15 +495,12 @@ class BulkOperations
      */
     private function failStuckBulkOperations(): void
     {
-        $stuckBulkOps = $this->createBulkOperationQuery()
-            ->whereIn('status', [BulkOperationStatus::Created->value, BulkOperationStatus::Processing->value])
-            ->where('dateUpdated', '<', Query::prepareDateForDb(now()->subHours(24)))
-            ->get();
+        $query = $this->createBulkOperationQuery()->where('dateUpdated', '<', Query::prepareDateForDb(now()->subHours(24)));
+        $query->whereIn('status', [BulkOperationStatus::Created->value, BulkOperationStatus::Processing->value]);
 
-        foreach ($stuckBulkOps as $stuckBulkOp) {
-            $bulkOperation = new BulkOperation((array)$stuckBulkOp);
-            $bulkOperation->setStatus(BulkOperationStatus::Failed);
-            $this->saveBulkOperation($bulkOperation, false);
+        foreach ($query->get() as $bulkOperation) {
+            $bulkOperation->status = BulkOperationStatus::Failed;
+            $this->saveBulkOperation($bulkOperation);
         }
     }
 
@@ -531,17 +519,14 @@ class BulkOperations
         }
 
         // Oldest first, same reasoning as nextBulkOperation().
-        $nextToProcess = $this->createBulkOperationQuery()
-            ->where('status', BulkOperationStatus::Created->value)
-            ->whereNotNull('url')
-            ->reorder('id')
-            ->first();
+        $query = $this->createBulkOperationQuery()->where('status', BulkOperationStatus::Created->value);
+        $query->whereNotNull('url')->reorder('id');
+        $bulkOperation = $query->first();
 
-        if (!$nextToProcess) {
+        if (!$bulkOperation) {
             return true;
         }
 
-        $bulkOperation = new BulkOperation((array)$nextToProcess);
         dispatch(new ProcessBulkOperationData(
             bulkOperationShopifyGid: $bulkOperation->shopifyGid,
             dataUrl: $bulkOperation->url,
@@ -549,7 +534,7 @@ class BulkOperations
             clearData: $bulkOperation->clearData,
         ));
 
-        $bulkOperation->setStatus(BulkOperationStatus::Processing);
+        $bulkOperation->status = BulkOperationStatus::Processing;
 
         if (!$this->saveBulkOperation($bulkOperation)) {
             Log::error('Could not save bulk operation data.');
@@ -608,24 +593,13 @@ class BulkOperations
     }
 
     /**
-     * Returns a query for bulk operation rows, newest first.
+     * Returns a query for bulk operations, newest first.
+     *
+     * @return Builder<BulkOperation>
      */
     private function createBulkOperationQuery(): Builder
     {
-        return DB::table(Table::BULK_OPERATIONS)
-            ->select([
-                'clearData',
-                'dateCreated',
-                'dateUpdated',
-                'id',
-                'objectCount',
-                'query',
-                'shopifyGid',
-                'status',
-                'shopifyStatus',
-                'url',
-            ])
-            ->orderByDesc('id');
+        return BulkOperation::query()->latest('id');
     }
 
     /**

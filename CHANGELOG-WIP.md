@@ -91,3 +91,7 @@
 - Renamed `craft\shopify\utilities\Sync` to `CraftCms\Shopify\BulkOperation\Utilities\Sync`, which now extends `CraftCms\Cms\Utility\Utility` and renders a core Table node. The old class name is a deprecated alias.
 - Renamed `craft\shopify\enums\BulkOperationStatus` to `CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus`. The old enum name is a deprecated alias.
 - Removed `craft\shopify\web\assets\shopifycp\ShopifyCpAsset`.
+- Removed `craft\shopify\models\BulkOperation`. `CraftCms\Shopify\BulkOperation\BulkOperations` now returns and saves `CraftCms\Shopify\BulkOperation\Models\BulkOperation` models.
+- `CraftCms\Shopify\BulkOperation\Models\BulkOperation::$status` is now a `CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus` case.
+- `CraftCms\Shopify\BulkOperation\BulkOperations::getAllBulkOperations()` now returns an `Illuminate\Database\Eloquent\Collection` object.
+- `CraftCms\Shopify\BulkOperation\BulkOperations::saveBulkOperation()` no longer has a `$runValidation` argument.

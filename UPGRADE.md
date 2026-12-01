@@ -457,6 +457,25 @@ The utility’s content is now a core Table node, with the same bulk operations 
 
 The Feed Me integration is untested on Craft 6, and will be updated once Feed Me supports Craft 6.
 
+### Bulk operations
+
+`craft\shopify\models\BulkOperation` was removed. The `BulkOperations` service now returns and saves the `CraftCms\Shopify\BulkOperation\Models\BulkOperation` Eloquent model, whose `status` is cast to the `BulkOperationStatus` enum. The old class isn't an alias of the model, because the two APIs differ:
+
+| Before | After |
+| --- | --- |
+| `$bulkOperation->getStatus()` | `$bulkOperation->status` |
+| `$bulkOperation->setStatus($status)` | `$bulkOperation->status = $status` (a `BulkOperationStatus` case or its string value) |
+| `$bulkOperation->statusLabelHtml()` | `$bulkOperation->status->statusLabelHtml()` |
+| `$bulkOperation->validate()` | Removed |
+
+Changed `CraftCms\Shopify\BulkOperation\BulkOperations` methods:
+
+- `getAllBulkOperations()` returns an Eloquent collection of models, newest first.
+- `getBulkOperationByShopifyGid()` and the deprecated `getBulkOperationByShopifyId()` return a model or `null`.
+- `saveBulkOperation()` takes a model and no longer has a `$runValidation` argument. It still saves to the row with the model's ID, or its Shopify GID if it has no ID, and creates a row if neither exists. Afterwards the model holds the saved row, including its ID, dates and UID.
+
+`dateCreated` and `dateUpdated` are Carbon dates. The deprecated `craft\shopify\records\BulkOperation` alias names the same model, so its `status` is now a `BulkOperationStatus` case instead of a string.
+
 ## Need help?
 
 Open an issue at https://github.com/craftcms/shopify/issues.

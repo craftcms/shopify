@@ -7,6 +7,7 @@ namespace CraftCms\Shopify\BulkOperation\Models;
 use Carbon\CarbonInterface;
 use CraftCms\Cms\Shared\BaseModel;
 use CraftCms\Cms\Shared\Concerns\HasUid;
+use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\Database\Table;
 
 /**
@@ -15,7 +16,7 @@ use CraftCms\Shopify\Database\Table;
  * @property int $id
  * @property string|null $shopifyGid
  * @property string|null $url
- * @property string $status
+ * @property BulkOperationStatus $status
  * @property string|null $shopifyStatus
  * @property string|null $query
  * @property int|null $objectCount
@@ -36,7 +37,14 @@ class BulkOperation extends BaseModel
     protected $table = Table::BULK_OPERATIONS;
 
     #[\Override]
+    protected $attributes = [
+        'status' => BulkOperationStatus::Queued->value,
+        'clearData' => self::CLEAR_DATA_NONE,
+    ];
+
+    #[\Override]
     protected $casts = [
         'objectCount' => 'integer',
+        'status' => BulkOperationStatus::class,
     ];
 }
