@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
 use Override;
 
+use function Orchestra\Testbench\default_skeleton_path;
+use function Orchestra\Testbench\package_path;
+
 abstract class TestCase extends PluginTestCase
 {
     /**
@@ -59,6 +62,20 @@ abstract class TestCase extends PluginTestCase
     #[Override]
     protected function setUp(): void
     {
+        // Craft loads plugins while the app boots, from `vendor/craftcms/plugins.php` under the app's base path, which
+        // is Testbench's skeleton. Testbench links the skeleton's `vendor` only after the app exists, so on a fresh
+        // checkout the plugin loaded late, after the adapter's catch-all action routes, and its action URLs 404ed.
+        // Commerce 6 links it here too.
+        $skeletonVendor = default_skeleton_path().'/vendor';
+
+        if (is_link($skeletonVendor) && ! file_exists($skeletonVendor)) {
+            unlink($skeletonVendor);
+        }
+
+        if (! file_exists($skeletonVendor)) {
+            symlink(package_path('vendor'), $skeletonVendor);
+        }
+
         parent::setUp();
 
         // Core's model factories, such as `EntryType::factory()`, live in the CMS package.
