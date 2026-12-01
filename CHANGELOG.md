@@ -2,6 +2,7 @@
 
 ## 8.4.0 - 2026-11-30
 
+- The Variants table on product edit pages now shows a variant’s compare-at price, struck through, when it’s higher than the price.
 - Added translations for every language Craft ships with. ([#248](https://github.com/craftcms/shopify/pull/248))
 - Bulk operation processing jobs are now retried up to three times. ([#242](https://github.com/craftcms/shopify/issues/242))
 - Added `craft\shopify\jobs\ProcessBulkOperationData::MAX_ATTEMPTS`.
