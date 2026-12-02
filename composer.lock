@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ff9bf28439d48a8a3fb38424b9185fba",
+    "content-hash": "182b924dcc91304edadb9aacf9df6d80",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -484,16 +484,16 @@
         },
         {
             "name": "craftcms/cms",
-            "version": "6.x-dev",
+            "version": "6.0.0-beta.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/craftcms/cms.git",
-                "reference": "2a3c26f7ebe5f0bafc446bf465a7eb194dee67e5"
+                "reference": "3a3f6164ba72e08cb7244dc5cdb70677720dec59"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/craftcms/cms/zipball/2a3c26f7ebe5f0bafc446bf465a7eb194dee67e5",
-                "reference": "2a3c26f7ebe5f0bafc446bf465a7eb194dee67e5",
+                "url": "https://api.github.com/repos/craftcms/cms/zipball/3a3f6164ba72e08cb7244dc5cdb70677720dec59",
+                "reference": "3a3f6164ba72e08cb7244dc5cdb70677720dec59",
                 "shasum": ""
             },
             "require": {
@@ -680,24 +680,23 @@
                 "rss": "https://github.com/craftcms/cms/releases.atom",
                 "source": "https://github.com/craftcms/cms"
             },
-            "time": "2026-12-01T10:58:27+00:00",
-            "published-time": "2026-12-01T10:58:41+00:00"
+            "time": "2026-12-01T23:18:09+00:00",
+            "published-time": "2026-12-01T23:18:28+00:00"
         },
         {
             "name": "craftcms/cms-assets",
-            "version": "6.x-dev",
+            "version": "6.0.0-beta.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/craftcms/cms-assets.git",
-                "reference": "c4e91d48980e4f0af4e2421392fcecbe8dbf1f2f"
+                "reference": "be59279e3af82cdb6f84a8325312174b5570deab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/craftcms/cms-assets/zipball/c4e91d48980e4f0af4e2421392fcecbe8dbf1f2f",
-                "reference": "c4e91d48980e4f0af4e2421392fcecbe8dbf1f2f",
+                "url": "https://api.github.com/repos/craftcms/cms-assets/zipball/be59279e3af82cdb6f84a8325312174b5570deab",
+                "reference": "be59279e3af82cdb6f84a8325312174b5570deab",
                 "shasum": ""
             },
-            "default-branch": true,
             "type": "library",
             "notification-url": "https://packagist.org/downloads/",
             "license": [
@@ -705,10 +704,10 @@
             ],
             "description": "Built assets for Craft CMS.",
             "support": {
-                "source": "https://github.com/craftcms/cms-assets/tree/6.x"
+                "source": "https://github.com/craftcms/cms-assets/tree/6.0.0-beta.3"
             },
-            "time": "2026-12-01T11:01:18+00:00",
-            "published-time": "2026-12-01T11:01:25+00:00"
+            "time": "2026-12-01T21:35:20+00:00",
+            "published-time": "2026-12-01T23:21:14+00:00"
         },
         {
             "name": "craftcms/laravel-aliases",
@@ -785,16 +784,16 @@
         },
         {
             "name": "craftcms/laravel-dependency-aware-cache",
-            "version": "1.2.4",
+            "version": "1.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/craftcms/laravel-dependency-aware-cache.git",
-                "reference": "843dfed1e368136a1fcf955f56edf5dc69de6551"
+                "reference": "b8974a1693aeb3494559c3521ecb6a075a2b1c6f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/craftcms/laravel-dependency-aware-cache/zipball/843dfed1e368136a1fcf955f56edf5dc69de6551",
-                "reference": "843dfed1e368136a1fcf955f56edf5dc69de6551",
+                "url": "https://api.github.com/repos/craftcms/laravel-dependency-aware-cache/zipball/b8974a1693aeb3494559c3521ecb6a075a2b1c6f",
+                "reference": "b8974a1693aeb3494559c3521ecb6a075a2b1c6f",
                 "shasum": ""
             },
             "require": {
@@ -849,10 +848,10 @@
             ],
             "support": {
                 "issues": "https://github.com/craftcms/laravel-dependency-aware-cache/issues",
-                "source": "https://github.com/craftcms/laravel-dependency-aware-cache/tree/1.2.4"
+                "source": "https://github.com/craftcms/laravel-dependency-aware-cache/tree/1.3.0"
             },
-            "time": "2026-11-17T14:36:12+00:00",
-            "published-time": "2026-11-17T14:43:32+00:00"
+            "time": "2026-12-01T19:24:01+00:00",
+            "published-time": "2026-12-01T19:24:22+00:00"
         },
         {
             "name": "craftcms/laravel-ruleset-validation",
@@ -2010,16 +2009,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.17.0",
+            "version": "7.17.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "f61ba5ea0a55032a55ddbb72cab7d307c1043654"
+                "reference": "fb9a458ae0be20eb36c5d16fefdf3ee4e303f080"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/f61ba5ea0a55032a55ddbb72cab7d307c1043654",
-                "reference": "f61ba5ea0a55032a55ddbb72cab7d307c1043654",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fb9a458ae0be20eb36c5d16fefdf3ee4e303f080",
+                "reference": "fb9a458ae0be20eb36c5d16fefdf3ee4e303f080",
                 "shasum": ""
             },
             "require": {
@@ -2118,7 +2117,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.17.0"
+                "source": "https://github.com/guzzle/guzzle/tree/7.17.2"
             },
             "funding": [
                 {
@@ -2134,8 +2133,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-22T16:49:11+00:00",
-            "published-time": "2026-11-22T16:50:19+00:00"
+            "time": "2026-12-01T23:28:22+00:00",
+            "published-time": "2026-12-01T23:29:35+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -2649,16 +2648,16 @@
         },
         {
             "name": "laravel/ai",
-            "version": "v1.4.2",
+            "version": "v1.4.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/ai.git",
-                "reference": "d7098eceb1aa7311669d36898c43cc450f08a928"
+                "reference": "b0c3251d3af6c5b14a1ef17d084f80233674609f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/ai/zipball/d7098eceb1aa7311669d36898c43cc450f08a928",
-                "reference": "d7098eceb1aa7311669d36898c43cc450f08a928",
+                "url": "https://api.github.com/repos/laravel/ai/zipball/b0c3251d3af6c5b14a1ef17d084f80233674609f",
+                "reference": "b0c3251d3af6c5b14a1ef17d084f80233674609f",
                 "shasum": ""
             },
             "require": {
@@ -2727,21 +2726,21 @@
                 "issues": "https://github.com/laravel/ai/issues",
                 "source": "https://github.com/laravel/ai"
             },
-            "time": "2026-11-23T13:39:29+00:00",
-            "published-time": "2026-11-24T17:02:57+00:00"
+            "time": "2026-11-27T17:03:00+00:00",
+            "published-time": "2026-12-01T12:32:49+00:00"
         },
         {
             "name": "laravel/framework",
-            "version": "v13.44.1",
+            "version": "v13.45.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/framework.git",
-                "reference": "8a8c4a84852869e13190d89f9da873cd9a70f14c"
+                "reference": "d511e1f6376ba37d2de4bd30cefc4acbd1b800ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/framework/zipball/8a8c4a84852869e13190d89f9da873cd9a70f14c",
-                "reference": "8a8c4a84852869e13190d89f9da873cd9a70f14c",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/d511e1f6376ba37d2de4bd30cefc4acbd1b800ea",
+                "reference": "d511e1f6376ba37d2de4bd30cefc4acbd1b800ea",
                 "shasum": ""
             },
             "require": {
@@ -2961,8 +2960,8 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-11-24T16:10:06+00:00",
-            "published-time": "2026-11-24T16:10:17+00:00"
+            "time": "2026-12-01T17:10:21+00:00",
+            "published-time": "2026-12-01T17:10:33+00:00"
         },
         {
             "name": "laravel/passport",
@@ -4555,16 +4554,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "3.15.1",
+            "version": "3.15.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "ce0e5636fae7d1e99856eb70cae4c719a284aa08"
+                "reference": "43b160763c066ffa86450b215fde6253e5c866b1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/ce0e5636fae7d1e99856eb70cae4c719a284aa08",
-                "reference": "ce0e5636fae7d1e99856eb70cae4c719a284aa08",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/43b160763c066ffa86450b215fde6253e5c866b1",
+                "reference": "43b160763c066ffa86450b215fde6253e5c866b1",
                 "shasum": ""
             },
             "require": {
@@ -4583,13 +4582,13 @@
             "require-dev": {
                 "doctrine/dbal": "^3.6.3 || ^4.0",
                 "doctrine/orm": "^2.15.2 || ^3.0",
-                "friendsofphp/php-cs-fixer": "^v3.87.1",
-                "kylekatarnls/multi-tester": "^2.5.3",
-                "phpmd/phpmd": "^3.0@dev",
+                "friendsofphp/php-cs-fixer": "^3.95.32",
+                "kylekatarnls/multi-tester": "^2.6.1",
+                "phpmd/phpmd": "^3.0.0",
                 "phpstan/extension-installer": "^1.4.3",
-                "phpstan/phpstan": "^2.1.22",
-                "phpunit/phpunit": "^10.5.53",
-                "squizlabs/php_codesniffer": "^3.13.4 || ^4.0.0"
+                "phpstan/phpstan": "^2.3.7",
+                "phpunit/phpunit": "^10.5.67",
+                "squizlabs/php_codesniffer": "^4.0.4"
             },
             "bin": [
                 "bin/carbon"
@@ -4657,8 +4656,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-25T14:32:48+00:00",
-            "published-time": "2026-10-25T14:41:05+00:00"
+            "time": "2026-12-02T10:25:43+00:00",
+            "published-time": "2026-12-02T10:36:48+00:00"
         },
         {
             "name": "nette/schema",
@@ -5847,16 +5846,16 @@
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.5.2",
+            "version": "2.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpdoc-parser.git",
-                "reference": "6ff7128c3f4cf98cc94fab3f5a84450a1e336b98"
+                "reference": "516c0ce982f41343e4bb18dd6aa503a2d1fa72d0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/6ff7128c3f4cf98cc94fab3f5a84450a1e336b98",
-                "reference": "6ff7128c3f4cf98cc94fab3f5a84450a1e336b98",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/516c0ce982f41343e4bb18dd6aa503a2d1fa72d0",
+                "reference": "516c0ce982f41343e4bb18dd6aa503a2d1fa72d0",
                 "shasum": ""
             },
             "require": {
@@ -5888,10 +5887,10 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.5.2"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.0"
             },
-            "time": "2026-12-01T11:20:02+00:00",
-            "published-time": "2026-12-01T11:21:25+00:00"
+            "time": "2026-12-01T16:31:50+00:00",
+            "published-time": "2026-12-01T16:33:19+00:00"
         },
         {
             "name": "pragmarx/google2fa",
@@ -8086,39 +8085,45 @@
         },
         {
             "name": "symfony/mailer",
-            "version": "v7.4.24",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mailer.git",
-                "reference": "19470de2526c9d5cdb136c5574e504024f523882"
+                "reference": "b328a1749e4842ff2ded121aee5dcc45e5df80b7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mailer/zipball/19470de2526c9d5cdb136c5574e504024f523882",
-                "reference": "19470de2526c9d5cdb136c5574e504024f523882",
+                "url": "https://api.github.com/repos/symfony/mailer/zipball/b328a1749e4842ff2ded121aee5dcc45e5df80b7",
+                "reference": "b328a1749e4842ff2ded121aee5dcc45e5df80b7",
                 "shasum": ""
             },
             "require": {
                 "egulias/email-validator": "^2.1.10|^3|^4",
-                "php": ">=8.2",
+                "php": ">=8.4.1",
                 "psr/event-dispatcher": "^1",
                 "psr/log": "^1|^2|^3",
-                "symfony/event-dispatcher": "^6.4|^7.0|^8.0",
-                "symfony/mime": "^7.2|^8.0",
+                "symfony/deprecation-contracts": "^2.5|^3",
+                "symfony/event-dispatcher": "^7.4|^8.0",
+                "symfony/mime": "^8.2",
                 "symfony/service-contracts": "^2.5|^3"
             },
             "conflict": {
-                "symfony/http-client-contracts": "<2.5",
-                "symfony/http-kernel": "<6.4",
-                "symfony/messenger": "<6.4",
-                "symfony/mime": "<6.4",
-                "symfony/twig-bridge": "<6.4"
+                "symfony/config": "<8.2",
+                "symfony/console": "<8.2",
+                "symfony/dependency-injection": "<8.2",
+                "symfony/http-client-contracts": "<2.5"
             },
             "require-dev": {
-                "symfony/console": "^6.4|^7.0|^8.0",
-                "symfony/http-client": "^6.4|^7.0|^8.0",
-                "symfony/messenger": "^6.4|^7.0|^8.0",
-                "symfony/twig-bridge": "^6.4|^7.0|^8.0"
+                "symfony/clock": "^7.4|^8.0",
+                "symfony/config": "^8.2",
+                "symfony/console": "^8.2",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/http-client": "^7.4|^8.0",
+                "symfony/messenger": "^7.4|^8.0",
+                "symfony/process": "^7.4|^8.0",
+                "symfony/rate-limiter": "^7.4|^8.0",
+                "symfony/twig-bridge": "^7.4|^8.0",
+                "symfony/webhook": "^8.2"
             },
             "type": "library",
             "autoload": {
@@ -8146,7 +8151,7 @@
             "description": "Helps sending emails",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/mailer/tree/v7.4.24"
+                "source": "https://github.com/symfony/mailer/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -8166,26 +8171,25 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T17:14:14+00:00",
-            "published-time": "2026-11-25T09:24:20+00:00"
+            "time": "2026-11-27T14:25:25+00:00",
+            "published-time": "2026-11-28T12:13:46+00:00"
         },
         {
             "name": "symfony/mime",
-            "version": "v7.4.24",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mime.git",
-                "reference": "de952f839520f9945b337eeab67e49c68b24ea6b"
+                "reference": "e25af849162db5d5a8cfc54f26c9294546ddef50"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mime/zipball/de952f839520f9945b337eeab67e49c68b24ea6b",
-                "reference": "de952f839520f9945b337eeab67e49c68b24ea6b",
+                "url": "https://api.github.com/repos/symfony/mime/zipball/e25af849162db5d5a8cfc54f26c9294546ddef50",
+                "reference": "e25af849162db5d5a8cfc54f26c9294546ddef50",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.2",
-                "symfony/deprecation-contracts": "^2.5|^3",
+                "php": ">=8.4.1",
                 "symfony/polyfill-intl-idn": "^1.10",
                 "symfony/polyfill-mbstring": "^1.0"
             },
@@ -8193,18 +8197,23 @@
                 "egulias/email-validator": "~3.0.0",
                 "phpdocumentor/reflection-docblock": "<5.2|>=7",
                 "phpdocumentor/type-resolver": "<1.5.1",
-                "symfony/mailer": "<6.4",
-                "symfony/serializer": "<6.4.3|>7.0,<7.0.3"
+                "symfony/dependency-injection": "<8.1"
             },
             "require-dev": {
                 "egulias/email-validator": "^2.1.10|^3.1|^4",
                 "league/html-to-markdown": "^5.0",
                 "phpdocumentor/reflection-docblock": "^5.2|^6.0",
-                "symfony/dependency-injection": "^6.4|^7.0|^8.0",
-                "symfony/process": "^6.4|^7.0|^8.0",
-                "symfony/property-access": "^6.4|^7.0|^8.0",
-                "symfony/property-info": "^6.4|^7.0|^8.0",
-                "symfony/serializer": "^6.4.44|^7.4.17|^8.1.5"
+                "symfony/clock": "^7.4|^8.0",
+                "symfony/config": "^7.4|^8.0",
+                "symfony/dependency-injection": "^8.1",
+                "symfony/filesystem": "^7.4|^8.0",
+                "symfony/process": "^7.4|^8.0",
+                "symfony/property-access": "^7.4|^8.0",
+                "symfony/property-info": "^7.4|^8.0",
+                "symfony/serializer": "^7.4.17|^8.1.5"
+            },
+            "suggest": {
+                "symfony/process": "For PGP/MIME signing and encryption support"
             },
             "type": "library",
             "autoload": {
@@ -8236,7 +8245,7 @@
                 "mime-type"
             ],
             "support": {
-                "source": "https://github.com/symfony/mime/tree/v7.4.24"
+                "source": "https://github.com/symfony/mime/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -8256,8 +8265,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T16:26:23+00:00",
-            "published-time": "2026-11-25T09:24:00+00:00"
+            "time": "2026-11-27T14:25:25+00:00",
+            "published-time": "2026-11-28T12:11:31+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",
@@ -15996,9 +16005,7 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "craftcms/cms": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

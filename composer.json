@@ -22,7 +22,7 @@
   "require": {
     "php": "^8.5",
     "carnage/php-graphql-client": "^1.14",
-    "craftcms/cms": "6.x-dev",
+    "craftcms/cms": "^6.0.0-beta.3",
     "guzzlehttp/guzzle": "^7.2"
   },
   "require-dev": {

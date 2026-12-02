@@ -4,20 +4,23 @@ This guide lists what changed in Shopify 9.0 and what you need to update in your
 
 ## Requirements
 
-- Craft CMS 6.0 or later
+- Craft CMS 6.0.0-beta.3 or later
 - PHP 8.5 or later
+
+Shopify 9 doesn't need `craftcms/yii2-adapter`. `craft6-revamp` adds the adapter to your project for your own templates and modules, and you can remove it once nothing else needs it.
 
 ## Upgrade steps
 
 1. Update Shopify to 8.2.1 or later on Craft 5, and run its migrations.
 2. Make sure the Craft queue is empty, so no Shopify sync jobs are pending.
 3. Upgrade Craft and Shopify together, following [Upgrading to Craft 6.x](https://craftcms.com/docs/6.x/upgrade.html). Shopify 8 requires Craft 5 and Shopify 9 requires Craft 6, so change both constraints in your project's `composer.json` before you run `composer update`: set `craftcms/shopify` to `^9.0` at the same point you set `craftcms/cms` to Craft 6. The `craft6-revamp` tool doesn't change plugin constraints for you.
-4. Run `php artisan craft:up`.
-5. Move `config/shopify.php` to `config/craft/shopify.php`, if you have one.
+4. If you have a `config/shopify.php` file, update it before you run `composer update` (see [Config file](#config-file)). `craft6-revamp` moves it to `config/craft/shopify.php`; move it yourself if you upgrade by hand.
+5. Run `php artisan craft:up`.
 6. If Shopify kept its access token in the database rather than in your `.env` file, re-authorize the app (see [Access token](#access-token)).
 7. Re-create webhooks that Shopify sends to an `index.php?p=` URL, in each environment (see [Webhook URLs](#webhook-urls)).
-8. Update cron jobs and deploy scripts that run Shopify console commands (see below).
-9. Review the breaking changes below and update your code.
+8. Run `php artisan craft:resave:shopify-products --update-search-index`, so searching products matches their option values (see [Search](#search)).
+9. Update cron jobs and deploy scripts that run Shopify console commands (see below).
+10. Review the breaking changes below and update your code.
 
 The OAuth callback URL (`{cpTrigger}/shopify/auth`) is unchanged, so your Shopify app configuration doesn't need updating.
 
@@ -38,9 +41,9 @@ See [Install in a Store](README.md#install-in-a-store) for the full flow. The ne
 
 ### Webhook URLs
 
-Shopify 9 still handles webhooks at `actions/shopify/webhook/handle`, `{cpTrigger}/actions/shopify/webhook/handle` and `shopify/webhook/handle`. Craft 6 doesn't route `index.php?p=` URLs, though. A subscription whose URL looks like `https://example.com/index.php?p=admin/actions/shopify/webhook/handle` gets a 403 response, so Shopify's changes stop reaching Craft. Shopify 8 created URLs in that form on many sites.
+Shopify 9 still handles webhooks at `actions/shopify/webhook/handle`, `{cpTrigger}/actions/shopify/webhook/handle` and `shopify/webhook/handle`. Craft 6 doesn't route `index.php?p=` URLs, though. A subscription whose URL looks like `https://example.com/index.php?p=admin/actions/shopify/webhook/handle` gets an error response instead of reaching Shopify's handler, so Shopify's changes stop reaching Craft. Shopify 8 created URLs in that form on many sites.
 
-The Webhooks screen in the control panel only lists subscriptions whose URL matches the one Shopify 9 creates, such as `https://example.com/actions/shopify/webhook/handle`. After the upgrade, it shows the old subscriptions as missing. In each environment:
+The Webhooks screen in the control panel only lists subscriptions whose URL matches the one Shopify 9 creates, such as `https://example.com/admin/actions/shopify/webhook/handle`. After the upgrade, it shows the old subscriptions as missing. In each environment:
 
 1. Go to **Shopify** → **Webhooks** and click **Create all webhooks**, or **Create missing webhooks** if some are listed.
 2. List your app's subscriptions, and find the ones whose `uri` contains `index.php?p=`:
@@ -57,7 +60,7 @@ The Webhooks screen in the control panel only lists subscriptions whose URL matc
 
 Subscriptions belong to the app, not the environment, so the list includes every environment's subscriptions. Only delete the ones for the environment you're upgrading. Run a full sync from the **Shopify Sync** utility afterwards, to pick up changes Shopify sent while the webhooks failed.
 
-If your project installs `craftcms/yii2-adapter` for another plugin, the adapter still routes `index.php?p=` URLs, and the old subscriptions keep working. Re-create them anyway, so they don't depend on the adapter.
+While your project still requires `craftcms/yii2-adapter` (`craft6-revamp` adds it), the adapter routes `index.php?p=` URLs, and the old subscriptions keep working. Re-create them anyway, so they don't stop working when you remove the adapter.
 
 ### Console commands
 
@@ -73,7 +76,27 @@ Console commands are Artisan commands now. The old command names still work as a
 
 ### Config file
 
-Move `config/shopify.php` to `config/craft/shopify.php`. Use `env()` instead of `craft\helpers\App::env()` to read environment variables in it.
+Shopify's config file is `config/craft/shopify.php` now. `craft6-revamp` moves `config/shopify.php` there; move it yourself if you upgrade by hand.
+
+Use `env()` instead of `craft\helpers\App::env()` to read environment variables in it. `craft\helpers\App` only exists while the Yii 2 adapter is installed, and Shopify 9 doesn't need the adapter. Without it, a config file that still uses the class stops every Artisan command, including the ones `composer update` runs, with `Class "craft\helpers\App" not found`.
+
+Before:
+
+```php
+use craft\helpers\App;
+
+return [
+    'template' => App::env('SHOPIFY_PRODUCT_TEMPLATE') ?: 'shop/_product',
+];
+```
+
+After:
+
+```php
+return [
+    'template' => env('SHOPIFY_PRODUCT_TEMPLATE') ?: 'shop/_product',
+];
+```
 
 ### Plugin and settings classes
 
@@ -312,6 +335,14 @@ Syncs and webhooks no longer create product revisions. A revision only kept the 
 The product edit screen shows the Shopify details in the sidebar’s metadata, below the product’s own, instead of in a card with its own styles.
 
 On MySQL and MariaDB, product attributes that Shopify sends as `null`, such as `templateSuffix` for most products, were the string `null`. They're `null` now, as on Postgres, so a migration updates the `shopify_data` columns. Queries and conditions that matched `'null'`, such as `templateSuffix('null')`, match nothing now; use `templateSuffix(':empty:')`. Product query params also behave the same on every database: `:empty:` matches `null` and empty strings, and `totalInventory(':empty:')` no longer matches products with an inventory of `0`.
+
+### Search
+
+Shopify 9 adds each product's option values, such as “Large”, to the search index, so `craft.shopifyProducts().search('*Large*')` finds products by option value. Shopify 8 indexed them as empty, and Craft only re-indexes an attribute when it changes, so products synced before the upgrade stay unsearchable by option value until you run:
+
+```bash
+php artisan craft:resave:shopify-products --update-search-index
+```
 
 ### Queue job
 

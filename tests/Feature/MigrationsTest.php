@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CraftCms\Cms\Database\Table as CraftTable;
+use CraftCms\Cms\FieldLayout\LayoutElements\Heading;
 use CraftCms\Cms\ProjectConfig\ProjectConfig;
 use CraftCms\Cms\Support\Str;
 use CraftCms\Shopify\Api\Models\ShopifyData;
@@ -40,6 +41,7 @@ function seedShopify8Config(): array
             'elements' => [
                 ['type' => 'craft\shopify\fieldlayoutelements\VariantsField', 'uid' => Str::uuid()->toString()],
                 ['type' => 'craft\shopify\fieldlayoutelements\MetafieldsField', 'uid' => Str::uuid()->toString()],
+                ['type' => 'craft\fieldlayoutelements\Heading', 'heading' => 'Details', 'uid' => Str::uuid()->toString()],
             ],
         ]],
     ];
@@ -85,6 +87,7 @@ it('renames the Shopify 8 class names everywhere Craft stores them', function ()
     runMigration('2026_11_25_000001_migrate_product_element_types');
     runMigration('2026_11_30_000000_migrate_products_field_type');
     runMigration('2026_11_30_000001_migrate_field_layout_element_types');
+    runMigration('2026_12_02_000000_migrate_core_layout_elements_in_product_field_layout');
 
     $layout = DB::table(CraftTable::FIELDLAYOUTS)->find($layoutId);
     $field = DB::table(CraftTable::FIELDS)->find($fieldId);
@@ -93,13 +96,15 @@ it('renames the Shopify 8 class names everywhere Craft stores them', function ()
 
     expect(DB::table(CraftTable::ELEMENTS)->where('id', $product->id)->value('type'))->toBe(Product::class)
         ->and($layout->type)->toBe(Product::class)
-        ->and(array_column(json_decode($layout->config, true)['tabs'][0]['elements'], 'type'))->toBe([VariantsField::class, MetafieldsField::class])
+        // Core's own migration renames core elements in the fieldlayouts table.
+        ->and(array_column(json_decode($layout->config, true)['tabs'][0]['elements'], 'type'))->toBe([VariantsField::class, MetafieldsField::class, 'craft\fieldlayoutelements\Heading'])
         ->and($field->type)->toBe(Products::class)
         ->and($condition['class'])->toBe(ProductCondition::class)
         ->and($condition['conditionRules'][0]['class'])->toBe(VendorConditionRule::class)
         ->and($projectConfig->get("fields.$fieldUid.type"))->toBe(Products::class)
         ->and(json_decode($projectConfig->get("fields.$fieldUid.settings.selectionCondition"), true)['class'])->toBe(ProductCondition::class)
-        ->and(array_column($projectConfig->get(Plugin::PC_PATH_PRODUCT_FIELD_LAYOUTS.'.layout-uid.tabs.0.elements'), 'type'))->toBe([VariantsField::class, MetafieldsField::class])
+        ->and(array_column($projectConfig->get(Plugin::PC_PATH_PRODUCT_FIELD_LAYOUTS.'.layout-uid.tabs.0.elements'), 'type'))->toBe([VariantsField::class, MetafieldsField::class, Heading::class])
+        ->and($projectConfig->get(Plugin::PC_PATH_PRODUCT_FIELD_LAYOUTS.'.layout-uid.tabs.0.elements.2.heading'))->toBe('Details')
         ->and($projectConfig->get('elementSources'))->toHaveKey(Product::class)
         ->and($projectConfig->get('elementSources'))->not->toHaveKey('craft\shopify\elements\Product')
         // The migrated product loads as a Craft 6 element.

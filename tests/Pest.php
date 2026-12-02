@@ -96,6 +96,8 @@ function connectLiveShopify(): void
         test()->markTestSkipped('Set SHOPIFY_LIVE_HOST_NAME, SHOPIFY_LIVE_CLIENT_ID, SHOPIFY_LIVE_CLIENT_SECRET and SHOPIFY_LIVE_ACCESS_TOKEN in tests/.env to run the live Shopify API tests.');
     }
 
+    Http::allowStrayRequests();
+
     $settings = app(Settings::class);
     $settings->hostName = $credentials['hostName'];
     $settings->clientId = $credentials['clientId'];

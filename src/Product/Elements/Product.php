@@ -277,16 +277,19 @@ class Product extends Element
             'title' => [
                 'label' => t('Title'),
                 'orderBy' => 'data.title',
+                'attribute' => 'title',
                 'defaultDir' => 'desc',
             ],
             'shopifyId' => [
                 'label' => t('Shopify ID', category: 'shopify'),
                 'orderBy' => 'data.shopifyId',
+                'attribute' => 'shopifyId',
                 'defaultDir' => 'desc',
             ],
             'shopifyStatus' => [
                 'label' => t('Shopify Status', category: 'shopify'),
                 'orderBy' => 'data.shopifyStatus',
+                'attribute' => 'shopifyStatus',
                 'defaultDir' => 'desc',
             ],
         ];
