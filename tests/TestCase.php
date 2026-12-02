@@ -6,7 +6,6 @@ namespace CraftCms\Shopify\Tests;
 
 use CraftCms\Cms\Plugin\Testing\PluginTestCase;
 use CraftCms\Cms\ProjectConfig\ProjectConfig;
-use CraftCms\Yii2Adapter\Yii2ServiceProvider;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
@@ -17,16 +16,6 @@ use function Orchestra\Testbench\package_path;
 
 abstract class TestCase extends PluginTestCase
 {
-    /**
-     * The plugin still requires the Yii 2 adapter (removed in PR 9): the GraphQL client is created with
-     * `Craft::createGuzzleClient()`, and the legacy aliases extend adapter classes.
-     */
-    #[Override]
-    protected function getPackageProviders($app): array
-    {
-        return [...parent::getPackageProviders($app), Yii2ServiceProvider::class];
-    }
-
     #[Override]
     protected function defineEnvironment($app): void
     {
@@ -65,7 +54,7 @@ abstract class TestCase extends PluginTestCase
     {
         // Craft loads plugins while the app boots, from `vendor/craftcms/plugins.php` under the app's base path, which
         // is Testbench's skeleton. Testbench links the skeleton's `vendor` only after the app exists, so on a fresh
-        // checkout the plugin loaded late, after the adapter's catch-all action routes, and its action URLs 404ed.
+        // checkout the plugin loaded too late to register its routes, and its action URLs 404ed.
         // Commerce 6 links it here too.
         $skeletonVendor = default_skeleton_path().'/vendor';
 

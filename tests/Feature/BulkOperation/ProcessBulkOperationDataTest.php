@@ -159,8 +159,6 @@ it('clears only the data it was asked to clear', function (string $clearData, in
 ]);
 
 it('downloads the data file before the first batch', function () {
-    // The download goes through Laravel's HTTP client, not the faked GraphQL client.
-    config()->set('craft.guzzle', []);
     Http::fake(['storage.example/*' => Http::response(File::get(bulkDataFixture()))]);
     $job = new ProcessBulkOperationData(BULK_OP_GID, 'https://storage.example/data.jsonl', 60);
 
@@ -171,7 +169,6 @@ it('downloads the data file before the first batch', function () {
 });
 
 it('leaves no file behind when the download fails', function () {
-    config()->set('craft.guzzle', []);
     Http::fake(['storage.example/*' => Http::response('', 500)]);
     $job = new ProcessBulkOperationData(BULK_OP_GID, 'https://storage.example/data.jsonl', 60);
 

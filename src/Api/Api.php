@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\Api;
 
-use craft\shopify\auth\OAuthFlow;
-use craft\shopify\clients\GraphqlClient;
-use craft\shopify\enums\ApiVersion;
-use craft\shopify\exceptions\ShopifyApiCommunicationException;
-use craft\shopify\exceptions\ShopifyApiException;
 use CraftCms\Cms\Support\Env;
 use CraftCms\Cms\Support\Str;
+use CraftCms\Shopify\Api\Enums\ApiVersion;
 use CraftCms\Shopify\Api\Events\GqlQueryArgumentsResolving;
 use CraftCms\Shopify\Api\Events\ProductGqlFieldsResolving;
+use CraftCms\Shopify\Api\Exceptions\ShopifyApiCommunicationException;
+use CraftCms\Shopify\Api\Exceptions\ShopifyApiException;
 use CraftCms\Shopify\Api\Models\AccessToken;
 use CraftCms\Shopify\Api\Models\ShopifyData;
 use CraftCms\Shopify\Settings;

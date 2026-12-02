@@ -4,17 +4,17 @@
 
 - Shopify now requires Craft CMS 6.0 or later.
 - Shopify now requires PHP 8.5 or later.
-- Shopify now requires `craftcms/yii2-adapter`.
 - Console commands are now Artisan commands, such as `php artisan shopify:sync:products`. The old command names still work as aliases.
 - Shopify 9.0 can only be installed over Shopify 8.2.1 or later.
 - Shopify must be re-authorized after the upgrade if Shopify 8 stored its access token in the database rather than in the `.env` file, because Craft 6 can’t decrypt it.
 - Shopify’s config file is now `config/craft/shopify.php`.
-- Renamed `craft\shopify\Plugin` to `CraftCms\Shopify\Plugin`. The old class name is a deprecated alias.
-- Renamed `craft\shopify\models\Settings` to `CraftCms\Shopify\Settings`, which now extends `CraftCms\Cms\Plugin\PluginSettings`. The old class name is a deprecated alias.
+- Renamed `craft\shopify\Plugin` to `CraftCms\Shopify\Plugin`.
+- Renamed `craft\shopify\models\Settings` to `CraftCms\Shopify\Settings`, which now extends `CraftCms\Cms\Plugin\PluginSettings`.
 - Added `CraftCms\Shopify\Database\Table`.
 - Removed `craft\shopify\models\Settings::setAdditionalFeatures()`, `setApiVersion()`, `setClientId()`, `setClientSecret()`, `setContextualPricingCountries()`, `setCustomScopes()` and `setHostName()`. The settings are public properties now.
 - Removed the `craft\shopify\controllers` and `craft\shopify\console\controllers` classes.
 - Removed the `craft\shopify\migrations` classes.
+- Removed `craft\shopify\db\Table`. `CraftCms\Shopify\Database\Table` replaces it.
 
 ## 8.4.0 - 2026-11-30
 

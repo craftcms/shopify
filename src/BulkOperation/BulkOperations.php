@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\BulkOperation;
 
-use craft\shopify\exceptions\ShopifyApiException;
 use CraftCms\Cms\Support\Query;
 use CraftCms\Shopify\Api\Api;
+use CraftCms\Shopify\Api\Exceptions\ShopifyApiException;
 use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Jobs\ProcessBulkOperationData;
 use CraftCms\Shopify\BulkOperation\Models\BulkOperation;

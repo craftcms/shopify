@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify;
 
-use craft\shopify\enums\ApiVersion;
 use CraftCms\Cms\Cms;
 use CraftCms\Cms\Cp\RequestedSite;
 use CraftCms\Cms\FieldLayout\FieldLayout;
@@ -15,6 +14,7 @@ use CraftCms\Cms\Support\Facades\Fields;
 use CraftCms\Cms\Support\Str;
 use CraftCms\Cms\Support\Url;
 use CraftCms\Cms\Validation\Rules\EnvValueRule;
+use CraftCms\Shopify\Api\Enums\ApiVersion;
 use CraftCms\Shopify\Api\Models\AccessToken;
 use CraftCms\Shopify\Helpers\ShopifyHelper;
 use CraftCms\Shopify\Product\Elements\Product;
