@@ -1,7 +1,6 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/nesbot/carbon/extension.neon
-    - phpstan-baseline.neon
 
 parameters:
     phpVersion: 80500
@@ -15,8 +14,6 @@ parameters:
         - src-yii2
         - database
         - routes
-    excludePaths:
-        - src-yii2/feedme
     scanFiles:
         - vendor/craftcms/yii2-adapter/legacy/Craft.php
         - vendor/craftcms/yii2-adapter/lib/yii2/Yii.php

@@ -457,8 +457,6 @@ The utility’s content is now a core Table node, with the same bulk operations 
 
 `BulkOperationStatus::statusLabelHtml()` now returns a `<craft-badge>`.
 
-The Feed Me integration is untested on Craft 6, and will be updated once Feed Me supports Craft 6.
-
 ### Bulk operations
 
 `craft\shopify\models\BulkOperation` was removed. The `BulkOperations` service now returns and saves the `CraftCms\Shopify\BulkOperation\Models\BulkOperation` Eloquent model, whose `status` is cast to the `BulkOperationStatus` enum. The old class isn't an alias of the model, because the two APIs differ:
@@ -477,6 +475,12 @@ Changed `CraftCms\Shopify\BulkOperation\BulkOperations` methods:
 - `saveBulkOperation()` takes a model and no longer has a `$runValidation` argument. It still saves to the row with the model's ID, or its Shopify GID if it has no ID, and creates a row if neither exists. Afterwards the model holds the saved row, including its ID, dates and UID.
 
 `dateCreated` and `dateUpdated` are Carbon dates. The deprecated `craft\shopify\records\BulkOperation` alias names the same model, so its `status` is now a `BulkOperationStatus` case instead of a string.
+
+### Feed Me
+
+Shopify 9 doesn't integrate with Feed Me. `craft\shopify\feedme\fields\Products` was removed, so Feed Me can no longer match a feed value to Shopify products by title, slug, Shopify ID or ID when it imports into a Shopify Products field. Feed Me now handles that field like any field type it doesn't know, and passes the feed value to it unchanged.
+
+Feed Me runs on Craft 6 through the Yii 2 adapter, which Shopify 9 is moving away from. Support for Shopify Products fields may be added to Feed Me itself later.
 
 ## Need help?
 

@@ -5,16 +5,12 @@ declare(strict_types=1);
 namespace CraftCms\Shopify;
 
 use Closure;
-use craft\feedme\events\RegisterFeedMeFieldsEvent;
-use craft\feedme\services\Fields as FeedMeFields;
-use craft\shopify\feedme\fields\Products as FeedMeProductsField;
 use CraftCms\Cms\Cp\Data\NavItem;
 use CraftCms\Cms\FieldLayout\FieldLayout;
 use CraftCms\Cms\GarbageCollection\Actions\DeletePartialElements;
 use CraftCms\Cms\GarbageCollection\Events\RunningGarbageCollection;
 use CraftCms\Cms\Gql\Events\GqlSchemaComponentsResolving;
 use CraftCms\Cms\Plugin\Plugin as BasePlugin;
-use CraftCms\Cms\Plugin\Plugins;
 use CraftCms\Cms\ProjectConfig\ProjectConfig;
 use CraftCms\Cms\Route\Routes;
 use CraftCms\Cms\Support\Typecast;
@@ -47,7 +43,6 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
-use yii\base\Event as YiiEvent;
 
 use function CraftCms\Cms\cp_url;
 use function CraftCms\Cms\currentUser;
@@ -134,10 +129,9 @@ class Plugin extends BasePlugin
         ]);
     }
 
-    public function boot(ProjectConfig $projectConfig, Products $products, Plugins $plugins): void
+    public function boot(ProjectConfig $projectConfig, Products $products): void
     {
         $this->registerVariables();
-        $this->registerFeedMeFields($plugins);
 
         Gate::policy(Product::class, ProductPolicy::class);
 
@@ -228,20 +222,6 @@ class Plugin extends BasePlugin
             Typecast::configure($query, $criteria);
 
             return $query;
-        });
-    }
-
-    /**
-     * Feed Me doesn’t support Craft 6 yet, so this is untested and stays on its Yii event.
-     */
-    private function registerFeedMeFields(Plugins $plugins): void
-    {
-        if (! class_exists(FeedMeFields::class) || ! $plugins->getPlugin('feed-me')) {
-            return;
-        }
-
-        YiiEvent::on(FeedMeFields::class, FeedMeFields::EVENT_REGISTER_FEED_ME_FIELDS, function (RegisterFeedMeFieldsEvent $event) {
-            $event->fields[] = FeedMeProductsField::class;
         });
     }
 }
