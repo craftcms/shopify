@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use CraftCms\Shopify\Api\Models\ShopifyData;
 use CraftCms\Shopify\BulkOperation\BulkOperations;
 use CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus;
 use CraftCms\Shopify\BulkOperation\Jobs\ProcessBulkOperationData;
 use CraftCms\Shopify\BulkOperation\Models\BulkOperation;
+use CraftCms\Shopify\Product\Elements\Product;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 
@@ -175,7 +177,26 @@ describe('handleBulkOperationFinished()', function () {
             && $job->clearData === BulkOperation::CLEAR_DATA_ALL);
     });
 
+    it('stores the data URL but leaves the operation for the next sync while the lock is busy', function () {
+        fakeShopify(fn () => ['status' => 'COMPLETED', 'url' => 'https://storage.example/1.jsonl', 'objectCount' => '60', 'errorCode' => null]);
+        $lock = Cache::lock(BulkOperations::MUTEX_NAME, 300);
+        $lock->get();
+
+        try {
+            $this->service->handleBulkOperationFinished(['admin_graphql_api_id' => 'gid://shopify/BulkOperation/1']);
+        } finally {
+            $lock->release();
+        }
+
+        expect($this->created->fresh())
+            ->status->toBe(BulkOperationStatus::Created)
+            ->url->toBe('https://storage.example/1.jsonl');
+        Queue::assertNothingPushed();
+    });
+
     it('completes an operation without a data file and starts the next one', function () {
+        // The operation clears all data, so an empty result must not wipe the existing catalog.
+        syncProduct(1);
         $requests = fakeShopify(function (string $query, ?array $variables) {
             return match (true) {
                 str_contains($query, 'BulkOperation {') || str_contains($query, 'on BulkOperation') => ['status' => 'COMPLETED', 'url' => null, 'objectCount' => '0', 'errorCode' => null],
@@ -189,7 +210,9 @@ describe('handleBulkOperationFinished()', function () {
 
         expect($this->created->fresh()->status)->toBe(BulkOperationStatus::Completed)
             ->and($next->fresh()->status)->toBe(BulkOperationStatus::Created)
-            ->and(sentQueries($requests))->toBe(['query { next }']);
+            ->and(sentQueries($requests))->toBe(['query { next }'])
+            ->and(ShopifyData::query()->pluck('shopifyGid')->all())->toBe(['gid://shopify/Product/1'])
+            ->and(Product::find()->shopifyId(1)->status(null)->exists())->toBeTrue();
         Queue::assertNothingPushed();
     });
 
