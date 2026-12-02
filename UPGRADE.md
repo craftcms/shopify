@@ -6,7 +6,6 @@ This guide lists what changed in Shopify 9.0 and what you need to update in your
 
 - Craft CMS 6.0 or later
 - PHP 8.5 or later
-- `craftcms/yii2-adapter`, which Shopify 9.0 requires and Composer installs for you
 
 ## Upgrade steps
 
@@ -16,12 +15,15 @@ This guide lists what changed in Shopify 9.0 and what you need to update in your
 4. Run `php artisan craft:up`.
 5. Move `config/shopify.php` to `config/craft/shopify.php`, if you have one.
 6. If Shopify kept its access token in the database rather than in your `.env` file, re-authorize the app (see [Access token](#access-token)).
-7. Update cron jobs and deploy scripts that run Shopify console commands (see below).
-8. Review the breaking changes below and update your code.
+7. Re-create webhooks that Shopify sends to an `index.php?p=` URL, in each environment (see [Webhook URLs](#webhook-urls)).
+8. Update cron jobs and deploy scripts that run Shopify console commands (see below).
+9. Review the breaking changes below and update your code.
 
-The webhook URLs (`actions/shopify/webhook/handle` and `{cpTrigger}/actions/shopify/webhook/handle`) and the OAuth callback URL (`{cpTrigger}/shopify/auth`) are unchanged, so your Shopify app configuration doesn't need updating.
+The OAuth callback URL (`{cpTrigger}/shopify/auth`) is unchanged, so your Shopify app configuration doesn't need updating.
 
 ## Breaking changes
+
+Every `craft\shopify\…` class moved to the `CraftCms\Shopify` namespace or was removed. The sections below list each one with its new name. The old names don't exist any more, not even as aliases, so code that still uses one fails with "Class not found". `php artisan craft:up` renames the class names Shopify stores in the database and project config itself.
 
 ### Access token
 
@@ -33,6 +35,29 @@ If the `accessToken` column in `shopify_accesstokens` holds `$SHOPIFY_API_ACCESS
 2. Press **Authorize**.
 
 See [Install in a Store](README.md#install-in-a-store) for the full flow. The new token is saved the same way as before.
+
+### Webhook URLs
+
+Shopify 9 still handles webhooks at `actions/shopify/webhook/handle`, `{cpTrigger}/actions/shopify/webhook/handle` and `shopify/webhook/handle`. Craft 6 doesn't route `index.php?p=` URLs, though. A subscription whose URL looks like `https://example.com/index.php?p=admin/actions/shopify/webhook/handle` gets a 403 response, so Shopify's changes stop reaching Craft. Shopify 8 created URLs in that form on many sites.
+
+The Webhooks screen in the control panel only lists subscriptions whose URL matches the one Shopify 9 creates, such as `https://example.com/actions/shopify/webhook/handle`. After the upgrade, it shows the old subscriptions as missing. In each environment:
+
+1. Go to **Shopify** → **Webhooks** and click **Create all webhooks**, or **Create missing webhooks** if some are listed.
+2. List your app's subscriptions, and find the ones whose `uri` contains `index.php?p=`:
+
+   ```bash
+   php artisan shopify:api:query 'query { webhookSubscriptions(first: 100) { nodes { id topic uri } } }'
+   ```
+
+3. Delete each of those by its ID:
+
+   ```bash
+   php artisan shopify:api:query 'mutation { webhookSubscriptionDelete(id: "gid://shopify/WebhookSubscription/123456789") { deletedWebhookSubscriptionId userErrors { field message } } }'
+   ```
+
+Subscriptions belong to the app, not the environment, so the list includes every environment's subscriptions. Only delete the ones for the environment you're upgrading. Run a full sync from the **Shopify Sync** utility afterwards, to pick up changes Shopify sent while the webhooks failed.
+
+If your project installs `craftcms/yii2-adapter` for another plugin, the adapter still routes `index.php?p=` URLs, and the old subscriptions keep working. Re-create them anyway, so they don't depend on the adapter.
 
 ### Console commands
 
@@ -56,8 +81,6 @@ Move `config/shopify.php` to `config/craft/shopify.php`. Use `env()` instead of 
 | --- | --- |
 | `craft\shopify\Plugin` | `CraftCms\Shopify\Plugin` |
 | `craft\shopify\models\Settings` | `CraftCms\Shopify\Settings` |
-
-The old class names still work as aliases, but are deprecated.
 
 `CraftCms\Shopify\Settings` extends `CraftCms\Cms\Plugin\PluginSettings`. Settings that can reference environment variables are public properties that hold the raw value, such as `$SHOPIFY_CLIENT_ID`. Their getters return the parsed value. These setters were removed, so assign the property instead:
 
@@ -97,13 +120,27 @@ use CraftCms\Shopify\Api\Api;
 $shop = app(Api::class)->getShop();
 ```
 
-The old class names still work as aliases, but are deprecated. `Plugin::getApi()`, `getBulkOperations()`, `getProducts()` and `getStore()` still return the services.
+`Plugin::getApi()`, `getBulkOperations()`, `getProducts()` and `getStore()` still return the services.
 
 The services no longer extend `craft\base\Component`, so they have no Yii behaviors, events or `__get()` property access. Other changes:
 
 - `Products::handleChangedFieldLayout()` takes a `CraftCms\Cms\ProjectConfig\Events\ConfigEvent` instead of a `craft\events\ConfigEvent`.
 - `Api::getGqlClient()` and `Store::getUrl()` throw a `RuntimeException` instead of a `yii\base\InvalidConfigException` when Shopify isn't configured.
 - `BulkOperations::MUTEX_NAME` names a Laravel cache lock (`Cache::lock()`) instead of a Craft mutex. Use `Cache::lock(BulkOperations::MUTEX_NAME)` if your code needs to hold the same lock.
+
+### API client, OAuth and exceptions
+
+| Before | After |
+| --- | --- |
+| `craft\shopify\clients\GraphqlClient` | `CraftCms\Shopify\Api\GraphqlClient` |
+| `craft\shopify\auth\OAuthFlow` | `CraftCms\Shopify\Api\OAuthFlow` |
+| `craft\shopify\enums\ApiVersion` | `CraftCms\Shopify\Api\Enums\ApiVersion` |
+| `craft\shopify\exceptions\ShopifyApiException` | `CraftCms\Shopify\Api\Exceptions\ShopifyApiException` |
+| `craft\shopify\exceptions\ShopifyApiCommunicationException` | `CraftCms\Shopify\Api\Exceptions\ShopifyApiCommunicationException` |
+| `craft\shopify\exceptions\InvalidOAuthException` | `CraftCms\Shopify\Api\Exceptions\InvalidOAuthException` |
+| `craft\shopify\db\Table` | `CraftCms\Shopify\Database\Table` |
+
+`GraphqlClient` sends requests with Laravel's HTTP client (`Http::create()`) instead of a Guzzle client from `Craft::createGuzzleClient()`. The `craft.guzzle` config and the `httpProxy` setting still apply, and tests can fake Shopify's API with `Http::fake()`. It throws `ShopifyApiCommunicationException` for HTTP errors and connection failures, as before.
 
 ### Records and helpers
 
@@ -118,7 +155,7 @@ The Active Record classes are Eloquent models now, with new names:
 | `craft\shopify\helpers\Metafield` | `CraftCms\Shopify\Helpers\Metafield` |
 | `craft\shopify\helpers\ShopifyHelper` | `CraftCms\Shopify\Helpers\ShopifyHelper` |
 
-The old class names still work as aliases, but are deprecated. Query the models with Eloquent instead of `find()` and `findOne()`:
+Query the models with Eloquent instead of `find()` and `findOne()`:
 
 Before:
 
@@ -251,7 +288,7 @@ The product element, its query and its condition rules have new class names:
 | `craft\shopify\elements\conditions\products\VendorConditionRule` | `CraftCms\Shopify\Product\Conditions\VendorConditionRule` |
 | `craft\shopify\helpers\Product` | `CraftCms\Shopify\Helpers\Product` |
 
-The old class names still work as aliases, but are deprecated. `php artisan craft:up` renames the element type stored in the database and project config, so existing products, relations, field layouts, element index sources and saved conditions keep working.
+`php artisan craft:up` renames the element type stored in the database and project config, so existing products, relations, field layouts, element index sources and saved conditions keep working.
 
 `craft.shopifyProducts()`, the product query params, statuses and element properties work as before. These changes only affect custom code that extends or calls the classes above:
 
@@ -312,9 +349,7 @@ dispatch(new ProcessBulkOperationData(
 ));
 ```
 
-The old job class still exists, but is deprecated. When it runs, it dispatches the new job at the same batch.
-
-`BulkDataBatcher` now extends Craft's `CraftCms\Cms\Queue\JsonlBatcher`, which reads the file from the end and decodes each line. Its old name is a deprecated alias. It takes the file path, object count and position as constructor arguments, and `getSlice()` returns decoded objects instead of JSON strings. The `filePath`, `total`, `reverse` and `reversePosition` properties and `getReversePositionAfter()` were removed. Use the `path`, `total` and `position` properties instead.
+`BulkDataBatcher` now extends Craft's `CraftCms\Cms\Queue\JsonlBatcher`, which reads the file from the end and decodes each line. It takes the file path, object count and position as constructor arguments, and `getSlice()` returns decoded objects instead of JSON strings. The `filePath`, `total`, `reverse` and `reversePosition` properties and `getReversePositionAfter()` were removed. Use the `path`, `total` and `position` properties instead.
 
 Craft 6's upgrade deletes the Craft 5 queue, so a sync that was still processing when you upgraded never finishes. Its bulk operation stays in the Processing status, and blocks later syncs until the plugin marks it Failed, 24 hours after its last update. That's why [the upgrade steps](#upgrade-steps) ask you to empty the queue first.
 
@@ -348,7 +383,7 @@ use CraftCms\Shopify\Webhook\WebhookRegistry;
 app(WebhookRegistry::class)->addHandler(WebhookTopics::ProductsUpdate, new MyHandler());
 ```
 
-The old registry class forwards its static methods to the new one, and the old handler and enum names are aliases. All three are deprecated. `WebhookHandler` takes the Shopify services as constructor arguments, so resolve it with `app(WebhookHandler::class)` instead of `new`.
+`WebhookHandler` takes the Shopify services as constructor arguments, so resolve it with `app(WebhookHandler::class)` instead of `new`.
 
 ### GraphQL
 
@@ -369,7 +404,7 @@ The GraphQL classes are built on Craft 6’s GraphQL classes, and have new names
 | `craft\shopify\gql\types\Option` | `CraftCms\Shopify\Gql\Types\Option` |
 | `craft\shopify\gql\types\Variant` | `CraftCms\Shopify\Gql\Types\Variant` |
 
-The old names are deprecated aliases. The object types extend `CraftCms\Cms\Gql\Types\ObjectType` instead of `craft\gql\base\ObjectType`, and `ProductType::generateTypes()` returns `CraftCms\Cms\Gql\Types\ObjectType` objects. `ShopifyProductInterface::getType()` no longer accepts a `$fields` argument, and its `resolveType` callback is `resolveElementTypeName()`, which adds the `gqlTypePrefix`.
+The object types extend `CraftCms\Cms\Gql\Types\ObjectType` instead of `craft\gql\base\ObjectType`, and `ProductType::generateTypes()` returns `CraftCms\Cms\Gql\Types\ObjectType` objects. `ShopifyProductInterface::getType()` no longer accepts a `$fields` argument, and its `resolveType` callback is `resolveElementTypeName()`, which adds the `gqlTypePrefix`.
 
 To add fields to the product and other Shopify types, listen for Craft’s `GqlTypeFieldsResolving` event instead of `TypeManager::EVENT_DEFINE_GQL_TYPE_FIELDS`:
 
@@ -413,7 +448,7 @@ The Shopify Products field and the product link type for Link fields extend Craf
 | `craft\shopify\fields\Products` | `CraftCms\Shopify\Product\Fields\Products` |
 | `craft\shopify\linktypes\Product` | `CraftCms\Shopify\Product\LinkTypes\ProductLinkType` |
 
-The old names are deprecated aliases. `php artisan craft:up` renames the field type stored in the database and project config, so existing Products fields keep their settings, selection conditions and related products. Link fields store the link type by its ID (`shopifyproduct`), which hasn’t changed.
+`php artisan craft:up` renames the field type stored in the database and project config, so existing Products fields keep their settings, selection conditions and related products. Link fields store the link type by its ID (`shopifyproduct`), which hasn’t changed.
 
 The field’s settings screen and product select input are Craft 6’s, as for Entries fields. In GraphQL, a Products field’s query complexity now also counts each `relatedTo*` argument, as Craft’s relation fields do.
 
@@ -430,15 +465,13 @@ The Variants, Options, Media and Meta fields elements for the product field layo
 | `craft\shopify\models\Variant` | `CraftCms\Shopify\Product\Data\Variant` |
 | `craft\shopify\collections\VariantCollection` | `CraftCms\Shopify\Product\Collections\VariantCollection` |
 
-The old names are deprecated aliases. `php artisan craft:up` renames the elements stored in the product field layout and in project config (`shopify.productFieldLayout`), and keeps their labels, instructions and positions.
+`php artisan craft:up` renames the elements stored in the product field layout and in project config (`shopify.productFieldLayout`), and keeps their labels, instructions and positions.
 
 The four elements extend Craft 6’s `BaseNativeField` and render read-only tables with `uiNode()`, instead of HTML from `inputHtml()`. Media now lists each image with its alt text.
 
 `Variant` extends `CraftCms\Cms\Component\Component` instead of Yii’s `Model`, and has no `defineRules()`. Shopify’s variant fields, such as `title`, `sku` and `price`, can still be read as properties, and `isset()`, `array_column()` and Twig’s `column` filter now read them too. `VariantCollection::cheapest()` and `Product::getCheapestVariant()` now return the cheapest variant; before, they returned the first one.
 
 Read Shopify’s `displayName` as a property (`variant.displayName`, or `$variant->data['displayName']` in PHP). Calling it as a method, `variant.displayName()`, now runs `Component::displayName()` and returns `Variant`.
-
-A type hint or `instanceof` check against an old class name only matches once the alias has loaded. Use the new names in your code.
 
 ### Sync utility and control panel assets
 
@@ -449,7 +482,7 @@ The Sync utility and the bulk operation status enum have new names:
 | `craft\shopify\utilities\Sync` | `CraftCms\Shopify\BulkOperation\Utilities\Sync` |
 | `craft\shopify\enums\BulkOperationStatus` | `CraftCms\Shopify\BulkOperation\Enums\BulkOperationStatus` |
 
-The old names are deprecated aliases. The utility’s ID is still `shopify-sync`, so its URL (`admin/utilities/shopify-sync`), the `utility:shopify-sync` permission and `disabledUtilities` settings are unchanged, and users and groups that had the permission keep it.
+The utility’s ID is still `shopify-sync`, so its URL (`admin/utilities/shopify-sync`), the `utility:shopify-sync` permission and `disabledUtilities` settings are unchanged, and users and groups that had the permission keep it.
 
 The utility’s content is now a core Table node, with the same bulk operations and the same Sync all and delete actions. Deleting a row sends a `DELETE` request to `actions/shopify/sync/delete`, which accepts `POST` as before.
 
@@ -459,7 +492,7 @@ The utility’s content is now a core Table node, with the same bulk operations 
 
 ### Bulk operations
 
-`craft\shopify\models\BulkOperation` was removed. The `BulkOperations` service now returns and saves the `CraftCms\Shopify\BulkOperation\Models\BulkOperation` Eloquent model, whose `status` is cast to the `BulkOperationStatus` enum. The old class isn't an alias of the model, because the two APIs differ:
+`craft\shopify\models\BulkOperation` was removed. The `BulkOperations` service now returns and saves the `CraftCms\Shopify\BulkOperation\Models\BulkOperation` Eloquent model, whose `status` is cast to the `BulkOperationStatus` enum. Their APIs differ:
 
 | Before | After |
 | --- | --- |
@@ -474,13 +507,13 @@ Changed `CraftCms\Shopify\BulkOperation\BulkOperations` methods:
 - `getBulkOperationByShopifyGid()` and the deprecated `getBulkOperationByShopifyId()` return a model or `null`.
 - `saveBulkOperation()` takes a model and no longer has a `$runValidation` argument. It still saves to the row with the model's ID, or its Shopify GID if it has no ID, and creates a row if neither exists. Afterwards the model holds the saved row, including its ID, dates and UID.
 
-`dateCreated` and `dateUpdated` are Carbon dates. The deprecated `craft\shopify\records\BulkOperation` alias names the same model, so its `status` is now a `BulkOperationStatus` case instead of a string.
+`dateCreated` and `dateUpdated` are Carbon dates. The model's `status` is a `BulkOperationStatus` case instead of a string.
 
 ### Feed Me
 
 Shopify 9 doesn't integrate with Feed Me. `craft\shopify\feedme\fields\Products` was removed, so Feed Me can no longer match a feed value to Shopify products by title, slug, Shopify ID or ID when it imports into a Shopify Products field. Feed Me now imports into that field with its `DefaultField` handler, as it does for any field type it doesn't know. The handler doesn't look up products. It JSON-encodes an array value, then passes the value through the field's `normalizeValue()` and `serializeValue()`.
 
-Feed Me runs on Craft 6 through the Yii 2 adapter, which Shopify 9 is moving away from. Support for Shopify Products fields may be added to Feed Me itself later.
+Feed Me runs on Craft 6 through the Yii 2 adapter, which Shopify 9 doesn't use. Support for Shopify Products fields may be added to Feed Me itself later.
 
 ## Need help?
 

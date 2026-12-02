@@ -4,6 +4,5 @@ composer.lock
 cpresources/*
 lib/*
 resources/views/*
-src-yii2/web/assets/**/dist/*
 vendor/*
 .ddev/*

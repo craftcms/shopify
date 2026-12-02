@@ -6,4 +6,3 @@ providers:
   - CraftCms\DependencyAwareCache\CacheServiceProvider
   - CraftCms\RulesetValidation\RulesetValidationServiceProvider
   - CraftCms\Cms\Providers\CraftServiceProvider
-  - CraftCms\Yii2Adapter\Yii2ServiceProvider

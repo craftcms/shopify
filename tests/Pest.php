@@ -15,11 +15,9 @@ use CraftCms\Shopify\Product\Elements\Product;
 use CraftCms\Shopify\Product\Products;
 use CraftCms\Shopify\Settings;
 use CraftCms\Shopify\Tests\TestCase;
-use GuzzleHttp\Promise\Create;
-use GuzzleHttp\Psr7\Response;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Psr\Http\Message\RequestInterface;
 
 uses(TestCase::class)->in('Feature');
 
@@ -36,8 +34,7 @@ const SHOPIFY_TEST_SECRET = 'test-client-secret';
  * body when it returns an array with a `data` or `errors` key. Returns the list of requests made, as
  * `['query' => string, 'variables' => ?array]`.
  *
- * The GraphQL client is Guzzle created by `Craft::createGuzzleClient()`, which merges the `craft.guzzle` config, so
- * the fake is a Guzzle handler rather than `Http::fake()`.
+ * Only the store's Admin GraphQL URL is faked, so other requests still hit `Http::preventStrayRequests()`.
  *
  * @param  callable(string, ?array): mixed  $respond
  */
@@ -51,17 +48,29 @@ function fakeShopify(callable $respond): ArrayObject
 
     $requests = new ArrayObject;
 
-    config()->set('craft.guzzle.handler', function (RequestInterface $request) use ($respond, $requests) {
-        $payload = json_decode((string) $request->getBody(), true);
-        $requests[] = ['query' => $payload['query'], 'variables' => $payload['variables'] ?? null];
+    // `Http::fake()` stubs stack and the first match answers, so a second call in a test swaps the responder of the
+    // stub registered by the first, as the test expects, instead of adding a stub that never answers.
+    static $fakes = new WeakMap;
+    $factory = Http::getFacadeRoot();
 
-        $result = $respond($payload['query'], $payload['variables'] ?? null);
-        $body = is_array($result) && (array_key_exists('data', $result) || array_key_exists('errors', $result))
-            ? $result
-            : ['data' => ['result' => $result]];
+    if (! isset($fakes[$factory])) {
+        $fake = $fakes[$factory] = new stdClass;
 
-        return Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], json_encode($body)));
-    });
+        Http::fake(['https://test-store.myshopify.com/admin/api/*/graphql.json' => function (Request $request) use ($fake) {
+            $payload = $request->data();
+            $fake->requests[] = ['query' => $payload['query'], 'variables' => $payload['variables'] ?? null];
+
+            $result = ($fake->respond)($payload['query'], $payload['variables'] ?? null);
+            $body = is_array($result) && (array_key_exists('data', $result) || array_key_exists('errors', $result))
+                ? $result
+                : ['data' => ['result' => $result]];
+
+            return Http::response($body);
+        }]);
+    }
+
+    $fakes[$factory]->respond = $respond;
+    $fakes[$factory]->requests = $requests;
 
     return $requests;
 }

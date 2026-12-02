@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace CraftCms\Shopify\Console\Commands;
 
-use craft\shopify\exceptions\ShopifyApiException;
 use CraftCms\Cms\Console\CraftCommand;
 use CraftCms\Shopify\Api\Api;
+use CraftCms\Shopify\Api\Exceptions\ShopifyApiException;
 use Illuminate\Console\Command;
 use Override;
 
