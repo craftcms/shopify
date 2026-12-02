@@ -39,8 +39,6 @@ return [
     'Created at' => 'Created at',
     'Created in Shopify' => 'Created in Shopify',
     'Custom Scopes' => 'Custom Scopes',
-    'Data provided for this product is:' => 'Data provided for this product is:',
-    'Default Product' => 'Default Product',
     'Draft in Shopify' => 'Draft in Shopify',
     'Edit variant {title} on Shopify' => 'Edit variant {title} on Shopify',
     'Error authorizing app' => 'Error authorizing app',

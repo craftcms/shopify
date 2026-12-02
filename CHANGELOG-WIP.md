@@ -12,6 +12,7 @@
 - Shopify 9.0 can only be installed over Shopify 8.2.1 or later.
 - Shopify must be re-authorized after the upgrade if Shopify 8 stored its access token in the database rather than in the `.env` file, because Craft 6 can’t decrypt it.
 - Shopify’s config file is now `config/craft/shopify.php`.
+- Removed the Feed Me integration for Shopify Products fields.
 - The product edit screen now shows the Shopify details in the sidebar’s metadata.
 - Syncing products from Shopify no longer creates a revision of each product.
 - Fixed a bug where garbage collection never deleted products that had been removed from Shopify.
@@ -60,6 +61,7 @@
 - Removed `craft\shopify\events\DefineGqlFieldsEvent`.
 - Removed `craft\shopify\events\DefineGqlQueryArgumentsEvent`.
 - Removed `craft\shopify\events\ShopifyProductSyncEvent`.
+- Removed `craft\shopify\feedme\fields\Products`.
 - Removed `craft\shopify\services\Api::EVENT_DEFINE_GQL_QUERY_ARGUMENTS`.
 - Removed `craft\shopify\services\Api::EVENT_DEFINE_PRODUCT_GQL_FIELDS`.
 - Removed `craft\shopify\services\Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT`.
