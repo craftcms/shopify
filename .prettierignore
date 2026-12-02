@@ -5,6 +5,5 @@ cpresources/*
 lib/*
 resources/views/*
 src-yii2/web/assets/**/dist/*
-tests/_craft/*
 vendor/*
 .ddev/*

@@ -3,5 +3,5 @@
   "rules": {
     "no_empty_statement": false
   },
-  "exclude": ["lang", "tests"]
+  "exclude": ["lang"]
 }
