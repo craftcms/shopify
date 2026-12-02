@@ -7,6 +7,7 @@ use CraftCms\Cms\ProjectConfig\ProjectConfig;
 use CraftCms\Cms\Support\Str;
 use CraftCms\Shopify\Api\Models\ShopifyData;
 use CraftCms\Shopify\Database\Table;
+use CraftCms\Shopify\Plugin;
 use CraftCms\Shopify\Product\Conditions\ProductCondition;
 use CraftCms\Shopify\Product\Conditions\VendorConditionRule;
 use CraftCms\Shopify\Product\Elements\Product;
@@ -68,7 +69,7 @@ function seedShopify8Config(): array
     $projectConfig = app(ProjectConfig::class);
     $projectConfig->muteEvents = true;
     $projectConfig->set("fields.$fieldUid", ['name' => 'Related products', 'handle' => 'relatedProducts', 'type' => 'craft\shopify\fields\Products', 'settings' => $settings]);
-    $projectConfig->set('plugins.shopify.productFieldLayouts', ['layout-uid' => $layout]);
+    $projectConfig->set(Plugin::PC_PATH_PRODUCT_FIELD_LAYOUTS, ['layout-uid' => $layout]);
     $projectConfig->set('elementSources.craft\shopify\elements\Product', [['type' => 'native', 'key' => '*']]);
     $projectConfig->saveModifiedConfigData();
     $projectConfig->muteEvents = false;
@@ -98,7 +99,7 @@ it('renames the Shopify 8 class names everywhere Craft stores them', function ()
         ->and($condition['conditionRules'][0]['class'])->toBe(VendorConditionRule::class)
         ->and($projectConfig->get("fields.$fieldUid.type"))->toBe(Products::class)
         ->and(json_decode($projectConfig->get("fields.$fieldUid.settings.selectionCondition"), true)['class'])->toBe(ProductCondition::class)
-        ->and(array_column($projectConfig->get('plugins.shopify.productFieldLayouts.layout-uid.tabs.0.elements'), 'type'))->toBe([VariantsField::class, MetafieldsField::class])
+        ->and(array_column($projectConfig->get(Plugin::PC_PATH_PRODUCT_FIELD_LAYOUTS.'.layout-uid.tabs.0.elements'), 'type'))->toBe([VariantsField::class, MetafieldsField::class])
         ->and($projectConfig->get('elementSources'))->toHaveKey(Product::class)
         ->and($projectConfig->get('elementSources'))->not->toHaveKey('craft\shopify\elements\Product')
         // The migrated product loads as a Craft 6 element.
