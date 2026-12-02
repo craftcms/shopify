@@ -16,6 +16,7 @@ beforeEach(function () {
     syncProduct(1, ['vendor' => 'Jansport', 'tags' => ['Clogs']]);
     syncProduct(2, ['vendor' => 'Louis Vuitton', 'tags' => ['mens-clog'], 'status' => 'DRAFT']);
     syncProduct(3, ['vendor' => 'Timberland', 'tags' => ['boots']]);
+    syncProduct(4, ['vendor' => 'Timberland', 'tags' => [], 'status' => 'ARCHIVED']);
 });
 
 it('runs the README product query examples', function (string $template, string $expected) {
@@ -25,6 +26,7 @@ it('runs the README product query examples', function (string $template, string 
     'shopifyId' => ['{{ craft.shopifyProducts.shopifyId(1).one().vendor }}', 'Jansport'],
     'tags' => ["{{ craft.shopifyProducts.tags(['*clog*', '*Clog*']).status(null).orderBy('shopifyId').all()|column('shopifyId')|join(',') }}", '1,2'],
     'vendor' => ["{{ craft.shopifyProducts.vendor(['Louis Vuitton', 'Jansport']).all()|column('shopifyId')|join(',') }}", '1'],
+    'shopifyStatus' => ["{{ craft.shopifyProducts.shopifyStatus('archived').status(null).all()|column('shopifyId')|join(',') }}", '4'],
     'status' => ["{{ craft.shopifyProducts.status('shopifyDraft').all()|column('shopifyId')|join(',') }}", '2'],
     'criteria argument' => ["{{ craft.shopifyProducts({vendor: 'Timberland'}).one().shopifyId }}", '3'],
 ]);

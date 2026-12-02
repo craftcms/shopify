@@ -23,6 +23,9 @@
 - Fixed a bug where products without a template suffix had a template suffix of `null` on MySQL and MariaDB. Product attributes that Shopify sends as `null` are now `null` on every database.
 - Fixed a bug where product data with a `null` total inventory couldn’t be saved on MySQL and MariaDB.
 - Fixed a bug where the `:empty:` product query param only matched empty strings on MySQL, and `totalInventory(':empty:')` matched products with no inventory on MySQL.
+- Fixed a bug where products that were draft or archived in Shopify showed as Live.
+- Fixed a bug where the “Shopify Status” condition rule didn’t match products correctly.
+- Fixed a bug where the `shopifyStatus` product query param was case-sensitive on PostgreSQL.
 
 ### Extensibility
 
