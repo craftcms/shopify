@@ -478,7 +478,7 @@ Changed `CraftCms\Shopify\BulkOperation\BulkOperations` methods:
 
 ### Feed Me
 
-Shopify 9 doesn't integrate with Feed Me. `craft\shopify\feedme\fields\Products` was removed, so Feed Me can no longer match a feed value to Shopify products by title, slug, Shopify ID or ID when it imports into a Shopify Products field. Feed Me now handles that field like any field type it doesn't know, and passes the feed value to it unchanged.
+Shopify 9 doesn't integrate with Feed Me. `craft\shopify\feedme\fields\Products` was removed, so Feed Me can no longer match a feed value to Shopify products by title, slug, Shopify ID or ID when it imports into a Shopify Products field. Feed Me now imports into that field with its `DefaultField` handler, as it does for any field type it doesn't know. The handler doesn't look up products. It JSON-encodes an array value, then passes the value through the field's `normalizeValue()` and `serializeValue()`.
 
 Feed Me runs on Craft 6 through the Yii 2 adapter, which Shopify 9 is moving away from. Support for Shopify Products fields may be added to Feed Me itself later.
 
