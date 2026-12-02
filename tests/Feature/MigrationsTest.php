@@ -158,7 +158,13 @@ describe('the 9.0.0.5 generated column migration', function () {
             'data' => ['id' => "gid://shopify/Product/$id", 'templateSuffix' => null, 'totalInventory' => null],
         ]);
 
-        expect(fn () => $store(90051))->toThrow(QueryException::class);
+        // A product synced before the upgrade, with its template suffix stored as the string `null`.
+        $existingData = ['id' => 'gid://shopify/Product/90050', 'templateSuffix' => null, 'totalInventory' => 5, 'vendor' => 'Jansport'];
+        ShopifyData::query()->create(['shopifyGid' => 'gid://shopify/Product/90050', 'type' => 'Product', 'data' => $existingData]);
+        $existing = fn () => DB::table(Table::DATA)->where('shopifyGid', 'gid://shopify/Product/90050')->first();
+
+        expect($existing()->templateSuffix)->toBe('null')
+            ->and(fn () => $store(90051))->toThrow(QueryException::class);
 
         runMigration('2026_12_01_000000_store_json_null_as_null_in_data_columns');
         $store(90052);
@@ -166,7 +172,12 @@ describe('the 9.0.0.5 generated column migration', function () {
         $columns = collect(Schema::getColumns(Table::DATA))->keyBy('name');
         $row = DB::table(Table::DATA)->where('shopifyGid', 'gid://shopify/Product/90052')->first();
 
-        expect($row->templateSuffix)->toBeNull()
+        expect($existing())
+            ->templateSuffix->toBeNull()
+            ->totalInventory->toBe(5)
+            ->vendor->toBe('Jansport')
+            ->and(json_decode($existing()->data, true))->toEqualCanonicalizing($existingData)
+            ->and($row->templateSuffix)->toBeNull()
             ->and($row->totalInventory)->toBeNull()
             ->and(strtolower($columns['templateSuffix']['generation']['expression']))->toContain('json_type')
             ->and(strtolower($columns['totalInventory']['generation']['expression']))->toContain('json_type')
