@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use CraftCms\Cms\Element\Elements;
+use CraftCms\Shopify\Product\Conditions\ShopifyStatusConditionRule;
 use CraftCms\Shopify\Product\Elements\Product;
 use Illuminate\Support\Facades\DB;
 
@@ -36,6 +38,32 @@ it('maps each status to the Shopify status and the Craft enabled state', functio
     'live or draft' => [[Product::STATUS_LIVE, Product::STATUS_SHOPIFY_DRAFT], [1, 2]],
 ]);
 
+it('reports each product’s status from its Shopify status, unless it’s disabled in Craft', function () {
+    $statuses = fn () => collect(Product::find()->status(null)->orderBy('shopifyId')->all())
+        ->mapWithKeys(fn (Product $product) => [(int) $product->shopifyId => $product->getStatus()])
+        ->all();
+
+    expect($statuses())->toBe([
+        1 => Product::STATUS_LIVE,
+        2 => Product::STATUS_SHOPIFY_DRAFT,
+        3 => Product::STATUS_SHOPIFY_ARCHIVED,
+        4 => Product::STATUS_DISABLED,
+    ]);
+
+    // Disabled wins over every Shopify status.
+    foreach (Product::find()->shopifyId([2, 3])->status(null)->all() as $product) {
+        $product->enabled = false;
+        app(Elements::class)->saveElement($product);
+    }
+
+    expect($statuses())->toBe([
+        1 => Product::STATUS_LIVE,
+        2 => Product::STATUS_DISABLED,
+        3 => Product::STATUS_DISABLED,
+        4 => Product::STATUS_DISABLED,
+    ]);
+});
+
 it('filters by Shopify ID and GID', function () {
     expect(shopifyIds(Product::find()->shopifyId(2)))->toBe([2])
         ->and(shopifyIds(Product::find()->shopifyId('2')))->toBe([2])
@@ -44,10 +72,49 @@ it('filters by Shopify ID and GID', function () {
         ->and(Product::find()->shopifyId([])->status(null)->all())->toBeEmpty();
 });
 
+it('filters by Shopify status in any case', function (string|array $shopifyStatus, array $expected) {
+    expect(shopifyIds(Product::find()->shopifyStatus($shopifyStatus)))->toBe($expected);
+})->with([
+    'uppercase' => ['ARCHIVED', [3]],
+    'lowercase' => ['archived', [3]],
+    'mixed case' => ['Draft', [2]],
+    'list' => [['draft', 'Archived'], [2, 3]],
+    'comma-separated list' => ['draft, archived', [2, 3]],
+    'negated' => ['not active', [2, 3]],
+    'negated list' => [['not', 'active', 'draft'], [3]],
+]);
+
+it('matches the Shopify status condition rule the same way it queries', function (string $operator, string $value, array $expected) {
+    $rule = new ShopifyStatusConditionRule;
+    $rule->operator = $operator;
+    $rule->setValues([$value]);
+
+    $condition = Product::createCondition();
+    $condition->addConditionRule($rule);
+
+    $matched = collect(Product::find()->status(null)->orderBy('shopifyId')->all())
+        ->filter(fn (Product $product) => $condition->matchElement($product))
+        ->map(fn (Product $product) => (int) $product->shopifyId)
+        ->values()
+        ->all();
+
+    $query = Product::find();
+    $condition->modifyQuery($query);
+
+    expect($matched)->toBe($expected)
+        ->and(shopifyIds($query))->toBe($expected);
+})->with([
+    'is active' => ['in', Product::SHOPIFY_STATUS_ACTIVE, [1, 4]],
+    'is draft' => ['in', Product::SHOPIFY_STATUS_DRAFT, [2]],
+    'is archived' => ['in', Product::SHOPIFY_STATUS_ARCHIVED, [3]],
+    'is not active' => ['ni', Product::SHOPIFY_STATUS_ACTIVE, [2, 3]],
+    'is not draft' => ['ni', Product::SHOPIFY_STATUS_DRAFT, [1, 3, 4]],
+    'is not archived' => ['ni', Product::SHOPIFY_STATUS_ARCHIVED, [1, 2, 4]],
+]);
+
 it('filters by the Shopify product columns', function (callable $param, array $expected) {
     expect(shopifyIds($param(Product::find())))->toBe($expected);
 })->with([
-    'shopifyStatus' => [fn ($q) => $q->shopifyStatus('ARCHIVED'), [3]],
     'handle' => [fn ($q) => $q->handle('product-2'), [2]],
     'productType list' => [fn ($q) => $q->productType(['apparel', 'bags']), [1, 2]],
     'productType :empty:' => [fn ($q) => $q->productType(':empty:'), [3]],

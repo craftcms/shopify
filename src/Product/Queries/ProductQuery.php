@@ -126,7 +126,7 @@ class ProductQuery extends ElementQuery
 
     public static function applyShopifyStatus(BuilderContract $query, mixed $value): void
     {
-        $query->whereParam('data.shopifyStatus', $value, columnType: Query::TYPE_STRING);
+        $query->whereParam('data.shopifyStatus', $value, caseInsensitive: true, columnType: Query::TYPE_STRING);
     }
 
     public static function applyHandle(BuilderContract $query, mixed $value): void
