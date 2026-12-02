@@ -209,83 +209,23 @@ Discover orphaned subscriptions using the [`webhookSubscriptions()`](https://sho
 
 ## Upgrading
 
-> While it is technically possible to upgrade directly from 6.x to the latest 8.x version, we strongly recommend reviewing the [6.x upgrade guide](#from-6x), as an intermediate step.
+### From Shopify 8
 
-### From 7.x
+Shopify 9 requires Craft CMS 6 and PHP 8.5, so you upgrade it together with Craft. [UPGRADE.md](UPGRADE.md) lists the upgrade steps, and every breaking change with its replacement. In short:
 
-> [!WARNING]
-> Ensure the Craft queue is empty, before upgrading.
-> Any pending [sync](#synchronization) jobs will be unable to update their status after the migration runs.
-> In-progress bulk-synchronization operations (in Shopify) should be unaffected, unless you opt in to [additional features](#additional-features) during the upgrade.
+1. Update to Shopify 8.2.1 or later on Craft 5, and let the queue finish.
+2. Follow [Upgrading to Craft 6.x](https://craftcms.com/docs/6.x/upgrade.html), and require `craftcms/shopify:^9.0` at the same time as Craft 6.
+3. Run `php artisan craft:up`.
+4. Re-create your webhooks in each environment, and run a full sync.
 
-Shopify 8.0 requires **Craft CMS 5.10.7 or later**, and drops support for Craft 4.x.
-
-The most significant change for most developers will be our handling of Shopify IDs and GIDs.
-`craft\shopify\models\Variant::$shopifyId` now holds only the **numeric** Shopify ID (e.g. `”123456789”`).
-The full GID (e.g. `”gid://shopify/ProductVariant/123456789”`) is available via the new `$shopifyGid` property.
-**Update any templates or custom code that compared or used `$variant->shopifyId` as a GID string.**
-
-Examples in this document reflect this change; you should no longer need to to manipulate the GID string for add-to-cart forms or other situations that required the numeric ID.
-
-> [!WARNING]
-> This also changes the plugin’s GraphQL API: querying a variant’s `shopifyId` field previously returned the full GID, and now returns the numeric ID only.
-> Use the `shopifyGid` field if you need the full GID.
-> If you have external clients or headless front-ends querying this plugin’s GraphQL API, audit them for this change.
-
-The following methods are deprecated in favor of GID-based equivalents. Update any direct calls:
-
-- `craft\shopify\services\BulkOperations::getBulkOperationByShopifyId()` → `getBulkOperationByShopifyGid()`
-- `craft\shopify\services\Products::deleteProductByShopifyId()` → `deleteProductByShopifyGid()`
-- `craft\shopify\services\Products::deleteShopifyDataByShopifyId()` → `deleteShopifyDataByShopifyGid()`
-- `craft\shopify\services\Products::syncProductByShopifyId()` → `syncProductByShopifyGid()`
-
-> [!WARNING]
-> The `shopify/shopify-api` package is no longer a dependency of this plugin. If any custom code references its classes directly—like `Shopify\Clients\Graphql`, `Shopify\Exception\ShopifyException`, `Shopify\Webhooks\Registry`, `Shopify\Auth\OAuth`, or `Shopify\Context`—update it to use the plugin’s own equivalents (`craft\shopify\clients\GraphqlClient`, `craft\shopify\exceptions\ShopifyApiException`, `craft\shopify\webhooks\WebhookRegistry`, `craft\shopify\auth\OAuthFlow`) instead.
-
-If you plan to enable any of the new [Additional Features](#additional-features) or the `customScopes` setting as part of this upgrade, see the scope re-authorization requirements described there—enabling them after the app is already authorized requires updating your Shopify app’s scopes and re-authorizing.
+Code that uses the plugin’s PHP classes, events or console commands needs updating. Templates that use `craft.shopifyProducts()`, product properties and the product query params keep working.
 
 > [!TIP]
-> The [changelog](https://github.com/craftcms/shopify/blob/8.x/CHANGELOG.md) contains a full list of added, changed, and deprecated classes and methods.
+> The [changelog](CHANGELOG.md) lists every added, changed and removed class and method.
 
-### From 6.x
+### From Shopify 7 or earlier
 
-> These instructions were originally published with the release of 7.x, but we have adapted them here for convenience.
-> You only need to follow these instructions if you are upgrading from 6.x directly to 8.x.
-
-Version 7.0 was primarily concerned with Shopify API compatibility, but the [new authentication mechanism](#connect-to-shopify) means that you’ll need to re-establish the connection to Shopify using the authentication scheme [described above](#connect-to-shopify).
-
-Due to significant shifts in Shopify’s developer ecosystem, many of the [front-end cart management](#front-end-sdks) techniques we have recommended (like the _JS Buy SDK_ and _Buy Button JS_) are no longer viable.
-
-> [!TIP]
-> We strongly recommend reviewing this same section on the [6.x](https://github.com/craftcms/shopify/blob/6.x/README.md#upgrading) branch, as there were a number of breaking changes and deprecations during the upgrade from 5.x.
-> The [changelog](https://github.com/craftcms/shopify/blob/7.x/CHANGELOG.md) contains specific information about the classes and methods that have been added, removed, or deprecated.
-
-After the upgrade, you **must** [delete and re-create webhooks](#set-up-webhooks) for each environment.
-Webhooks are registered and delivered with a specific version, and a mismatch will result in errors.
-
-Your “legacy custom app” can be left as-is or deleted, once all your environments have been migrated to the Dev Dashboard connection.
-While this plugin has no need for those credentials, confirm with the store owner that no other external services depend on them!
-
-#### Credentials
-
-At the beginning of 2026, Shopify overhauled how “apps” are created, moving them to the new [Dev Dashboard](https://shopify.dev/docs/apps/build/dev-dashboard).
-
-You should be able to [create a new app](#create-an-app), and [install it](#install-in-a-store) using the new OAuth mechanism, without disruption to product synchronization.
-
-#### Publishing and Status
-
-Shopify has eliminated [sales channels for custom apps](https://shopify.dev/docs/apps/build/sales-channels/start-building), and therefore the [`publishedOnCurrentPublication` field](https://shopify.dev/docs/api/admin-graphql/2026-01/objects/Product#field-Product.fields.publishedOnCurrentChannel) is no longer available in Product queries.
-
-This means that there is no official way to “publish” products to the Craft integration, but we cover some alternatives in the [sales channel emulation](#emulate-sales-channels) section.
-
-#### Product Field Layouts
-
-The product element editor has received a major overhaul. You can now choose exactly where Shopify data is placed, within the [field layout](#custom-fields).
-
-#### Front-End SDKs
-
-Shopify has retired many of its pre-built client-side frameworks, in favor of directly communicating with the generic [Storefront GraphQL API](#storefront-api-client).
-You will need to revise how you query and mutate data, if your front-end currently depends on the JS Buy SDK or Buy Button JS.
+Upgrade to Shopify 8 on Craft 5 first, following the [Shopify 8 upgrade instructions](https://github.com/craftcms/shopify/blob/8.x/README.md#upgrading). Then upgrade to Shopify 9.
 
 ## Product Element
 
@@ -334,7 +274,7 @@ In addition to the standard [element](https://craftcms.com/docs/5.x/system/eleme
 | `updatedAt`                              | When the product was last updated in your Shopify store. (This will almost always be different from the element’s native `dateUpdated` property.)                                                     | `DateTime` |
 
 All of these properties are available when working with a product element [in your templates](#templating).
-Yii and Twig also allow you to access some values via magic getters—any [method](#methods) beginning with `get` (like `product.getDefaultVariant()`) can also be treated like a property (`product.defaultVariant`).
+Twig also lets you access some values via magic getters—any [method](#methods) beginning with `get` (like `product.getDefaultVariant()`) can also be treated like a property (`product.defaultVariant`).
 
 > [!IMPORTANT]
 > See the Shopify documentation on the [product resource](https://shopify.dev/docs/api/admin-graphql/2026-01/objects/Product) for more information about what kinds of values to expect from these properties.
@@ -1008,7 +948,7 @@ Your customers can add products to their cart directly from your Craft site by `
 For fully custom front-end solutions, consider the [Storefront API Javascript client](https://github.com/Shopify/shopify-app-js/tree/main/packages/api-clients/storefront-api-client), which is built and maintained with the new GraphQL API in mind.
 
 ```twig
-{% do view.registerJsFile('https://unpkg.com/@shopify/storefront-api-client@1.0.5/dist/umd/storefront-api-client.min.js') %}
+{% js 'https://unpkg.com/@shopify/storefront-api-client@1.0.5/dist/umd/storefront-api-client.min.js' %}
 
 <script>
   // Note that these values are interpolated into the script tag with Twig!
@@ -1463,10 +1403,10 @@ Errors from the API are printed to `stdout`.
 
 ### Element API
 
-Your synchronized products can be published into an [Element API](https://plugins.craftcms.com/element-api) endpoint, just like any other element type. This allows you to set up a local JSON feed of products, decorated with any content you’ve added in Craft:
+Your synchronized products can be published into an [Element API](https://plugins.craftcms.com/element-api) endpoint, just like any other element type. This allows you to set up a local JSON feed of products, decorated with any content you’ve added in Craft. Endpoints go in `config/craft/element-api.php`:
 
 ```php
-use craft\shopify\elements\Product;
+use CraftCms\Shopify\Product\Elements\Product;
 
 return [
   'endpoints' => [
