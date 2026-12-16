@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The Variants table on product edit pages now shows a variant’s compare-at price, struck through, when it’s higher than the price. ([#252](https://github.com/craftcms/shopify/pull/252))
+- Added a “Compare-at price” column to the “Variants” field on product edit pages. ([#252](https://github.com/craftcms/shopify/pull/252))
 - Fixed a bug where products that were draft or archived in Shopify showed as Live. ([#274](https://github.com/craftcms/shopify/pull/274))
 - Fixed a bug where the “Shopify Status” condition rule didn’t match products correctly. ([#274](https://github.com/craftcms/shopify/pull/274))
 - Fixed a bug where the `shopifyStatus` product query param was case-sensitive on PostgreSQL. ([#274](https://github.com/craftcms/shopify/pull/274))
