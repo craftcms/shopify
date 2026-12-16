@@ -983,6 +983,9 @@ class Api extends Component
         $settings = Plugin::getInstance()->getSettings();
 
         $response = Craft::createGuzzleClient()->post('https://' . $shop . OAuthFlow::ACCESS_TOKEN_POST_PATH, [
+            // Other processes wait on the token lock while this runs, so don’t let a slow response hold it
+            'connect_timeout' => 5,
+            'timeout' => 10,
             'form_params' => [
                 'client_id' => $settings->getClientId(true),
                 'client_secret' => $settings->getClientSecret(true),
