@@ -738,7 +738,11 @@ class Api extends Component
             $timeout = Craft::$app->getRequest()->getIsConsoleRequest() ? 15 : 3;
         }
 
-        return $this->_withTokenLock(function() use ($rejectedToken, $force): ?string {
+        // Web requests share one budget between waiting for the lock and refreshing, so a webhook still has time to
+        // run after a refresh
+        $deadline = $this->_isWebRequest() ? microtime(true) + 3 : null;
+
+        return $this->_withTokenLock(function() use ($rejectedToken, $force, $deadline): ?string {
             $record = $this->getAccessTokenRecord();
 
             if (!$record?->isExpiring() || $this->getAccessTokenProblem($record) !== null) {
@@ -753,11 +757,18 @@ class Api extends Component
                 return $accessToken;
             }
 
+            $requestTimeout = $deadline !== null ? $deadline - microtime(true) : null;
+
+            if ($requestTimeout !== null && $requestTimeout < 0.5) {
+                Craft::warning('Not enough time left in this request to refresh the Shopify access token.', __METHOD__);
+                return $this->_usableAccessToken($rejectedToken);
+            }
+
             try {
                 return $this->_requestToken(Plugin::getInstance()->getSettings()->getHostName(true), [
                     'grant_type' => 'refresh_token',
                     'refresh_token' => StringHelper::decdec($record->refreshToken),
-                ]);
+                ], timeout: $requestTimeout);
             } catch (ClientException $e) {
                 // Shopify returns 401 for every refresh token it won’t accept again: expired, already replaced,
                 // revoked, or belonging to an app that was uninstalled or had its secret rotated.
@@ -988,17 +999,19 @@ class Api extends Component
      * Sends a request to Shopify’s token endpoint and saves the token it returns.
      *
      * @param bool $setOwner Whether to record this environment and app as the token’s owner
+     * @param float|null $timeout How many seconds the request may take, if not the default for this kind of request
      * @throws GuzzleException
      */
-    private function _requestToken(string $shop, array $params, bool $setOwner = false): string
+    private function _requestToken(string $shop, array $params, bool $setOwner = false, ?float $timeout = null): string
     {
         $settings = Plugin::getInstance()->getSettings();
+        $timeout ??= $this->_isWebRequest() ? 3 : 10;
 
         $response = Craft::createGuzzleClient()->post('https://' . $shop . OAuthFlow::ACCESS_TOKEN_POST_PATH, [
             // Other processes wait on the token lock while this runs, so don’t let a slow response hold it. Web
             // requests, like webhooks, only refresh when the token has expired, and must answer quickly.
-            'connect_timeout' => $this->_isWebRequest() ? 2 : 5,
-            'timeout' => $this->_isWebRequest() ? 3 : 10,
+            'connect_timeout' => min($timeout, $this->_isWebRequest() ? 2 : 5),
+            'timeout' => $timeout,
             'form_params' => [
                 'client_id' => $settings->getClientId(true),
                 'client_secret' => $settings->getClientSecret(true),
