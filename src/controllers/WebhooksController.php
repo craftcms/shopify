@@ -53,6 +53,13 @@ class WebhooksController extends Controller
         try {
             $webhooks = $api->getWebhooks();
         } catch (ShopifyApiException $e) {
+            // Shopify rejects non-expiring tokens from apps created on or after December 1, 2026, and the settings
+            // page explains how to upgrade them
+            if ($api->hasNonExpiringAccessToken()) {
+                Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.'));
+                return $this->redirect('shopify/settings');
+            }
+
             throw new ConflictHttpException('There was an issue connecting to the Shopify API. Please check your credentials.');
         }
 
@@ -189,6 +196,13 @@ class WebhooksController extends Controller
         try {
             $webhooks = $api->getWebhooks();
         } catch (ShopifyApiException $e) {
+            // Shopify rejects non-expiring tokens from apps created on or after December 1, 2026, and the settings
+            // page explains how to upgrade them
+            if ($api->hasNonExpiringAccessToken()) {
+                Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.'));
+                return $this->redirect('shopify/settings');
+            }
+
             throw new ConflictHttpException('There was an issue connecting to the Shopify API. Please check your credentials.');
         }
 

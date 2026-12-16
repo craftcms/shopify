@@ -156,4 +156,5 @@ return [
     'Upgraded the access token. You can remove `{envVar}` from your environment.' => 'Upgraded the access token. You can remove `{envVar}` from your environment.',
     'Use this token here' => 'Use this token here',
     'Authorize this environment with its own Shopify app.' => 'Authorize this environment with its own Shopify app.',
+    'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.' => 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.',
 ];

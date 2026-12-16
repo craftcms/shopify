@@ -40,11 +40,12 @@ class TokenController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
-        $lastRefreshedAt = $record->lastRefreshedAt;
+        $refreshToken = $record->refreshToken;
         $api->refreshAccessToken(force: true);
 
-        // After a network error, the current token is still returned until it expires, so check that Shopify issued a new one
-        if ($api->getAccessTokenRecord()?->lastRefreshedAt === $lastRefreshedAt) {
+        // After a network error, the current token is still returned until it expires, so check that Shopify issued
+        // a new one. Every refresh returns a new refresh token.
+        if ($api->getAccessTokenRecord()?->refreshToken === $refreshToken) {
             $this->stderr(($api->getAccessTokenProblem() ?? 'Couldn’t refresh the access token. Check the logs for more information.') . \PHP_EOL, Console::FG_RED);
             return ExitCode::UNSPECIFIED_ERROR;
         }
