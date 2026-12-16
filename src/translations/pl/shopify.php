@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Autoryzacja',
     'Authorize' => 'Autoryzuj',
     'Authorize App' => 'Autoryzuj aplikację',
+    'Compare-at price' => 'Cena do porównania',
     'Completed' => 'Zakończone',
     'Configure the product’s front-end routing settings.' => 'Skonfiguruj ustawienia trasowania produktu we front-endzie.',
     'Context Pricing Countries' => 'Kraje cen kontekstowych',

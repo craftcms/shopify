@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Autorisatie',
     'Authorize' => 'Autoriseren',
     'Authorize App' => 'App autoriseren',
+    'Compare-at price' => 'Vergelijkingsprijs',
     'Completed' => 'Voltooid',
     'Configure the product’s front-end routing settings.' => 'Configureer de front-end-routinginstellingen van het product.',
     'Context Pricing Countries' => 'Landen voor contextuele prijzen',

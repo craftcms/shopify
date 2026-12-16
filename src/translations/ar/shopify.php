@@ -15,6 +15,7 @@ return [
     'Authorization' => 'التفويض',
     'Authorize' => 'تفويض',
     'Authorize App' => 'تفويض التطبيق',
+    'Compare-at price' => 'سعر المقارنة',
     'Completed' => 'مكتمل',
     'Configure the product’s front-end routing settings.' => 'تهيئة إعدادات التوجيه للواجهة الأمامية الخاصة بالمنتج.',
     'Context Pricing Countries' => 'دول التسعير السياقي',

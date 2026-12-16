@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Autorizacija',
     'Authorize' => 'Autoriziraj',
     'Authorize App' => 'Autoriziraj aplikaciju',
+    'Compare-at price' => 'Usporedna cijena',
     'Completed' => 'Dovršeno',
     'Configure the product’s front-end routing settings.' => 'Konfigurirajte postavke usmjeravanja proizvoda na front-endu.',
     'Context Pricing Countries' => 'Države za kontekstualne cijene',
