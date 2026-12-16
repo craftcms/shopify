@@ -12,7 +12,8 @@ use craft\queue\BaseJob;
 use craft\shopify\Plugin;
 
 /**
- * Refreshes an expiring access token that hasn’t been refreshed for a while, so its refresh token doesn’t expire.
+ * Refreshes an expiring access token that’s about to expire, which web requests leave to the queue, or that
+ * hasn’t been refreshed for a while, so its refresh token doesn’t expire.
  *
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
  * @since 8.5.0
@@ -26,9 +27,8 @@ class RefreshAccessToken extends BaseJob
     {
         $api = Plugin::getInstance()->getApi();
 
-        if ($api->isAccessTokenStale()) {
-            $api->refreshAccessToken(force: true);
-        }
+        // Without `force`, the token is only refreshed when it’s about to expire
+        $api->refreshAccessToken(force: $api->isAccessTokenStale());
     }
 
     /**

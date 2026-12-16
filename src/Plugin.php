@@ -425,8 +425,9 @@ class Plugin extends BasePlugin
             $problem = $this->getApi()->getAccessTokenProblem();
 
             if ($problem !== null) {
-                $event->alerts[] = Html::encode($problem) . ' ' .
-                    Html::a(Craft::t('shopify', 'Go to Shopify settings'), UrlHelper::cpUrl('shopify/settings'), ['class' => 'go']);
+                // Only administrators can open the settings page
+                $event->alerts[] = Html::encode($problem) . (Craft::$app->getUser()->getIsAdmin() ? ' ' .
+                    Html::a(Craft::t('shopify', 'Go to Shopify settings'), UrlHelper::cpUrl('shopify/settings'), ['class' => 'go']) : '');
             }
         });
     }

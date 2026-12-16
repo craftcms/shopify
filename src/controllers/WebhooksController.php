@@ -56,6 +56,11 @@ class WebhooksController extends Controller
             // Shopify rejects non-expiring tokens from apps created on or after December 1, 2026, and the settings
             // page explains how to upgrade them
             if ($api->hasNonExpiringAccessToken()) {
+                // Only administrators can open the settings page
+                if (!Craft::$app->getUser()->getIsAdmin()) {
+                    throw new ConflictHttpException(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.'));
+                }
+
                 Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.'));
                 return $this->redirect('shopify/settings');
             }
@@ -83,8 +88,8 @@ class WebhooksController extends Controller
 
         if ($api->hasNonExpiringAccessToken()) {
             $html .= Html::beginTag('div', ['class' => 'pane warning']) .
-                    Html::tag('p', Craft::t('shopify', 'This environment uses an access token that never expires. You can upgrade it from the Shopify settings.')) .
-                    Html::a(Craft::t('shopify', 'Go to Shopify settings'), UrlHelper::cpUrl('shopify/settings'), ['class' => 'btn']) .
+                    Html::tag('p', Craft::t('shopify', 'This environment uses an access token that never expires. An administrator can upgrade it from the Shopify settings.')) .
+                    (Craft::$app->getUser()->getIsAdmin() ? Html::a(Craft::t('shopify', 'Go to Shopify settings'), UrlHelper::cpUrl('shopify/settings'), ['class' => 'btn']) : '') .
                 Html::endTag('div');
         }
 
@@ -199,6 +204,11 @@ class WebhooksController extends Controller
             // Shopify rejects non-expiring tokens from apps created on or after December 1, 2026, and the settings
             // page explains how to upgrade them
             if ($api->hasNonExpiringAccessToken()) {
+                // Only administrators can open the settings page
+                if (!Craft::$app->getUser()->getIsAdmin()) {
+                    throw new ConflictHttpException(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.'));
+                }
+
                 Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.'));
                 return $this->redirect('shopify/settings');
             }

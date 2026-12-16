@@ -151,10 +151,11 @@ return [
     'There’s no access token to upgrade. Authorize the app instead.' => 'There’s no access token to upgrade. Authorize the app instead.',
     'This environment now uses the access token.' => 'This environment now uses the access token.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which Shopify refreshes automatically.' => 'This environment uses an access token that never expires. Upgrade it to an expiring token, which Shopify refreshes automatically.',
-    'This environment uses an access token that never expires. You can upgrade it from the Shopify settings.' => 'This environment uses an access token that never expires. You can upgrade it from the Shopify settings.',
     'Upgrade token' => 'Upgrade token',
     'Upgraded the access token. You can remove `{envVar}` from your environment.' => 'Upgraded the access token. You can remove `{envVar}` from your environment.',
     'Use this token here' => 'Use this token here',
     'Authorize this environment with its own Shopify app.' => 'Authorize this environment with its own Shopify app.',
     'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.' => 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.',
+    'This environment uses an access token that never expires. An administrator can upgrade it from the Shopify settings.' => 'This environment uses an access token that never expires. An administrator can upgrade it from the Shopify settings.',
+    'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.' => 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.',
 ];

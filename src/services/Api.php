@@ -23,6 +23,7 @@ use craft\shopify\events\DefineGqlFieldsEvent;
 use craft\shopify\events\DefineGqlQueryArgumentsEvent;
 use craft\shopify\exceptions\ShopifyApiCommunicationException;
 use craft\shopify\exceptions\ShopifyApiException;
+use craft\shopify\jobs\RefreshAccessToken;
 use craft\shopify\Plugin;
 use craft\shopify\records\AccessToken;
 use craft\shopify\records\ShopifyData;
@@ -702,6 +703,17 @@ class Api extends Component
             return StringHelper::decdec($record->accessToken);
         }
 
+        // Web requests, like webhooks that Shopify gives five seconds, keep using a token that still works and leave
+        // the refresh to the queue
+        if ($expiresAt > time() && $this->_isWebRequest()) {
+            if (Craft::$app->getCache()->add('shopify:token-refresh-queued', true, self::TOKEN_REFRESH_LEEWAY)) {
+                Craft::$app->getQueue()->push(new RefreshAccessToken());
+            }
+
+            $this->_accessTokenExpiresAt = $expiresAt;
+            return StringHelper::decdec($record->accessToken);
+        }
+
         return $this->refreshAccessToken();
     }
 
@@ -983,9 +995,10 @@ class Api extends Component
         $settings = Plugin::getInstance()->getSettings();
 
         $response = Craft::createGuzzleClient()->post('https://' . $shop . OAuthFlow::ACCESS_TOKEN_POST_PATH, [
-            // Other processes wait on the token lock while this runs, so don’t let a slow response hold it
-            'connect_timeout' => 5,
-            'timeout' => 10,
+            // Other processes wait on the token lock while this runs, so don’t let a slow response hold it. Web
+            // requests, like webhooks, only refresh when the token has expired, and must answer quickly.
+            'connect_timeout' => $this->_isWebRequest() ? 2 : 5,
+            'timeout' => $this->_isWebRequest() ? 3 : 10,
             'form_params' => [
                 'client_id' => $settings->getClientId(true),
                 'client_secret' => $settings->getClientSecret(true),
@@ -1051,6 +1064,11 @@ class Api extends Component
         } finally {
             $mutex->release(self::TOKEN_LOCK_NAME);
         }
+    }
+
+    private function _isWebRequest(): bool
+    {
+        return !Craft::$app->getRequest()->getIsConsoleRequest();
     }
 
     private function _expiresSoon(?int $timestamp): bool
