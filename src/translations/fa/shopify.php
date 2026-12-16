@@ -15,6 +15,7 @@ return [
     'Authorization' => 'مجوزدهی',
     'Authorize' => 'مجوز دادن',
     'Authorize App' => 'مجوز دادن به اپلیکیشن',
+    'Compare-at price' => 'قیمت مقایسه',
     'Completed' => 'تکمیل شده',
     'Configure the product’s front-end routing settings.' => 'تنظیمات مسیریابی فرانت‌اند محصول را پیکربندی کنید.',
     'Context Pricing Countries' => 'کشورهای قیمت‌گذاری زمینه‌ای',
