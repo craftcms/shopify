@@ -37,7 +37,14 @@ class Install extends Migration
         $this->archiveTableIfExists(Table::ACCESS_TOKENS);
         $this->createTable(Table::ACCESS_TOKENS, [
             'id' => $this->primaryKey(),
-            'accessToken' => $this->string(),
+            'accessToken' => $this->text(),
+            'refreshToken' => $this->text(),
+            'expiresAt' => $this->dateTime(),
+            'refreshTokenExpiresAt' => $this->dateTime(),
+            'clientId' => $this->string(),
+            'siteUrl' => $this->string(),
+            'lastRefreshedAt' => $this->dateTime(),
+            'lastError' => $this->text(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
             'uid' => $this->uid(),

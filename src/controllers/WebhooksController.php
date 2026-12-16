@@ -9,6 +9,7 @@ namespace craft\shopify\controllers;
 
 use Craft;
 use craft\helpers\Html;
+use craft\helpers\UrlHelper;
 use craft\shopify\exceptions\ShopifyApiException;
 use craft\shopify\Plugin;
 use craft\web\Controller;
@@ -72,6 +73,13 @@ class WebhooksController extends Controller
         $hasAllHooks = count($requiredTopics) === 0;
 
         $html = '';
+
+        if ($api->hasNonExpiringAccessToken()) {
+            $html .= Html::beginTag('div', ['class' => 'pane warning']) .
+                    Html::tag('p', Craft::t('shopify', 'This environment uses an access token that never expires. You can upgrade it from the Shopify settings.')) .
+                    Html::a(Craft::t('shopify', 'Go to Shopify settings'), UrlHelper::cpUrl('shopify/settings'), ['class' => 'btn']) .
+                Html::endTag('div');
+        }
 
         if ($webhooks->isNotEmpty() && !$hasAllHooks) {
             $html .= Html::beginTag('div', ['class' => 'pane warning']) .

@@ -15,6 +15,7 @@ use craft\queue\jobs\ResaveElements;
 use craft\shopify\elements\Product;
 use craft\shopify\models\Settings;
 use craft\shopify\Plugin;
+use craft\shopify\services\Api;
 use craft\web\Controller;
 use yii\web\Response;
 
@@ -55,6 +56,9 @@ class SettingsController extends Controller
         $readOnly = !Craft::$app->getConfig()->getGeneral()->allowAdminChanges;
         $headlessMode = Craft::$app->getConfig()->getGeneral()->headlessMode;
 
+        $api = Plugin::getInstance()->getApi();
+        $tokenProblem = $api->getAccessTokenProblem();
+
         $authUrlFieldConfig = [
             'label' => $settings->getAttributeLabel('authUrl'),
             'instructions' => Craft::t('shopify', 'The URL of your Shopify app in the Dev Dashboard. This is automatically generated from your CP URL.'),
@@ -62,8 +66,28 @@ class SettingsController extends Controller
             'name' => 'settings[authUrl]',
             'value' => $settings->getAuthUrl(),
             'readonly' => true,
-            'warning' => !Plugin::getInstance()->getApi()->connect() ? Craft::t('shopify', 'Unable to connect to custom app. Syncing will be unavailable until the app has been authorized.') : null,
+            'warning' => !$api->connect() ? ($tokenProblem ?? Craft::t('shopify', 'Unable to connect to custom app. Syncing will be unavailable until the app has been authorized.')) : null,
         ];
+
+        $tokenHtml = '';
+
+        if ($tokenProblem !== null) {
+            $tokenHtml .= $this->_tokenNoticeHtml('error', $tokenProblem, $api->isAccessTokenFromAnotherSite() ? [
+                'label' => Craft::t('shopify', 'Use this token here'),
+                'action' => 'shopify/settings/claim-token',
+                'confirm' => Craft::t('shopify', 'Only do this if this environment’s URL changed. If another environment still uses this token, it will stop syncing.'),
+            ] : null);
+        } elseif ($api->hasNonExpiringAccessToken()) {
+            $tokenHtml .= $this->_tokenNoticeHtml('warning', Craft::t('shopify', 'This environment uses an access token that never expires. Upgrade it to an expiring token, which Shopify refreshes automatically.'), [
+                'label' => Craft::t('shopify', 'Upgrade token'),
+                'action' => 'shopify/settings/upgrade-token',
+                'confirm' => Craft::t('shopify', 'Shopify will permanently invalidate the current token. Any other environment using this token will stop syncing. Continue?'),
+            ]);
+        }
+
+        if ($api->getEnvironmentSiteUrl() === null) {
+            $tokenHtml .= $this->_tokenNoticeHtml('notice', Craft::t('shopify', 'Shopify can’t tell this environment apart from others because the primary site URL uses `@web`. Set it to an environment variable such as `$PRIMARY_SITE_URL`.'));
+        }
 
         $scopesFieldConfig = [
             'label' => $settings->getAttributeLabel('scopes'),
@@ -124,6 +148,8 @@ class SettingsController extends Controller
             Html::endTag('div') .
 
             Html::beginTag('div', ['id' => 'api']) .
+
+                $tokenHtml .
 
                 Cp::autosuggestFieldHtml([
                     'first' => true,
@@ -263,6 +289,26 @@ class SettingsController extends Controller
                     }
                 });
             })();
+
+            document.querySelectorAll('[data-shopify-token-action]').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+
+                    if (button.dataset.confirm && !confirm(button.dataset.confirm)) {
+                        return;
+                    }
+
+                    button.classList.add('loading');
+
+                    Craft.sendActionRequest('POST', button.dataset.shopifyTokenAction).then(response => {
+                        Craft.cp.displaySuccess(response.data.message);
+                        window.location.reload();
+                    }).catch(({response}) => {
+                        button.classList.remove('loading');
+                        Craft.cp.displayError(response?.data?.message);
+                    });
+                });
+            });
         JS;
         $this->getView()->registerJs($js);
 
@@ -307,6 +353,65 @@ class SettingsController extends Controller
         return $this->asJson([
             'scopes' => $settings->getScopes(),
         ]);
+    }
+
+    /**
+     * Exchanges a non-expiring access token for an expiring one.
+     *
+     * @return Response
+     * @since 8.5.0
+     */
+    public function actionUpgradeToken(): Response
+    {
+        $this->requirePostRequest();
+        $this->requireAcceptsJson();
+
+        try {
+            Plugin::getInstance()->getApi()->upgradeAccessToken();
+        } catch (\Throwable $e) {
+            Craft::error('Couldn’t upgrade the Shopify access token: ' . $e->getMessage(), __METHOD__);
+            return $this->asFailure($e->getMessage());
+        }
+
+        return $this->asSuccess(Craft::t('shopify', 'Upgraded the access token. You can remove `{envVar}` from your environment.', [
+            'envVar' => Api::API_ACCESS_TOKEN_ENV_VAR,
+        ]));
+    }
+
+    /**
+     * Records this environment as the owner of the access token, after its URL changed.
+     *
+     * @return Response
+     * @since 8.5.0
+     */
+    public function actionClaimToken(): Response
+    {
+        $this->requirePostRequest();
+        $this->requireAcceptsJson();
+
+        Plugin::getInstance()->getApi()->claimAccessToken();
+
+        return $this->asSuccess(Craft::t('shopify', 'This environment now uses the access token.'));
+    }
+
+    /**
+     * @param string $type `error`, `warning`, or `notice`
+     * @param array{label: string, action: string, confirm: string}|null $button
+     */
+    private function _tokenNoticeHtml(string $type, string $message, ?array $button = null): string
+    {
+        $icon = $type === 'notice' ? 'info' : 'alert';
+
+        return Html::beginTag('div', ['class' => ['readable', 'pane', 'shopify-token-notice'], 'style' => 'margin-bottom: var(--l)']) .
+            Html::tag('p', Html::tag('span', '', ['class' => [$type, 'icon'], 'data-icon' => $icon, 'aria-hidden' => 'true']) . ' ' . Html::encode($message)) .
+            ($button ? Html::button($button['label'], [
+                'class' => ['btn', $type === 'error' ? 'secondary' : 'submit'],
+                'data' => [
+                    'shopify-token-action' => $button['action'],
+                    'confirm' => $button['confirm'],
+                ],
+            ]) : '') .
+        Html::endTag('div');
     }
 
     /**

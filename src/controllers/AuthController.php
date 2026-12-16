@@ -116,6 +116,7 @@ class AuthController extends Controller
 
                     Html::tag('h2', Craft::t('shopify', 'Authorize App')) .
                     Html::tag('p', Craft::t('shopify', 'The Shopify store {shop} needs to be authorized to connect with this plugin.', ['shop' => Html::tag('strong', $shop)])) .
+                    Html::tag('p', Craft::t('shopify', 'Each environment needs its own Shopify app. Authorizing an app that another environment already uses disconnects that environment.'), ['class' => 'light']) .
                     Html::a(Craft::t('shopify', 'Authorize'), $authorizeUrl, ['class' => 'btn submit']) .
 
                 Html::endTag('div') .
