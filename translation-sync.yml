@@ -2,6 +2,7 @@
 # When branches translate a string differently, the newest branch's translation wins.
 branches:
   8.x: src/translations
+  '8.5': src/translations
 files:
   - shopify.php
 source_language: en
