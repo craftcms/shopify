@@ -31,7 +31,7 @@ return [
     'Default Product' => 'محصول پیش فرض',
     'Delete {topic} webhook' => 'حذف وب‌هوک {topic}',
     'Draft in Shopify' => 'پیش‌نویس در Shopify',
-    'Edit variant {title} on Shopify' => 'ویرایش گونه {title} در Shopify',
+    'Edit variant {title} on Shopify' => 'ویرایش گزینهٔ محصول «{title}» در Shopify',
     'Error authorizing app' => 'خطا در مجوز دادن به اپلیکیشن',
     'Failed' => 'با شکست مواجه شد',
     'Failed to create products sync' => 'ایجاد همگام‌سازی محصولات با شکست مواجه شد',

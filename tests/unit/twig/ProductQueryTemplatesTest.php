@@ -9,6 +9,9 @@ namespace craft\shopify\tests\unit\twig;
 
 use Codeception\Test\Unit;
 use Craft;
+use craft\db\Query;
+use craft\helpers\Json;
+use craft\shopify\db\Table;
 use craft\shopify\elements\Product;
 use craft\shopify\Plugin;
 use craft\shopify\tests\fixtures\ShopifyDataFixture;
@@ -89,5 +92,24 @@ class ProductQueryTemplatesTest extends Unit
         $output = Craft::$app->getView()->renderTemplate('shopify-options-search', [], View::TEMPLATE_MODE_SITE);
 
         self::assertSame('1:' . self::PRODUCT_GID, trim($output));
+    }
+
+    public function testShopifyStatusQueryParamResolvesArchivedProductFromReadmeExample(): void
+    {
+        // The query reads the status from the `shopify_data` row, so archive the fixture's product there.
+        $data = Json::decode((new Query())
+            ->select('data')
+            ->from(Table::DATA)
+            ->where(['shopifyGid' => self::PRODUCT_GID])
+            ->scalar());
+        $data['status'] = 'ARCHIVED';
+        Craft::$app->getDb()->createCommand()
+            ->update(Table::DATA, ['data' => $data], ['shopifyGid' => self::PRODUCT_GID])
+            ->execute();
+
+        // Mirrors the README's `#### shopifyStatus` example: `.shopifyStatus('archived')`
+        $output = Craft::$app->getView()->renderTemplate('shopify-status-query', [], View::TEMPLATE_MODE_SITE);
+
+        self::assertSame(self::PRODUCT_GID, trim($output));
     }
 }
