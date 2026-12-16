@@ -718,6 +718,14 @@ class Api extends Component
      */
     public function refreshAccessToken(?string $rejectedToken = null, bool $force = false): ?string
     {
+        // While the current token still works, don’t wait for another process that’s refreshing it, so requests
+        // like webhooks (which Shopify gives five seconds) aren’t held up. Only wait when there’s no usable token.
+        if ($this->_usableAccessToken($rejectedToken) !== null && !$force) {
+            $timeout = 0;
+        } else {
+            $timeout = Craft::$app->getRequest()->getIsConsoleRequest() ? 15 : 3;
+        }
+
         return $this->_withTokenLock(function() use ($rejectedToken, $force): ?string {
             $record = $this->getAccessTokenRecord();
 
@@ -749,19 +757,37 @@ class Api extends Component
                 }
 
                 Craft::error('Couldn’t refresh the Shopify access token: ' . $this->_errorDescription($e), __METHOD__);
-            } catch (GuzzleException $e) {
-                // Shopify keeps the refresh token valid after a lost response, so the next attempt can use it again
+            } catch (GuzzleException|\RuntimeException $e) {
+                // Shopify keeps the refresh token valid after a lost response, or one we couldn’t save, so the next
+                // attempt can use it again
                 Craft::warning('Couldn’t refresh the Shopify access token. It will be retried on the next request: ' . $e->getMessage(), __METHOD__);
             }
 
             // The current token still works until it expires
-            if ($accessToken !== $rejectedToken && $expiresAt !== null && $expiresAt > time()) {
-                $this->_accessTokenExpiresAt = $expiresAt;
-                return $accessToken;
-            }
+            return $this->_usableAccessToken($rejectedToken);
+        }, fn() => $this->_usableAccessToken($rejectedToken), $timeout);
+    }
 
+    /**
+     * Returns the stored expiring access token if it can still be used, even though it may be due for a refresh.
+     */
+    private function _usableAccessToken(?string $rejectedToken): ?string
+    {
+        $record = $this->getAccessTokenRecord();
+
+        if (!$record?->isExpiring() || $this->getAccessTokenProblem($record) !== null) {
             return null;
-        }, fn() => null);
+        }
+
+        $accessToken = StringHelper::decdec($record->accessToken);
+        $expiresAt = $this->_timestamp($record->expiresAt);
+
+        if ($accessToken === $rejectedToken || $expiresAt === null || $expiresAt <= time()) {
+            return null;
+        }
+
+        $this->_accessTokenExpiresAt = $expiresAt;
+        return $accessToken;
     }
 
     /**
@@ -984,8 +1010,10 @@ class Api extends Component
         }
 
         if (!$record->save()) {
+            // Don’t report success with a token the next request can’t find. Shopify returns the same token pair
+            // when the request is repeated, so the caller can retry.
             $errors = $record->getFirstErrors();
-            Craft::error('Couldn’t save the Shopify access token in the database. ' . (reset($errors) ?: 'Unknown error'), __METHOD__);
+            throw new \RuntimeException('Couldn’t save the Shopify access token in the database. ' . (reset($errors) ?: 'Unknown error'));
         }
 
         $settings->setAccessToken($body['access_token']);
@@ -999,12 +1027,13 @@ class Api extends Component
      * Runs the callback while holding the lock that serializes token requests across processes.
      *
      * @param callable|null $onTimeout Called instead when the lock isn’t free in time. Without it, an exception is thrown.
+     * @param int $timeout How many seconds to wait for the lock
      */
-    private function _withTokenLock(callable $callback, ?callable $onTimeout = null): mixed
+    private function _withTokenLock(callable $callback, ?callable $onTimeout = null, int $timeout = 15): mixed
     {
         $mutex = Craft::$app->getMutex();
 
-        if (!$mutex->acquire(self::TOKEN_LOCK_NAME, 15)) {
+        if (!$mutex->acquire(self::TOKEN_LOCK_NAME, $timeout)) {
             Craft::warning('Timed out waiting for another process to update the Shopify access token.', __METHOD__);
 
             if ($onTimeout) {

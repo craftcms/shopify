@@ -9,6 +9,7 @@ namespace craft\shopify\tests\unit\services;
 
 use Codeception\Test\Unit;
 use Craft;
+use craft\db\ActiveRecord;
 use craft\helpers\Db;
 use craft\helpers\StringHelper;
 use craft\shopify\Plugin;
@@ -21,6 +22,8 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 use UnitTester;
+use yii\base\Event;
+use yii\base\ModelEvent;
 
 /**
  * Covers getting, refreshing, and upgrading Shopify access tokens against mocked Shopify responses.
@@ -235,6 +238,46 @@ class AccessTokenTest extends Unit
         self::assertSame('1', $params['expiring']);
         self::assertFalse($this->_api()->hasNonExpiringAccessToken());
         self::assertSame('access-1', $this->_api()->getAccessToken());
+    }
+
+    public function testUpgradeThatCantBeSavedReportsAFailure(): void
+    {
+        $record = new AccessToken();
+        $record->accessToken = StringHelper::encenc('shpat_old');
+        $record->save();
+        $this->_mockResponses([$this->_tokenResponse('access-1', 'refresh-1')]);
+
+        $handler = fn(ModelEvent $event) => $event->isValid = false;
+        Event::on(AccessToken::class, ActiveRecord::EVENT_BEFORE_UPDATE, $handler);
+
+        try {
+            $this->_api()->upgradeAccessToken();
+            self::fail('The upgrade should have thrown.');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('Couldn’t save', $e->getMessage());
+        } finally {
+            Event::off(AccessToken::class, ActiveRecord::EVENT_BEFORE_UPDATE, $handler);
+        }
+
+        self::assertTrue($this->_api()->hasNonExpiringAccessToken());
+    }
+
+    public function testTokenDueForRefreshIsUsedWithoutWaitingWhileAnotherProcessRefreshes(): void
+    {
+        // Within the refresh leeway, but still valid for another minute
+        $this->_saveToken('access-1', 'refresh-1', expiresIn: 60);
+        $this->_mockResponses([]);
+
+        $mutex = Craft::$app->getMutex();
+        self::assertTrue($mutex->acquire('shopify:access-token'));
+
+        try {
+            self::assertSame('access-1', $this->_api()->getAccessToken());
+        } finally {
+            $mutex->release('shopify:access-token');
+        }
+
+        self::assertCount(0, $this->_requests);
     }
 
     public function testKeepaliveOnlyAppliesToExpiringTokensThatHaventBeenRefreshedRecently(): void
