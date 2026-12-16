@@ -508,7 +508,21 @@ class Api extends Component
                 $body = $this->getGqlClient()->query($payload);
             } catch (ShopifyApiCommunicationException $e) {
                 // Shopify can retire an expiring token before it expires, so get a new one and try once more
-                if ($e->getCode() !== 401 || !($accessToken = $this->refreshAccessToken($this->_accessToken))) {
+                if ($e->getCode() !== 401) {
+                    throw $e;
+                }
+
+                $accessToken = $this->refreshAccessToken($this->_accessToken);
+
+                if (!$accessToken) {
+                    // Stop sending the rejected token, and say why the app must be authorized again, if we know
+                    $this->_accessToken = null;
+                    $this->_accessTokenExpiresAt = null;
+
+                    if ($problem = $this->getAccessTokenProblem()) {
+                        throw new \RuntimeException($problem, 0, $e);
+                    }
+
                     throw $e;
                 }
 
@@ -869,6 +883,22 @@ class Api extends Component
         }
 
         return null;
+    }
+
+    /**
+     * Returns whether the stored access token’s only problem is that it was authorized under a different primary site
+     * URL, so this environment can claim it with {@see claimAccessToken()}.
+     *
+     * @since 8.5.0
+     */
+    public function canClaimAccessToken(): bool
+    {
+        $record = $this->getAccessTokenRecord();
+
+        return $record?->isExpiring()
+            && !$record->lastError
+            && (!$record->clientId || $record->clientId === Plugin::getInstance()->getSettings()->getClientId(true))
+            && $this->isAccessTokenFromAnotherSite($record);
     }
 
     /**

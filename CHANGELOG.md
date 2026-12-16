@@ -10,6 +10,7 @@
 - Added the `shopify/token/refresh` and `shopify/token/upgrade` commands.
 - Added `craft\shopify\jobs\RefreshAccessToken`.
 - Added `craft\shopify\records\AccessToken::isExpiring()`.
+- Added `craft\shopify\services\Api::canClaimAccessToken()`.
 - Added `craft\shopify\services\Api::claimAccessToken()`.
 - Added `craft\shopify\services\Api::getAccessTokenProblem()`.
 - Added `craft\shopify\services\Api::getAccessTokenRecord()`.

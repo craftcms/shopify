@@ -72,7 +72,7 @@ class SettingsController extends Controller
         $tokenHtml = '';
 
         if ($tokenProblem !== null) {
-            $tokenHtml .= $this->_tokenNoticeHtml('error', $tokenProblem, $api->isAccessTokenFromAnotherSite() ? [
+            $tokenHtml .= $this->_tokenNoticeHtml('error', $tokenProblem, $api->canClaimAccessToken() ? [
                 'label' => Craft::t('shopify', 'Use this token here'),
                 'action' => 'shopify/settings/claim-token',
                 'confirm' => Craft::t('shopify', 'Only do this if this environment’s URL changed. If another environment still uses this token, it will stop syncing.'),
@@ -389,7 +389,13 @@ class SettingsController extends Controller
         $this->requirePostRequest();
         $this->requireAcceptsJson();
 
-        Plugin::getInstance()->getApi()->claimAccessToken();
+        $api = Plugin::getInstance()->getApi();
+
+        if (!$api->canClaimAccessToken()) {
+            return $this->asFailure($api->getAccessTokenProblem() ?? Craft::t('shopify', 'Authorize this environment with its own Shopify app.'));
+        }
+
+        $api->claimAccessToken();
 
         return $this->asSuccess(Craft::t('shopify', 'This environment now uses the access token.'));
     }

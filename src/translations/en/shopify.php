@@ -155,4 +155,5 @@ return [
     'Upgrade token' => 'Upgrade token',
     'Upgraded the access token. You can remove `{envVar}` from your environment.' => 'Upgraded the access token. You can remove `{envVar}` from your environment.',
     'Use this token here' => 'Use this token here',
+    'Authorize this environment with its own Shopify app.' => 'Authorize this environment with its own Shopify app.',
 ];

@@ -160,18 +160,46 @@ class AccessTokenTest extends Unit
         $this->_mockResponses([]);
 
         self::assertNull($this->_api()->getAccessToken());
-        self::assertTrue($this->_api()->isAccessTokenFromAnotherSite());
+        self::assertTrue($this->_api()->canClaimAccessToken());
         self::assertStringContainsString('https://production.example.com', $this->_api()->getAccessTokenProblem());
         self::assertCount(0, $this->_requests);
     }
 
-    public function testTokenFromAnotherAppIsNotUsed(): void
+    public function testTokenFromAnotherAppCantBeClaimedEvenWhenItsUrlDiffers(): void
     {
-        $this->_saveToken('access-1', 'refresh-1', expiresIn: 3000, clientId: 'client-b');
+        // A production database copied into an environment with its own app and URL
+        $this->_saveToken('access-1', 'refresh-1', expiresIn: 3000, siteUrl: 'https://production.example.com', clientId: 'client-b');
         $this->_mockResponses([]);
 
         self::assertNull($this->_api()->getAccessToken());
-        self::assertFalse($this->_api()->isAccessTokenFromAnotherSite());
+        self::assertTrue($this->_api()->isAccessTokenFromAnotherSite());
+        self::assertFalse($this->_api()->canClaimAccessToken());
+    }
+
+    public function testQueryReportsWhyWhenTheRefreshAfterA401IsRejected(): void
+    {
+        $this->_saveToken('access-1', 'refresh-1', expiresIn: 3000);
+        $this->_mockResponses([
+            new Response(401, [], '{"errors":"[API] Invalid API key or access token"}'),
+            new Response(401, [], '{"error":"invalid_request","error_description":"This request requires an active refresh_token"}'),
+        ]);
+
+        try {
+            $this->_api()->query('{ shop { name } }');
+            self::fail('The query should have thrown.');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('active refresh_token', $e->getMessage());
+        }
+
+        // The rejected token isn't sent again: the mock queue is empty, so another request would fail differently
+        try {
+            $this->_api()->query('{ shop { name } }');
+            self::fail('The query should have thrown.');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('active refresh_token', $e->getMessage());
+        }
+
+        self::assertCount(2, $this->_requests);
     }
 
     public function testQueryRefreshesARejectedTokenAndRetriesOnce(): void
