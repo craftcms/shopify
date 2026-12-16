@@ -15,6 +15,7 @@ return [
     'Authorization' => 'การอนุญาต',
     'Authorize' => 'อนุญาต',
     'Authorize App' => 'อนุญาตแอป',
+    'Compare-at price' => 'ราคาเปรียบเทียบ',
     'Completed' => 'เสร็จสมบูรณ์',
     'Configure the product’s front-end routing settings.' => 'กำหนดค่าการตั้งค่าการกำหนดเส้นทางฝั่งหน้าเว็บของสินค้า',
     'Context Pricing Countries' => 'ประเทศสำหรับราคาตามบริบท',

@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Авторизация',
     'Authorize' => 'Авторизациялоо',
     'Authorize App' => 'Колдонмону авторизациялоо',
+    'Compare-at price' => 'Салыштыруу баасы',
     'Completed' => 'Аяктады',
     'Configure the product’s front-end routing settings.' => 'Товардын сайттагы маршрутташтыруу жөндөөлөрүн конфигурациялаңыз.',
     'Context Pricing Countries' => 'Контексттик баа өлкөлөрү',

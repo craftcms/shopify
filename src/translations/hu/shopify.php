@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Engedélyezés',
     'Authorize' => 'Engedélyezés',
     'Authorize App' => 'Alkalmazás engedélyezése',
+    'Compare-at price' => 'Összehasonlító ár',
     'Completed' => 'Befejezve',
     'Configure the product’s front-end routing settings.' => 'A termék front-end útválasztási beállításainak konfigurálása.',
     'Context Pricing Countries' => 'Környezetfüggő árazás országai',
