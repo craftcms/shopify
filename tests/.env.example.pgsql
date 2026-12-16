@@ -16,11 +16,13 @@ FROM_EMAIL_ADDRESS="info@craftcms.com"
 
 # Optional: credentials for tests tagged `@group live` (see tests/_support/Helper/RequiresLiveApi.php),
 # which exercise the real Shopify API instead of fixtures. Point these at a Shopify Partner
-# development store, not a production one. If any of these are unset, live tests are skipped —
-# this is how they're skipped in CI, which has no access to real credentials.
-# SHOPIFY_LIVE_ACCESS_TOKEN must come from an app that has already completed the plugin's OAuth
-# authorization flow (see the README's "Connect to Shopify" section) — Shopify only issues access
-# tokens after a real authorization, so this can't be an arbitrary string.
+# development store, not a production one. If the host name, client ID, or secret is unset, live
+# tests are skipped. This is how they're skipped in CI, which has no access to real credentials.
+# SHOPIFY_LIVE_ACCESS_TOKEN is optional. Without it, the tests get a 24-hour token through Shopify's
+# client credentials grant, which only works when the app and the dev store belong to the same
+# Shopify organization in the Dev Dashboard. For a store outside your organization, set it to a
+# token from an app that has completed the plugin's OAuth flow. Tokens from apps created on or
+# after December 1, 2026 expire after an hour.
 # SHOPIFY_LIVE_HOST_NAME=your-dev-store.myshopify.com
 # SHOPIFY_LIVE_CLIENT_ID=
 # SHOPIFY_LIVE_CLIENT_SECRET=
