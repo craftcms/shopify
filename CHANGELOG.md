@@ -2,24 +2,6 @@
 
 ## Unreleased
 
-- The plugin now requests expiring access tokens, which Shopify requires for apps created on or after December 1, 2026, and refreshes them automatically. ([#279](https://github.com/craftcms/shopify/issues/279))
-- Existing non-expiring access tokens keep working. They can be upgraded from **Shopify** → **Settings** or with the new `shopify/token/upgrade` command. Shopify invalidates the old token during the upgrade, so any other environment using it stops syncing. See [Expiring Access Tokens](https://github.com/craftcms/shopify#expiring-access-tokens-85) for details.
-- An access token can now only be used and refreshed by the app and environment that authorized it. Each environment should have its own app in the Dev Dashboard.
-- New and upgraded access tokens are stored in the database, instead of the `SHOPIFY_API_ACCESS_TOKEN` environment variable.
-- The control panel now shows an alert when the access token is rejected by Shopify or belongs to another environment.
-- Added the `shopify/token/refresh` and `shopify/token/upgrade` commands.
-- Added `craft\shopify\jobs\RefreshAccessToken`.
-- Added `craft\shopify\records\AccessToken::isExpiring()`.
-- Added `craft\shopify\services\Api::canClaimAccessToken()`.
-- Added `craft\shopify\services\Api::claimAccessToken()`.
-- Added `craft\shopify\services\Api::getAccessTokenProblem()`.
-- Added `craft\shopify\services\Api::getAccessTokenRecord()`.
-- Added `craft\shopify\services\Api::getEnvironmentSiteUrl()`.
-- Added `craft\shopify\services\Api::hasNonExpiringAccessToken()`.
-- Added `craft\shopify\services\Api::isAccessTokenFromAnotherSite()`.
-- Added `craft\shopify\services\Api::isAccessTokenStale()`.
-- Added `craft\shopify\services\Api::refreshAccessToken()`.
-- Added `craft\shopify\services\Api::upgradeAccessToken()`.
 - Fixed a bug where products that were draft or archived in Shopify showed as Live. ([#274](https://github.com/craftcms/shopify/pull/274))
 - Fixed a bug where the “Shopify Status” condition rule didn’t match products correctly. ([#274](https://github.com/craftcms/shopify/pull/274))
 - Fixed a bug where the `shopifyStatus` product query param was case-sensitive on PostgreSQL. ([#274](https://github.com/craftcms/shopify/pull/274))
