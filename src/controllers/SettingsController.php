@@ -395,7 +395,12 @@ class SettingsController extends Controller
             return $this->asFailure($api->getAccessTokenProblem() ?? Craft::t('shopify', 'Authorize this environment with its own Shopify app.'));
         }
 
-        $api->claimAccessToken();
+        try {
+            $api->claimAccessToken();
+        } catch (\Throwable $e) {
+            Craft::error('Couldn’t claim the Shopify access token: ' . $e->getMessage(), __METHOD__);
+            return $this->asFailure($e->getMessage());
+        }
 
         return $this->asSuccess(Craft::t('shopify', 'This environment now uses the access token.'));
     }

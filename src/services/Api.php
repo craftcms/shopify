@@ -853,6 +853,7 @@ class Api extends Component
     /**
      * Records this environment as the owner of the access token, after the primary site’s URL changed.
      *
+     * @throws \RuntimeException if the token record couldn’t be saved
      * @since 8.5.0
      */
     public function claimAccessToken(): void
@@ -862,7 +863,10 @@ class Api extends Component
 
             if ($record) {
                 $record->siteUrl = $this->getEnvironmentSiteUrl();
-                $record->save(false);
+
+                if (!$record->save(false)) {
+                    throw new \RuntimeException(Craft::t('shopify', 'Couldn’t save the Shopify access token in the database.'));
+                }
             }
         });
     }

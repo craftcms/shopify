@@ -137,6 +137,7 @@ return [
     'Which template should be loaded when a product’s URL is requested.' => 'Which template should be loaded when a product’s URL is requested.',
     'Your Shopify app has been successfully authorized.' => 'Your Shopify app has been successfully authorized.',
     '{name} option values: {values}' => '{name} option values: {values}',
+    'Couldn’t save the Shopify access token in the database.' => 'Couldn’t save the Shopify access token in the database.',
     'Another process is updating the Shopify access token. Try again in a moment.' => 'Another process is updating the Shopify access token. Try again in a moment.',
     'Each environment needs its own Shopify app. Authorizing an app that another environment already uses disconnects that environment.' => 'Each environment needs its own Shopify app. Authorizing an app that another environment already uses disconnects that environment.',
     'Go to Shopify settings' => 'Go to Shopify settings',
