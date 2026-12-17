@@ -554,6 +554,33 @@ class ProcessBulkOperationDataTest extends Unit
     // -------------------------------------------------------------------------
 
     /**
+     * A product is saved without the data Shopify removed, even though a full sync deletes the rest of its stale
+     * data only after its last batch.
+     */
+    public function testFullSyncSavesProductsWithoutRemovedMetafields(): void
+    {
+        $productGid = 'gid://shopify/Product/6656149192755';
+        $this->_setUriFormat("{{ (object.metafields.special_part ?? 'no part')|kebab }}");
+
+        $this->_runJob($this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all'));
+        self::assertSame('extra-button', $this->_findProduct($productGid)?->uri);
+        // Both syncs here share one bulk operation, so mark the first sync’s data as saved by an earlier one
+        Db::update(\craft\shopify\db\Table::DATA, ['bulkOperationGid' => 'gid://shopify/BulkOperation/previous-001']);
+
+        $lines = array_filter(
+            file($this->_fixturePath(), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
+            fn(string $line) => !str_contains($line, '"key":"special_part"'),
+        );
+        self::assertCount(59, $lines);
+        $filePath = Assets::tempFilePath('jsonl');
+        file_put_contents($filePath, implode("\n", $lines) . "\n");
+
+        $this->_runJob($this->_makeExecutableJob($filePath, 59, 'all', batchSize: 25));
+
+        self::assertSame('no-part', $this->_findProduct($productGid)?->uri);
+    }
+
+    /**
      * A full sync deletes the data it didn’t save only after its last batch, so products stay queryable while it
      * runs, and a sync that never finishes deletes nothing.
      */
