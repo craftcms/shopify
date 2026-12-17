@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Awdurdodiad',
     'Authorize' => 'Awdurdodi',
     'Authorize App' => 'Awdurdodi’r Ap',
+    'Compare-at price' => 'Pris cymharu',
     'Completed' => 'Wedi’i gwblhau',
     'Configure the product’s front-end routing settings.' => 'Ffurfweddu gosodiadau llwybro pen blaen y cynnyrch.',
     'Context Pricing Countries' => 'Gwledydd Prisio Cyd-destunol',

@@ -15,6 +15,7 @@ return [
     'Authorization' => '認可',
     'Authorize' => '認可',
     'Authorize App' => 'アプリを認可',
+    'Compare-at price' => '比較対象の価格',
     'Completed' => '完了',
     'Configure the product’s front-end routing settings.' => '商品のフロントエンドのルーティング設定を行います。',
     'Context Pricing Countries' => 'コンテキスト価格の国',

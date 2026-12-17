@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Εξουσιοδότηση',
     'Authorize' => 'Εξουσιοδότηση',
     'Authorize App' => 'Εξουσιοδότηση εφαρμογής',
+    'Compare-at price' => 'Τιμή σύγκρισης',
     'Completed' => 'Ολοκληρώθηκε',
     'Configure the product’s front-end routing settings.' => 'Ρυθμίστε τις ρυθμίσεις δρομολόγησης front-end του προϊόντος.',
     'Context Pricing Countries' => 'Χώρες τιμολόγησης ανά πλαίσιο',

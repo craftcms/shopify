@@ -60,6 +60,7 @@ class VariantsField extends BaseNativeField
             'title' => ['heading' => Craft::t('shopify', 'Variant'), 'type' => 'html'],
             'sku' => ['heading' => Craft::t('shopify', 'SKU'), 'type' => 'html'],
             'price' => ['heading' => Craft::t('shopify', 'Price'), 'type' => 'html'],
+            'compareAtPrice' => ['heading' => Craft::t('shopify', 'Compare-at price'), 'type' => 'html'],
         ];
 
         foreach ($variants as $variant) {
@@ -67,7 +68,8 @@ class VariantsField extends BaseNativeField
 
             $title = $variant->title;
             $sku = $variant->sku;
-            $price = $variant->price;
+            $price = Html::encode($variant->price);
+            $compareAtPrice = Html::encode($variant->getData()['compareAtPrice'] ?? '');
 
             $variantRows[] = [
                 'title' => Html::a(Html::encode($title), $link, [
@@ -77,6 +79,7 @@ class VariantsField extends BaseNativeField
                 ]),
                 'sku' => Html::tag('code', $sku),
                 'price' => $price,
+                'compareAtPrice' => $compareAtPrice,
             ];
         }
 
@@ -84,6 +87,11 @@ class VariantsField extends BaseNativeField
             return Html::beginTag('div', ['class' => 'zilch']) .
                     Html::tag('p', Craft::t('shopify', 'This product has no variants.')) .
                 Html::endTag('div');
+        }
+
+        // Only show the compare-at price column when at least one variant has one
+        if (!array_filter(array_column($variantRows, 'compareAtPrice'), fn(string $value) => $value !== '')) {
+            unset($cols['compareAtPrice']);
         }
 
         return Cp::editableTableHtml([

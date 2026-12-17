@@ -18,7 +18,8 @@ use craft\shopify\elements\Product as ProductElement;
 class ShopifyProductSyncEvent extends CancelableEvent
 {
     /**
-     * @var ProductElement Craft product element being synchronized.
+     * @var ProductElement Craft product element being synchronized. Handlers can replace it with another
+     * product element to save the Shopify data to that element instead.
      */
     public ProductElement $element;
 

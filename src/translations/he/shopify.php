@@ -15,6 +15,7 @@ return [
     'Authorization' => 'הרשאה',
     'Authorize' => 'אישור',
     'Authorize App' => 'אישור האפליקציה',
+    'Compare-at price' => 'מחיר להשוואה',
     'Completed' => 'הושלם',
     'Configure the product’s front-end routing settings.' => 'הגדר את הגדרות הניתוב של המוצר בצד הקדמי.',
     'Context Pricing Countries' => 'מדינות לתמחור הקשרי',

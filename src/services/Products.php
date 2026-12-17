@@ -35,6 +35,9 @@ class Products extends Component
     /**
      * @event ShopifyProductSyncEvent Event triggered just before Shopify product data is saved to a product element.
      *
+     * Handlers can replace `$event->element` with another product element, and the Shopify data is saved to
+     * that element instead.
+     *
      * ---
      *
      * ```php
@@ -47,7 +50,7 @@ class Products extends Component
      *     Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT,
      *     function(ShopifyProductSyncEvent $event) {
      *         // Cancel the sync if a flag is set via a Shopify metafield:
-     *         if ($event->metafields['do_not_sync'] ?? false) {
+     *         if ($event->element->getMetafields()['do_not_sync'] ?? false) {
      *             $event->isValid = false;
      *         }
      *     }
@@ -141,6 +144,7 @@ class Products extends Component
             'templateSuffix' => $product['templateSuffix'],
             'updatedAt' => Db::prepareDateForDb($product['updatedAt']),
             'vendor' => $product['vendor'],
+            'totalInventory' => $product['totalInventory'] ?? null,
         ];
 
         // Find the product element or create one
@@ -156,6 +160,7 @@ class Products extends Component
 
         // Set attributes on the element to emulate it having been loaded with JOINed data:
         $productElement->setAttributes($attributes, false);
+        $productElement->setData($product);
 
         $event = new ShopifyProductSyncEvent([
             'element' => $productElement,
@@ -167,6 +172,18 @@ class Products extends Component
             Craft::warning("Synchronization of Shopify product ID #{$product['id']} was stopped by a plugin.", 'shopify');
 
             return false;
+        }
+
+        // A replacement was loaded for another Shopify product, so it gets this product’s data and child data too
+        if ($event->element !== $productElement) {
+            $api = Plugin::getInstance()->getApi();
+            $productElement = $event->element;
+            $productElement->setAttributes($attributes + [
+                'images' => $api->getShopifyDataByType('MediaImage', $product['id'])->all(),
+                'metafields' => $api->getShopifyDataByType('Metafield', $product['id'])->all(),
+                'variants' => $api->getShopifyDataByType('ProductVariant', $product['id'], true),
+            ], false);
+            $productElement->setData($product);
         }
 
         if (!Craft::$app->getElements()->saveElement($productElement)) {

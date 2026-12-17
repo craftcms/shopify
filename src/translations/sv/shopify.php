@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Auktorisering',
     'Authorize' => 'Auktorisera',
     'Authorize App' => 'Auktorisera app',
+    'Compare-at price' => 'Jämförpris',
     'Completed' => 'Slutförd',
     'Configure the product’s front-end routing settings.' => 'Konfigurera produktens routinginställningar för front-end.',
     'Context Pricing Countries' => 'Länder för kontextuell prissättning',
