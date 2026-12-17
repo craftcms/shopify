@@ -157,7 +157,7 @@ return [
     'Upgraded the access token. You can remove {envVar} from your environment.' => 'Upgraded the access token. You can remove {envVar} from your environment.',
     'Use this token here' => 'Use this token here',
     'Authorize this environment with its own Shopify app.' => 'Authorize this environment with its own Shopify app.',
-    'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.' => 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.',
+    'Couldn’t load webhooks from Shopify, which may reject access tokens that never expire. Press “Upgrade token” to upgrade this environment’s token.' => 'Couldn’t load webhooks from Shopify, which may reject access tokens that never expire. Press “Upgrade token” to upgrade this environment’s token.',
     'This environment uses an access token that never expires. An administrator can upgrade it from the Shopify settings.' => 'This environment uses an access token that never expires. An administrator can upgrade it from the Shopify settings.',
     'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.' => 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.',
     'Run `craft up` to finish updating the Shopify plugin before upgrading the access token.' => 'Run `craft up` to finish updating the Shopify plugin before upgrading the access token.',

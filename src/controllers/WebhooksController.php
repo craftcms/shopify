@@ -289,7 +289,7 @@ class WebhooksController extends Controller
             throw new ConflictHttpException(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.'));
         }
 
-        Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.'));
+        Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify, which may reject access tokens that never expire. Press “Upgrade token” to upgrade this environment’s token.'));
         return $this->redirect('shopify/settings');
     }
 }
