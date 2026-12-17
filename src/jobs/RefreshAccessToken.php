@@ -7,7 +7,7 @@
 
 namespace craft\shopify\jobs;
 
-use Craft;
+use craft\i18n\Translation;
 use craft\queue\BaseJob;
 use craft\shopify\Plugin;
 
@@ -36,6 +36,6 @@ class RefreshAccessToken extends BaseJob
      */
     protected function defaultDescription(): ?string
     {
-        return Craft::t('shopify', 'Refreshing the Shopify access token');
+        return Translation::prep('shopify', 'Refreshing the Shopify access token');
     }
 }

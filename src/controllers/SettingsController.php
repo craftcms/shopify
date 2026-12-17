@@ -78,7 +78,7 @@ class SettingsController extends Controller
                 'confirm' => Craft::t('shopify', 'Only do this if this environment’s URL changed. If another environment still uses this token, it will stop syncing.'),
             ] : null);
         } elseif ($api->hasNonExpiringAccessToken()) {
-            $tokenHtml .= $this->_tokenNoticeHtml('warning', Craft::t('shopify', 'This environment uses an access token that never expires. Upgrade it to an expiring token, which Shopify refreshes automatically.'), [
+            $tokenHtml .= $this->_tokenNoticeHtml('warning', Craft::t('shopify', 'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.'), [
                 'label' => Craft::t('shopify', 'Upgrade token'),
                 'action' => 'shopify/settings/upgrade-token',
                 'confirm' => Craft::t('shopify', 'Shopify will permanently invalidate the current token. Any other environment using this token will stop syncing. Continue?'),

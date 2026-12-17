@@ -854,7 +854,7 @@ class Api extends Component
                     'expiring' => 1,
                 ], true, 10);
             } catch (ClientException $e) {
-                throw new \Exception(Craft::t('shopify', 'Shopify rejected the upgrade: {error}', ['error' => $this->_errorDescription($e)]), 0, $e);
+                throw new \Exception(Craft::t('shopify', 'Shopify rejected the upgrade, so the app must be authorized again. ({error})', ['error' => $this->_errorDescription($e)]), 0, $e);
             }
         });
     }
