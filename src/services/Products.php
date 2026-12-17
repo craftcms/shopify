@@ -144,6 +144,7 @@ class Products extends Component
             'templateSuffix' => $product['templateSuffix'],
             'updatedAt' => Db::prepareDateForDb($product['updatedAt']),
             'vendor' => $product['vendor'],
+            'totalInventory' => $product['totalInventory'] ?? null,
         ];
 
         // Find the product element or create one
@@ -159,6 +160,7 @@ class Products extends Component
 
         // Set attributes on the element to emulate it having been loaded with JOINed data:
         $productElement->setAttributes($attributes, false);
+        $productElement->setData($product);
 
         $event = new ShopifyProductSyncEvent([
             'element' => $productElement,
@@ -172,12 +174,16 @@ class Products extends Component
             return false;
         }
 
+        // A replacement was loaded for another Shopify product, so it gets this product’s data and child data too
         if ($event->element !== $productElement) {
+            $api = Plugin::getInstance()->getApi();
             $productElement = $event->element;
-            $productElement->setAttributes($attributes, false);
-            // The replacement was loaded with another Shopify product’s data
+            $productElement->setAttributes($attributes + [
+                'images' => $api->getShopifyDataByType('MediaImage', $product['id'])->all(),
+                'metafields' => $api->getShopifyDataByType('Metafield', $product['id'])->all(),
+                'variants' => $api->getShopifyDataByType('ProductVariant', $product['id'], true),
+            ], false);
             $productElement->setData($product);
-            $productElement->totalInventory = $product['totalInventory'] ?? null;
         }
 
         if (!Craft::$app->getElements()->saveElement($productElement)) {

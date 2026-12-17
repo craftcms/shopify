@@ -458,13 +458,16 @@ class ProcessBulkOperationDataTest extends Unit
         $data = str_replace(json_encode($oldGid), json_encode($newGid), file_get_contents($this->_fixturePath()));
         $data = str_replace('"descriptionHtml":""', '"descriptionHtml":"Staging description"', $data, $count);
         self::assertSame(1, $count);
+        $data = str_replace('"value":"Extra button"', '"value":"Staging button"', $data, $count);
+        self::assertSame(1, $count);
         $filePath = Assets::tempFilePath('jsonl');
         file_put_contents($filePath, $data);
-        $this->_setUriFormat('{descriptionHtml|kebab}');
+        $this->_setUriFormat('{descriptionHtml|kebab}/{metafields.special_part|kebab}');
 
         Event::on(Products::class, Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT, function(ShopifyProductSyncEvent $event) {
             if (!$event->element->id) {
-                $existing = Product::find()->handle($event->source['handle'])->status(null)->one();
+                // withAll() loads the matched product’s variants, images, and metafields from the other store
+                $existing = Product::find()->handle($event->source['handle'])->withAll()->status(null)->one();
                 if ($existing) {
                     $event->element = $existing;
                 }
@@ -481,7 +484,7 @@ class ProcessBulkOperationDataTest extends Unit
         self::assertSame($productId, $product?->id);
         self::assertSame(1, (int)(new Query())->from(\craft\shopify\db\Table::PRODUCTS)->count());
         self::assertCount(55, $product->getVariants());
-        self::assertSame('staging-description', $product->uri);
+        self::assertSame('staging-description/staging-button', $product->uri);
     }
 
     public static function syncTypeProvider(): array
