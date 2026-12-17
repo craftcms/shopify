@@ -9,4 +9,7 @@
 node_modules/
 /vendor
 /tests/_craft/config/project
+/tests/_craft/storage
+/tests/_craft/.env
+/.phpunit.cache
 .env

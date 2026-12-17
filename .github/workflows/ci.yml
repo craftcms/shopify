@@ -16,9 +16,15 @@ jobs:
     uses: craftcms/.github/.github/workflows/ci.yml@v3
     with:
       craft_version: '5'
-      jobs: '["ecs", "phpstan", "prettier", "tests"]'
+      jobs: '["ecs", "phpstan", "prettier"]'
       notify_slack: true
       slack_subteam: <!subteam^S01CWPYH9D5>
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
       slack_webhook_url: ${{ secrets.SLACK_COMMERCE_WEBHOOK_URL }}
+  pest:
+    name: Pest
+    needs: ci
+    uses: ./.github/workflows/pest.yml
+    with:
+      php_versions: '["8.2", "8.3", "8.4"]'
