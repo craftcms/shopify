@@ -21,6 +21,7 @@ use craft\queue\Queue;
 use craft\shopify\api\BulkDataBatcher;
 use craft\shopify\elements\Product;
 use craft\shopify\enums\BulkOperationStatus;
+use craft\shopify\events\ShopifyProductSyncEvent;
 use craft\shopify\jobs\ProcessBulkOperationData;
 use craft\shopify\models\BulkOperation;
 use craft\shopify\Plugin;
@@ -33,6 +34,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use UnitTester;
+use yii\base\Event;
 
 /**
  * @group jobs
@@ -439,6 +441,60 @@ class ProcessBulkOperationDataTest extends Unit
         self::assertSame('second-part', $this->_findProduct($secondProduct['id'])?->uri);
     }
 
+    /**
+     * Regression test for craftcms/shopify#264: a database copied from another store has products with that store’s
+     * IDs, so a module matches them by handle instead.
+     *
+     * @dataProvider syncTypeProvider
+     */
+    public function testSyncHandlerCanReplaceTheProductElement(bool $fullSync): void
+    {
+        $oldGid = 'gid://shopify/Product/6656149192755';
+        $newGid = 'gid://shopify/Product/264264264';
+
+        $this->_runJob($this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all'));
+        $productId = $this->_findProduct($oldGid)->id;
+
+        $data = str_replace(json_encode($oldGid), json_encode($newGid), file_get_contents($this->_fixturePath()));
+        $data = str_replace('"descriptionHtml":""', '"descriptionHtml":"Staging description"', $data, $count);
+        self::assertSame(1, $count);
+        $data = str_replace('"value":"Extra button"', '"value":"Staging button"', $data, $count);
+        self::assertSame(1, $count);
+        $filePath = Assets::tempFilePath('jsonl');
+        file_put_contents($filePath, $data);
+        $this->_setUriFormat('{descriptionHtml|kebab}/{metafields.special_part|kebab}');
+
+        Event::on(Products::class, Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT, function(ShopifyProductSyncEvent $event) {
+            if (!$event->element->id) {
+                // withAll() loads the matched product’s variants, images, and metafields from the other store
+                $existing = Product::find()->handle($event->source['handle'])->withAll()->status(null)->one();
+                if ($existing) {
+                    $event->element = $existing;
+                }
+            }
+        });
+
+        try {
+            $this->_runJob($this->_makeExecutableJob($filePath, 60, $fullSync ? 'all' : $newGid));
+        } finally {
+            Event::off(Products::class, Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT);
+        }
+
+        $product = $this->_findProduct($newGid);
+        self::assertSame($productId, $product?->id);
+        self::assertSame(1, (int)(new Query())->from(\craft\shopify\db\Table::PRODUCTS)->count());
+        self::assertCount(55, $product->getVariants());
+        self::assertSame('staging-description/staging-button', $product->uri);
+    }
+
+    public static function syncTypeProvider(): array
+    {
+        return [
+            'full sync' => [true],
+            'product sync' => [false],
+        ];
+    }
+
     public function testFailedDownloadLeavesNoFileBehind(): void
     {
         $job = $this->_makeJob();
@@ -497,34 +553,69 @@ class ProcessBulkOperationDataTest extends Unit
     }
 
     // -------------------------------------------------------------------------
-    // before() — data clearing behaviour
+    // Data clearing behaviour
     // -------------------------------------------------------------------------
 
-    public function testBeforeClearDataAllDeletesAllShopifyData(): void
+    /**
+     * A product is saved without the data Shopify removed, even though a full sync deletes the rest of its stale
+     * data only after its last batch.
+     */
+    public function testFullSyncSavesProductsWithoutRemovedMetafields(): void
     {
-        // Insert a couple of rows that should be wiped
+        $productGid = 'gid://shopify/Product/6656149192755';
+        $this->_setUriFormat("{{ (object.metafields.special_part ?? 'no part')|kebab }}");
+
+        $this->_runJob($this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all'));
+        self::assertSame('extra-button', $this->_findProduct($productGid)?->uri);
+        // Both syncs here share one bulk operation, so mark the first sync’s data as saved by an earlier one
+        Db::update(\craft\shopify\db\Table::DATA, ['bulkOperationGid' => 'gid://shopify/BulkOperation/previous-001']);
+
+        $lines = array_filter(
+            file($this->_fixturePath(), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES),
+            fn(string $line) => !str_contains($line, '"key":"special_part"'),
+        );
+        self::assertCount(59, $lines);
+        $filePath = Assets::tempFilePath('jsonl');
+        file_put_contents($filePath, implode("\n", $lines) . "\n");
+
+        $this->_runJob($this->_makeExecutableJob($filePath, 59, 'all', batchSize: 25));
+
+        self::assertSame('no-part', $this->_findProduct($productGid)?->uri);
+    }
+
+    /**
+     * A full sync deletes the data it didn’t save only after its last batch, so products stay queryable while it
+     * runs, and a sync that never finishes deletes nothing.
+     */
+    public function testFullSyncDeletesUnsavedDataAfterItsLastBatch(): void
+    {
+        $productGid = 'gid://shopify/Product/6656149192755';
+        $staleGid = 'gid://shopify/Product/deleted-in-shopify-001';
+
+        $this->_runJob($this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all'));
         \Yii::$app->db->createCommand()->insert(\craft\shopify\db\Table::DATA, [
-            'shopifyGid' => 'gid://shopify/Product/before-clear-test-001',
+            'shopifyGid' => $staleGid,
             'type' => 'Product',
-            'data' => json_encode(['id' => 'gid://shopify/Product/before-clear-test-001']),
+            'data' => json_encode(['id' => $staleGid]),
             'parentId' => null,
-            'uid' => 'before-clear-uid-001',
+            'uid' => 'stale-uid-001',
             'dateCreated' => date('Y-m-d H:i:s'),
             'dateUpdated' => date('Y-m-d H:i:s'),
         ])->execute();
 
-        $service = Plugin::getInstance()->getBulkOperations();
-        $model = new BulkOperation();
-        $model->shopifyGid = self::BULK_OP_GID;
-        $model->query = 'query {}';
-        $model->clearData = 'none';
-        $model->setStatus(BulkOperationStatus::Created);
-        $service->saveBulkOperation($model, false);
+        $queue = new RecordingQueue();
+        $this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all', batchSize: 10)->execute($queue);
 
-        $job = $this->_makeJob(clearData: 'all');
-        $job->callBefore();
+        self::assertNotNull($this->_findProduct($productGid), 'The product should stay queryable during the sync.');
+        self::assertTrue(ShopifyData::find()->where(['shopifyGid' => $staleGid])->exists(), 'Nothing should be deleted before the last batch.');
 
-        self::assertEquals(0, ShopifyData::find()->count());
+        while ($next = $queue->popJob()) {
+            $next->execute($queue);
+        }
+
+        self::assertFalse(ShopifyData::find()->where(['shopifyGid' => $staleGid])->exists());
+        self::assertSame(60, (int)ShopifyData::find()->count());
+        self::assertNotNull($this->_findProduct($productGid));
     }
 
     public function testBeforeClearDataNoneDoesNotDeleteShopifyData(): void
@@ -1036,9 +1127,7 @@ class TestableProcessBulkOperationData extends ProcessBulkOperationData
         $bulkOperation->setStatus(BulkOperationStatus::Processing);
         Plugin::getInstance()->getBulkOperations()->saveBulkOperation($bulkOperation, false);
 
-        if ($this->clearData === \craft\shopify\records\BulkOperation::CLEAR_DATA_ALL) {
-            ShopifyData::deleteAll();
-        } elseif ($this->clearData !== \craft\shopify\records\BulkOperation::CLEAR_DATA_NONE) {
+        if (!in_array($this->clearData, [\craft\shopify\records\BulkOperation::CLEAR_DATA_NONE, \craft\shopify\records\BulkOperation::CLEAR_DATA_ALL], true)) {
             Plugin::getInstance()->getProducts()->deleteShopifyDataByShopifyGid($this->clearData);
         }
     }
