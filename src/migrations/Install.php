@@ -69,6 +69,7 @@ class Install extends Migration
             'data' => $this->json(),
             'parentId' => $this->string(),
             'position' => $this->integer(),
+            'bulkOperationGid' => $this->string(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
             'uid' => $this->uid(),

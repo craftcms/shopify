@@ -21,4 +21,7 @@
 - Added `craft\shopify\services\Api::upgradeAccessToken()`.
 - Added `craft\shopify\services\Api::TOKEN_KEEPALIVE_INTERVAL`.
 - Added `craft\shopify\services\Api::TOKEN_REFRESH_LEEWAY`.
+- Added support for replacing `craft\shopify\events\ShopifyProductSyncEvent::$element` from event handlers. ([#264](https://github.com/craftcms/shopify/issues/264), [#283](https://github.com/craftcms/shopify/pull/283))
+- Added `craft\shopify\records\ShopifyData::$bulkOperationGid`.
 - Deprecated the `$forceRefresh` argument of `craft\shopify\services\Api::getAccessToken()`. It’s now ignored.
+- Fixed a bug where products were missing from product queries while all products were being synced. ([#283](https://github.com/craftcms/shopify/pull/283))
