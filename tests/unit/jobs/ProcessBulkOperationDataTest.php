@@ -21,6 +21,7 @@ use craft\queue\Queue;
 use craft\shopify\api\BulkDataBatcher;
 use craft\shopify\elements\Product;
 use craft\shopify\enums\BulkOperationStatus;
+use craft\shopify\events\ShopifyProductSyncEvent;
 use craft\shopify\jobs\ProcessBulkOperationData;
 use craft\shopify\models\BulkOperation;
 use craft\shopify\Plugin;
@@ -33,6 +34,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use UnitTester;
+use yii\base\Event;
 
 /**
  * @group jobs
@@ -437,6 +439,52 @@ class ProcessBulkOperationDataTest extends Unit
 
         self::assertSame('first-part', $this->_findProduct($firstProduct['id'])?->uri);
         self::assertSame('second-part', $this->_findProduct($secondProduct['id'])?->uri);
+    }
+
+    /**
+     * Regression test for craftcms/shopify#264: a database copied from another store has products with that store’s
+     * IDs, so a module matches them by handle instead.
+     *
+     * @dataProvider syncTypeProvider
+     */
+    public function testSyncHandlerCanReplaceTheProductElement(bool $fullSync): void
+    {
+        $oldGid = 'gid://shopify/Product/6656149192755';
+        $newGid = 'gid://shopify/Product/264264264';
+
+        $this->_runJob($this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all'));
+        $productId = $this->_findProduct($oldGid)->id;
+
+        $filePath = Assets::tempFilePath('jsonl');
+        file_put_contents($filePath, str_replace(json_encode($oldGid), json_encode($newGid), file_get_contents($this->_fixturePath())));
+
+        Event::on(Products::class, Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT, function(ShopifyProductSyncEvent $event) {
+            if (!$event->element->id) {
+                $existing = Product::find()->handle($event->source['handle'])->status(null)->one();
+                if ($existing) {
+                    $event->element = $existing;
+                }
+            }
+        });
+
+        try {
+            $this->_runJob($this->_makeExecutableJob($filePath, 60, $fullSync ? 'all' : $newGid));
+        } finally {
+            Event::off(Products::class, Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT);
+        }
+
+        $product = $this->_findProduct($newGid);
+        self::assertSame($productId, $product?->id);
+        self::assertSame(1, (int)(new Query())->from(\craft\shopify\db\Table::PRODUCTS)->count());
+        self::assertCount(55, $product->getVariants());
+    }
+
+    public static function syncTypeProvider(): array
+    {
+        return [
+            'full sync' => [true],
+            'product sync' => [false],
+        ];
     }
 
     public function testFailedDownloadLeavesNoFileBehind(): void

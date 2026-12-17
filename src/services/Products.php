@@ -35,6 +35,9 @@ class Products extends Component
     /**
      * @event ShopifyProductSyncEvent Event triggered just before Shopify product data is saved to a product element.
      *
+     * Handlers can replace `$event->element` with another product element, and the Shopify data is saved to
+     * that element instead.
+     *
      * ---
      *
      * ```php
@@ -47,7 +50,7 @@ class Products extends Component
      *     Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT,
      *     function(ShopifyProductSyncEvent $event) {
      *         // Cancel the sync if a flag is set via a Shopify metafield:
-     *         if ($event->metafields['do_not_sync'] ?? false) {
+     *         if ($event->element->getMetafields()['do_not_sync'] ?? false) {
      *             $event->isValid = false;
      *         }
      *     }
@@ -167,6 +170,11 @@ class Products extends Component
             Craft::warning("Synchronization of Shopify product ID #{$product['id']} was stopped by a plugin.", 'shopify');
 
             return false;
+        }
+
+        if ($event->element !== $productElement) {
+            $productElement = $event->element;
+            $productElement->setAttributes($attributes, false);
         }
 
         if (!Craft::$app->getElements()->saveElement($productElement)) {
