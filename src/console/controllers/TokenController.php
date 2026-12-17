@@ -67,6 +67,12 @@ class TokenController extends Controller
             return ExitCode::OK;
         }
 
+        // Deploy scripts run this in every environment, including ones that haven’t been authorized yet
+        if (!$api->hasNonExpiringAccessToken()) {
+            $this->stdout("There’s no access token to upgrade.\n");
+            return ExitCode::OK;
+        }
+
         try {
             $api->upgradeAccessToken();
         } catch (\Throwable $e) {

@@ -86,7 +86,7 @@ class SettingsController extends Controller
         }
 
         if ($api->getEnvironmentSiteUrl() === null) {
-            $tokenHtml .= $this->_tokenNoticeHtml('notice', Craft::t('shopify', 'Shopify can’t tell this environment apart from others because the primary site URL uses `@web`. Set it to an environment variable such as `$PRIMARY_SITE_URL`.'));
+            $tokenHtml .= $this->_tokenNoticeHtml('notice', Craft::t('shopify', 'The plugin can’t tell this environment apart from others because the primary site URL uses `@web`. Set it to an environment variable such as `$PRIMARY_SITE_URL`.'));
         }
 
         $scopesFieldConfig = [
@@ -373,7 +373,7 @@ class SettingsController extends Controller
             return $this->asFailure($e->getMessage());
         }
 
-        return $this->asSuccess(Craft::t('shopify', 'Upgraded the access token. You can remove `{envVar}` from your environment.', [
+        return $this->asSuccess(Craft::t('shopify', 'Upgraded the access token. You can remove {envVar} from your environment.', [
             'envVar' => Api::API_ACCESS_TOKEN_ENV_VAR,
         ]));
     }
@@ -414,7 +414,7 @@ class SettingsController extends Controller
         $icon = $type === 'notice' ? 'info' : 'alert';
 
         return Html::beginTag('div', ['class' => ['readable', 'pane', 'shopify-token-notice'], 'style' => 'margin-bottom: var(--l)']) .
-            Html::tag('p', Html::tag('span', '', ['class' => [$type, 'icon'], 'data-icon' => $icon, 'aria-hidden' => 'true']) . ' ' . Html::encode($message)) .
+            Html::tag('p', Html::tag('span', '', ['class' => [$type, 'icon'], 'data-icon' => $icon, 'aria-hidden' => 'true']) . ' ' . preg_replace('/`([^`]+)`/', '<code>$1</code>', Html::encode($message))) .
             ($button ? Html::button($button['label'], [
                 'class' => ['btn', $type === 'error' ? 'secondary' : 'submit'],
                 'data' => [

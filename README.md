@@ -174,10 +174,10 @@ Authorizing an app in one environment invalidates the token that another environ
 All of them can be installed in the same store.
 
 The plugin records which app and which primary site URL authorized the token.
-When you copy a database from one environment to another, the copy won’t use or refresh the other environment’s token, and the control panel shows **The access token belongs to https://…. Authorize this environment with its own Shopify app.**
+When you copy a database from one environment to another, the copy won’t use or refresh the other environment’s token, and the control panel shows **The access token belongs to a different Shopify app**.
 Follow the [installation steps](#install-in-a-store) with that environment’s own app to connect it.
 
-If an environment’s URL changes (for example, when production moves to a new domain), the same message appears there.
+If an environment’s URL changes (for example, when production moves to a new domain), the control panel shows **The access token belongs to https://…** instead.
 Press **Use this token here** in **Shopify** → **Settings** to keep using the token.
 
 > [!TIP]
@@ -187,8 +187,8 @@ Press **Use this token here** in **Shopify** → **Settings** to keep using the 
 #### Keep Quiet Sites Connected
 
 The refresh token expires if it isn’t used for 90 days.
-The plugin refreshes the token whenever it calls the Shopify API, and queues a refresh job if a week passes without one.
-That job only gets queued when the site receives web traffic, so if an environment can go weeks without any requests, add this command to cron:
+The plugin refreshes the access token when it’s about to expire and the plugin needs to call the Shopify API, and queues a refresh job if a week passes without one.
+That job only gets queued when the site receives web traffic, and only runs when the queue does, so if an environment can go weeks without any requests, add this command to cron:
 
 ```bash
 # Once a day is plenty
@@ -262,12 +262,17 @@ To upgrade it, press **Upgrade token** in **Shopify** → **Settings**, or run t
 php craft shopify/token/upgrade
 ```
 
+Run it after `php craft up`, which adds the database columns the new token needs.
+It does nothing in environments that are already upgraded or haven’t been authorized.
+
 > [!WARNING]
 > Shopify permanently invalidates the old token during the upgrade.
 > If several environments share the same token (for example, through copied `.env` files or databases), only upgrade in the environment that should keep the connection, like production.
 > The others stop syncing, and each needs [its own app](#create-one-app-per-environment).
 
 After upgrading, the token is stored in the database, so you can remove `SHOPIFY_API_ACCESS_TOKEN` from your `.env` file.
+
+If your environments already have their own apps and tokens but share a database (for example, staging gets copies of production’s), the copies stop using staging’s token once production upgrades, and staging needs to [authorize its app again](#install-in-a-store).
 
 ### From 7.x
 

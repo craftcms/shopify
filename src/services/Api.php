@@ -17,6 +17,7 @@ use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\shopify\auth\OAuthFlow;
 use craft\shopify\clients\GraphqlClient;
+use craft\shopify\db\Table;
 use craft\shopify\enums\ApiVersion;
 use craft\shopify\enums\WebhookTopics;
 use craft\shopify\events\DefineGqlFieldsEvent;
@@ -611,6 +612,10 @@ class Api extends Component
      */
     public function getGqlClient(): GraphqlClient
     {
+        if ($this->_accessTokenExpiresAt !== null && $this->_expiresSoon($this->_accessTokenExpiresAt)) {
+            $this->connect();
+        }
+
         if (!$this->_accessToken) {
             throw new InvalidConfigException('Unable to initialize API session. Check that your API credentials are correct and that you have authorized the app.');
         }
@@ -665,7 +670,7 @@ class Api extends Component
      *
      * @param string|null $code An authorization code from the OAuth callback
      * @param string|null $shop The shop hostname the code was issued for
-     * @param bool $forceRefresh Ignored. A code is always exchanged.
+     * @param bool $forceRefresh Deprecated in 8.5.0 and ignored. Use {@see refreshAccessToken()} to force a refresh.
      * @return string|null
      * @since 7.0.0
      */
@@ -677,7 +682,7 @@ class Api extends Component
                 return $this->_withTokenLock(fn() => $this->_requestToken($shop, [
                     'code' => $code,
                     'expiring' => 1,
-                ], true));
+                ], true, 10));
             } catch (\Exception $e) {
                 Craft::error('Could not get access token from Shopify: ' . $e->getMessage(), __METHOD__);
                 throw $e;
@@ -824,6 +829,10 @@ class Api extends Component
      */
     public function upgradeAccessToken(): void
     {
+        if (!Craft::$app->getDb()->columnExists(Table::ACCESS_TOKENS, 'refreshToken')) {
+            throw new \Exception(Craft::t('shopify', 'Run `craft up` to finish updating the Shopify plugin before upgrading the access token.'));
+        }
+
         $this->_withTokenLock(function() {
             if ($this->getAccessTokenRecord()?->isExpiring()) {
                 throw new \Exception(Craft::t('shopify', 'The access token already expires.'));
@@ -843,7 +852,7 @@ class Api extends Component
                     'subject_token_type' => 'urn:shopify:params:oauth:token-type:offline-access-token',
                     'requested_token_type' => 'urn:shopify:params:oauth:token-type:offline-access-token',
                     'expiring' => 1,
-                ], true);
+                ], true, 10);
             } catch (ClientException $e) {
                 throw new \Exception(Craft::t('shopify', 'Shopify rejected the upgrade: {error}', ['error' => $this->_errorDescription($e)]), 0, $e);
             }
@@ -1025,7 +1034,7 @@ class Api extends Component
         $body = json_decode((string)$response->getBody(), true);
 
         if (!isset($body['access_token'])) {
-            throw new \Exception('No access token returned from Shopify.');
+            throw new \RuntimeException('No access token returned from Shopify.');
         }
 
         $now = time();

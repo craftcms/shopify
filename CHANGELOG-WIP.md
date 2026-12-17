@@ -19,3 +19,6 @@
 - Added `craft\shopify\services\Api::isAccessTokenStale()`.
 - Added `craft\shopify\services\Api::refreshAccessToken()`.
 - Added `craft\shopify\services\Api::upgradeAccessToken()`.
+- Added `craft\shopify\services\Api::TOKEN_KEEPALIVE_INTERVAL`.
+- Added `craft\shopify\services\Api::TOKEN_REFRESH_LEEWAY`.
+- Deprecated the `$forceRefresh` argument of `craft\shopify\services\Api::getAccessToken()`. It’s now ignored.

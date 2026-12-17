@@ -53,19 +53,7 @@ class WebhooksController extends Controller
         try {
             $webhooks = $api->getWebhooks();
         } catch (ShopifyApiException $e) {
-            // Shopify rejects non-expiring tokens from apps created on or after December 1, 2026, and the settings
-            // page explains how to upgrade them
-            if ($api->hasNonExpiringAccessToken()) {
-                // Only administrators can open the settings page
-                if (!Craft::$app->getUser()->getIsAdmin()) {
-                    throw new ConflictHttpException(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.'));
-                }
-
-                Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.'));
-                return $this->redirect('shopify/settings');
-            }
-
-            throw new ConflictHttpException('There was an issue connecting to the Shopify API. Please check your credentials.');
+            return $this->_handleWebhooksError($e);
         }
 
         $requiredTopics = array_flip(array_map(
@@ -201,19 +189,7 @@ class WebhooksController extends Controller
         try {
             $webhooks = $api->getWebhooks();
         } catch (ShopifyApiException $e) {
-            // Shopify rejects non-expiring tokens from apps created on or after December 1, 2026, and the settings
-            // page explains how to upgrade them
-            if ($api->hasNonExpiringAccessToken()) {
-                // Only administrators can open the settings page
-                if (!Craft::$app->getUser()->getIsAdmin()) {
-                    throw new ConflictHttpException(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.'));
-                }
-
-                Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.'));
-                return $this->redirect('shopify/settings');
-            }
-
-            throw new ConflictHttpException('There was an issue connecting to the Shopify API. Please check your credentials.');
+            return $this->_handleWebhooksError($e);
         }
 
         $errors = [];
@@ -292,5 +268,28 @@ class WebhooksController extends Controller
         }
 
         return $this->asSuccess(Craft::t('shopify', 'Webhook deleted'));
+    }
+
+    /**
+     * Sends administrators to the settings page when Shopify rejected a non-expiring access token, which apps created
+     * on or after December 1, 2026 can’t use, so they can upgrade it there.
+     */
+    private function _handleWebhooksError(ShopifyApiException $e): YiiResponse
+    {
+        $api = Plugin::getInstance()->getApi();
+        $status = $e->getPrevious()?->getCode();
+
+        // Other errors, like outages, aren’t a reason to upgrade, which can’t be undone
+        if (!$api->hasNonExpiringAccessToken() || !in_array($status, [401, 403], true)) {
+            throw new ConflictHttpException('There was an issue connecting to the Shopify API. Please check your credentials.');
+        }
+
+        // Only administrators can open the settings page
+        if (!Craft::$app->getUser()->getIsAdmin()) {
+            throw new ConflictHttpException(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.'));
+        }
+
+        Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. Upgrade it below.'));
+        return $this->redirect('shopify/settings');
     }
 }
