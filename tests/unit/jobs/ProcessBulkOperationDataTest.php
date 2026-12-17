@@ -455,8 +455,12 @@ class ProcessBulkOperationDataTest extends Unit
         $this->_runJob($this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all'));
         $productId = $this->_findProduct($oldGid)->id;
 
+        $data = str_replace(json_encode($oldGid), json_encode($newGid), file_get_contents($this->_fixturePath()));
+        $data = str_replace('"descriptionHtml":""', '"descriptionHtml":"Staging description"', $data, $count);
+        self::assertSame(1, $count);
         $filePath = Assets::tempFilePath('jsonl');
-        file_put_contents($filePath, str_replace(json_encode($oldGid), json_encode($newGid), file_get_contents($this->_fixturePath())));
+        file_put_contents($filePath, $data);
+        $this->_setUriFormat('{descriptionHtml|kebab}');
 
         Event::on(Products::class, Products::EVENT_BEFORE_SYNCHRONIZE_PRODUCT, function(ShopifyProductSyncEvent $event) {
             if (!$event->element->id) {
@@ -477,6 +481,7 @@ class ProcessBulkOperationDataTest extends Unit
         self::assertSame($productId, $product?->id);
         self::assertSame(1, (int)(new Query())->from(\craft\shopify\db\Table::PRODUCTS)->count());
         self::assertCount(55, $product->getVariants());
+        self::assertSame('staging-description', $product->uri);
     }
 
     public static function syncTypeProvider(): array

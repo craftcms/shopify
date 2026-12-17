@@ -175,6 +175,9 @@ class Products extends Component
         if ($event->element !== $productElement) {
             $productElement = $event->element;
             $productElement->setAttributes($attributes, false);
+            // The replacement was loaded with another Shopify product’s data
+            $productElement->setData($product);
+            $productElement->totalInventory = $product['totalInventory'] ?? null;
         }
 
         if (!Craft::$app->getElements()->saveElement($productElement)) {
