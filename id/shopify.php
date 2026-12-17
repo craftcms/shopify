@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Otorisasi',
     'Authorize' => 'Otorisasi',
     'Authorize App' => 'Otorisasi Aplikasi',
+    'Compare-at price' => 'Harga pembanding',
     'Completed' => 'Selesai',
     'Configure the product’s front-end routing settings.' => 'Konfigurasikan pengaturan perutean front-end produk.',
     'Context Pricing Countries' => 'Negara Harga Kontekstual',

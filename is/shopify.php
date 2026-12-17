@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Heimild',
     'Authorize' => 'Heimila',
     'Authorize App' => 'Heimila app',
+    'Compare-at price' => 'Samanburðarverð',
     'Completed' => 'Lokið',
     'Configure the product’s front-end routing settings.' => 'Stilltu leiðarstillingar vörunnar fyrir framenda.',
     'Context Pricing Countries' => 'Lönd fyrir samhengisbundin verð',

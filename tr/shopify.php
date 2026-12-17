@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Yetkilendirme',
     'Authorize' => 'Yetkilendir',
     'Authorize App' => 'Uygulamayı Yetkilendir',
+    'Compare-at price' => 'Karşılaştırma fiyatı',
     'Completed' => 'Tamamlandı',
     'Configure the product’s front-end routing settings.' => 'Ürünün ön yüz yönlendirme ayarlarını yapılandırın.',
     'Context Pricing Countries' => 'Bağlamsal Fiyatlandırma Ülkeleri',

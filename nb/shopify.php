@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Autorisering',
     'Authorize' => 'Autoriser',
     'Authorize App' => 'Autoriser app',
+    'Compare-at price' => 'Sammenligningspris',
     'Completed' => 'Fullført',
     'Configure the product’s front-end routing settings.' => 'Konfigurer produktets rutinginnstillinger for front-end.',
     'Context Pricing Countries' => 'Land for kontekstuelle priser',

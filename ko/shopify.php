@@ -15,6 +15,7 @@ return [
     'Authorization' => '권한 부여',
     'Authorize' => '권한 부여',
     'Authorize App' => '앱 권한 부여',
+    'Compare-at price' => '기준가',
     'Completed' => '완료됨',
     'Configure the product’s front-end routing settings.' => '상품의 프런트엔드 라우팅 설정을 구성하십시오.',
     'Context Pricing Countries' => '컨텍스트 가격 국가',

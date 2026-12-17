@@ -15,6 +15,7 @@ return [
     'Authorization' => '授权',
     'Authorize' => '授权',
     'Authorize App' => '授权应用',
+    'Compare-at price' => '原价',
     'Completed' => '已完成',
     'Configure the product’s front-end routing settings.' => '配置商品的前端路由设置。',
     'Context Pricing Countries' => '情境定价国家/地区',

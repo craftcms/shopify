@@ -15,6 +15,7 @@ return [
     'Authorization' => 'Autorizace',
     'Authorize' => 'Autorizovat',
     'Authorize App' => 'Autorizovat aplikaci',
+    'Compare-at price' => 'Srovnávací cena',
     'Completed' => 'Dokončeno',
     'Configure the product’s front-end routing settings.' => 'Nakonfigurujte nastavení routování produktu na front-endu.',
     'Context Pricing Countries' => 'Země pro kontextové ceny',
