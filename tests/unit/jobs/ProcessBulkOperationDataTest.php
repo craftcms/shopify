@@ -497,34 +497,42 @@ class ProcessBulkOperationDataTest extends Unit
     }
 
     // -------------------------------------------------------------------------
-    // before() — data clearing behaviour
+    // Data clearing behaviour
     // -------------------------------------------------------------------------
 
-    public function testBeforeClearDataAllDeletesAllShopifyData(): void
+    /**
+     * A full sync deletes the data it didn’t save only after its last batch, so products stay queryable while it
+     * runs, and a sync that never finishes deletes nothing.
+     */
+    public function testFullSyncDeletesUnsavedDataAfterItsLastBatch(): void
     {
-        // Insert a couple of rows that should be wiped
+        $productGid = 'gid://shopify/Product/6656149192755';
+        $staleGid = 'gid://shopify/Product/deleted-in-shopify-001';
+
+        $this->_runJob($this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all'));
         \Yii::$app->db->createCommand()->insert(\craft\shopify\db\Table::DATA, [
-            'shopifyGid' => 'gid://shopify/Product/before-clear-test-001',
+            'shopifyGid' => $staleGid,
             'type' => 'Product',
-            'data' => json_encode(['id' => 'gid://shopify/Product/before-clear-test-001']),
+            'data' => json_encode(['id' => $staleGid]),
             'parentId' => null,
-            'uid' => 'before-clear-uid-001',
+            'uid' => 'stale-uid-001',
             'dateCreated' => date('Y-m-d H:i:s'),
             'dateUpdated' => date('Y-m-d H:i:s'),
         ])->execute();
 
-        $service = Plugin::getInstance()->getBulkOperations();
-        $model = new BulkOperation();
-        $model->shopifyGid = self::BULK_OP_GID;
-        $model->query = 'query {}';
-        $model->clearData = 'none';
-        $model->setStatus(BulkOperationStatus::Created);
-        $service->saveBulkOperation($model, false);
+        $queue = new RecordingQueue();
+        $this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all', batchSize: 10)->execute($queue);
 
-        $job = $this->_makeJob(clearData: 'all');
-        $job->callBefore();
+        self::assertNotNull($this->_findProduct($productGid), 'The product should stay queryable during the sync.');
+        self::assertTrue(ShopifyData::find()->where(['shopifyGid' => $staleGid])->exists(), 'Nothing should be deleted before the last batch.');
 
-        self::assertEquals(0, ShopifyData::find()->count());
+        while ($next = $queue->popJob()) {
+            $next->execute($queue);
+        }
+
+        self::assertFalse(ShopifyData::find()->where(['shopifyGid' => $staleGid])->exists());
+        self::assertSame(60, (int)ShopifyData::find()->count());
+        self::assertNotNull($this->_findProduct($productGid));
     }
 
     public function testBeforeClearDataNoneDoesNotDeleteShopifyData(): void
@@ -1036,9 +1044,7 @@ class TestableProcessBulkOperationData extends ProcessBulkOperationData
         $bulkOperation->setStatus(BulkOperationStatus::Processing);
         Plugin::getInstance()->getBulkOperations()->saveBulkOperation($bulkOperation, false);
 
-        if ($this->clearData === \craft\shopify\records\BulkOperation::CLEAR_DATA_ALL) {
-            ShopifyData::deleteAll();
-        } elseif ($this->clearData !== \craft\shopify\records\BulkOperation::CLEAR_DATA_NONE) {
+        if (!in_array($this->clearData, [\craft\shopify\records\BulkOperation::CLEAR_DATA_NONE, \craft\shopify\records\BulkOperation::CLEAR_DATA_ALL], true)) {
             Plugin::getInstance()->getProducts()->deleteShopifyDataByShopifyGid($this->clearData);
         }
     }

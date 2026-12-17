@@ -84,7 +84,7 @@ class Plugin extends BasePlugin
     /**
      * @var string
      */
-    public string $schemaVersion = '8.2.1.0';
+    public string $schemaVersion = '8.5.0.0';
 
     /**
      * @inheritdoc
