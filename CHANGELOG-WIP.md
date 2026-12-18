@@ -14,6 +14,7 @@
 - Removed the Feed Me integration for Shopify Products fields.
 - Shopify doesn’t require `craftcms/yii2-adapter`.
 - Webhook subscriptions with an `index.php?p=` URL no longer reach Craft, and need to be re-created. See UPGRADE.md.
+- Products synced before the upgrade need `php artisan craft:resave:shopify-products --update-search-index` to make their option values searchable. See UPGRADE.md.
 - The product edit screen now shows the Shopify details in the sidebar’s metadata.
 - Syncing products from Shopify no longer creates a revision of each product.
 - Fixed a bug where garbage collection never deleted products that had been removed from Shopify.
@@ -28,6 +29,8 @@
 - Fixed a bug where products that were draft or archived in Shopify showed as Live.
 - Fixed a bug where the “Shopify Status” condition rule didn’t match products correctly.
 - Fixed a bug where the `shopifyStatus` product query param was case-sensitive on PostgreSQL.
+- Fixed a bug where the product index couldn’t be sorted by title or Shopify status.
+- Fixed a bug where products’ option values weren’t searchable.
 
 ### Extensibility
 
