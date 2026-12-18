@@ -4,7 +4,7 @@ This guide lists what changed in Shopify 9.0 and what you need to update in your
 
 ## Requirements
 
-- Craft CMS 6.0.0-beta.3 or later
+- Craft CMS 6.0.0-beta.5 or later
 - PHP 8.5 or later
 
 Shopify 9 doesn't need `craftcms/yii2-adapter`. `craft6-revamp` adds the adapter to your project for your own templates and modules, and you can remove it once nothing else needs it.
