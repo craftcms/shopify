@@ -443,6 +443,11 @@ class Plugin extends BasePlugin
                 return;
             }
 
+            // Uninstalling the plugin drops its tables before this runs
+            if (!Craft::$app->getDb()->tableExists(Table::ACCESS_TOKENS)) {
+                return;
+            }
+
             if ($this->getApi()->isAccessTokenStale()) {
                 Craft::$app->getQueue()->push(new RefreshAccessToken());
             }
