@@ -141,7 +141,7 @@ Press **Save** to commit the settings to [project config](https://craftcms.com/d
 
 ### Install in a Store
 
-In this step, we’ll perform the [authorization code grant](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/authorization-code-grant) or _OAuth_ flow, during which Craft and Shopify negotiate a long-lived access token.
+In this step, we’ll perform the [authorization code grant](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/authorization-code-grant) or _OAuth_ flow, during which Craft and Shopify negotiate an access token. The plugin refreshes it automatically; see [Access Tokens](#access-tokens) for how that works across environments.
 
 > [!TIP]
 > Whoever installs the app must be able to access to the store _and_ the Craft project from the same browser.
@@ -160,6 +160,45 @@ In this step, we’ll perform the [authorization code grant](https://shopify.dev
 
 🎊 Congratulations! Your Craft project can now communicate with the Shopify API.
 Let’s take it for a spin by importing your store’s products.
+
+### Access Tokens
+
+Shopify requires apps created on or after December 1, 2026 to use [expiring access tokens](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens#token-lifetimes).
+An access token lasts one hour, and comes with a refresh token that lasts up to 90 days.
+The plugin stores both in the database (never in `.env`), and refreshes the access token before it expires, so there’s nothing to configure.
+
+#### Create One App per Environment
+
+Shopify keeps only one valid token for each app and store.
+Authorizing an app in one environment invalidates the token that another environment got from the same app, so **create a separate app in the Dev Dashboard for each environment** (production, staging, and each developer’s local machine), and give each one its own `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`.
+All of them can be installed in the same store.
+
+The plugin records which app and which primary site URL authorized the token.
+When you copy a database from one environment to another, the copy won’t use or refresh the other environment’s token, and the control panel shows **The access token belongs to a different Shopify app**.
+Follow the [installation steps](#install-in-a-store) with that environment’s own app to connect it.
+
+If an environment’s URL changes (for example, when production moves to a new domain), the control panel shows **The access token belongs to https://…** instead.
+Press **Use this token here** in **Shopify** → **Settings** to keep using the token.
+
+> [!TIP]
+> Set your primary site’s base URL from an environment variable, like `$PRIMARY_SITE_URL`, rather than the `@web` alias.
+> Craft resolves `@web` from the incoming request, so console commands and queue jobs can’t use it to tell environments apart, and the plugin falls back to comparing only the app’s client ID.
+
+#### Keep Quiet Sites Connected
+
+The refresh token expires if it isn’t used for 90 days.
+The plugin refreshes the access token when it’s about to expire and the plugin needs to call the Shopify API, and queues a refresh job if a week passes without one.
+That job only gets queued when the site receives web traffic, and only runs when the queue does, so if an environment can go weeks without any requests, add this command to cron:
+
+```bash
+# Once a day is plenty
+php craft shopify/token/refresh
+```
+
+#### Reconnecting
+
+If Shopify rejects the refresh token (for example, because the app was uninstalled or its client secret was rotated), users with access to the Shopify section see an alert in the control panel, and the plugin logs the reason.
+Authorize the app again by repeating the [installation steps](#install-in-a-store) to reconnect.
 
 ### Set up Webhooks
 
@@ -210,6 +249,30 @@ Discover orphaned subscriptions using the [`webhookSubscriptions()`](https://sho
 ## Upgrading
 
 > While it is technically possible to upgrade directly from 6.x to the latest 8.x version, we strongly recommend reviewing the [6.x upgrade guide](#from-6x), as an intermediate step.
+
+### Expiring Access Tokens (8.5)
+
+As of 8.5, every new authorization gets an [expiring access token](#access-tokens).
+Apps created before December 1, 2026 can keep their existing non-expiring token, so **your site keeps working after the update without any changes**.
+
+**Shopify** → **Settings** and **Shopify** → **Webhooks** show a warning while the plugin uses a non-expiring token.
+To upgrade it, press **Upgrade token** in **Shopify** → **Settings**, or run this command (for example, in your production deploy script):
+
+```bash
+php craft shopify/token/upgrade
+```
+
+Run it after `php craft up`, which adds the database columns the new token needs.
+It does nothing in environments that are already upgraded or haven’t been authorized.
+
+> [!WARNING]
+> Shopify permanently invalidates the old token during the upgrade.
+> If several environments share the same token (for example, through copied `.env` files or databases), only upgrade in the environment that should keep the connection, like production.
+> The others stop syncing, and each needs [its own app](#create-one-app-per-environment).
+
+After upgrading, the token is stored in the database, so you can remove `SHOPIFY_API_ACCESS_TOKEN` from your `.env` file.
+
+If your environments already have their own apps and tokens but share a database (for example, staging gets copies of production’s), the copies stop using staging’s token once production upgrades, and staging needs to [authorize its app again](#install-in-a-store).
 
 ### From 7.x
 

@@ -9,9 +9,13 @@ CRAFT_DB_TABLE_PREFIX=
 
 # Optional: credentials for the `live` group tests (see tests/Helpers/RequiresLiveApi.php), which
 # call the real Shopify API. Point them at a Shopify Partner development store, not a production
-# one. The live tests are skipped unless all four are set, which is how CI skips them.
-# SHOPIFY_LIVE_ACCESS_TOKEN must come from an app that has completed the plugin's OAuth flow (see
-# the README's "Connect to Shopify" section).
+# one. The live tests are skipped unless the host name, client ID and client secret are set, which
+# is how CI skips them.
+# SHOPIFY_LIVE_ACCESS_TOKEN is optional. Without it, the tests get a 24-hour token through Shopify's
+# client credentials grant, which only works when the app and the dev store belong to the same
+# Shopify organization in the Dev Dashboard. For a store outside your organization, set it to a
+# token from an app that has completed the plugin's OAuth flow (see the README's "Connect to
+# Shopify" section). Tokens from apps created on or after December 1, 2026 expire after an hour.
 # SHOPIFY_LIVE_HOST_NAME=your-dev-store.myshopify.com
 # SHOPIFY_LIVE_CLIENT_ID=
 # SHOPIFY_LIVE_CLIENT_SECRET=

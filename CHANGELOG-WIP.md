@@ -1,6 +1,27 @@
 # Release Notes for Shopify 8.5 (WIP)
 
 - Added a “Compare-at price” column to the “Variants” field on product edit pages. ([#252](https://github.com/craftcms/shopify/pull/252))
+- The plugin now requests expiring access tokens, which Shopify requires for apps created on or after December 1, 2026, and refreshes them automatically. ([#279](https://github.com/craftcms/shopify/issues/279))
+- Existing non-expiring access tokens keep working. They can be upgraded from **Shopify** → **Settings** or with the new `shopify/token/upgrade` command. Shopify invalidates the old token during the upgrade, so any other environment using it stops syncing. See [Expiring Access Tokens](https://github.com/craftcms/shopify#expiring-access-tokens-85) for details.
+- An access token can now only be used and refreshed by the app and environment that authorized it. Each environment should have its own app in the Dev Dashboard.
+- New and upgraded access tokens are stored in the database, instead of the `SHOPIFY_API_ACCESS_TOKEN` environment variable.
+- The control panel now shows an alert when the access token is rejected by Shopify or belongs to another environment.
+- Added the `shopify/token/refresh` and `shopify/token/upgrade` commands.
+- Added `craft\shopify\jobs\RefreshAccessToken`.
+- Added `craft\shopify\records\AccessToken::isExpiring()`.
+- Added `craft\shopify\services\Api::canClaimAccessToken()`.
+- Added `craft\shopify\services\Api::claimAccessToken()`.
+- Added `craft\shopify\services\Api::getAccessTokenProblem()`.
+- Added `craft\shopify\services\Api::getAccessTokenRecord()`.
+- Added `craft\shopify\services\Api::getEnvironmentSiteUrl()`.
+- Added `craft\shopify\services\Api::hasNonExpiringAccessToken()`.
+- Added `craft\shopify\services\Api::isAccessTokenFromAnotherSite()`.
+- Added `craft\shopify\services\Api::isAccessTokenStale()`.
+- Added `craft\shopify\services\Api::refreshAccessToken()`.
+- Added `craft\shopify\services\Api::upgradeAccessToken()`.
+- Added `craft\shopify\services\Api::TOKEN_KEEPALIVE_INTERVAL`.
+- Added `craft\shopify\services\Api::TOKEN_REFRESH_LEEWAY`.
 - Added support for replacing `craft\shopify\events\ShopifyProductSyncEvent::$element` from event handlers. ([#264](https://github.com/craftcms/shopify/issues/264), [#283](https://github.com/craftcms/shopify/pull/283))
 - Added `craft\shopify\records\ShopifyData::$bulkOperationGid`.
+- Deprecated the `$forceRefresh` argument of `craft\shopify\services\Api::getAccessToken()`. It’s now ignored.
 - Fixed a bug where products were missing from product queries while all products were being synced. ([#283](https://github.com/craftcms/shopify/pull/283))

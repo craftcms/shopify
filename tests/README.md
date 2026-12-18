@@ -31,7 +31,7 @@ To run part of the suite:
 
 ## Live Shopify API tests
 
-Tests in the `live` group call the real Shopify API instead of using fixtures. They're skipped unless the `SHOPIFY_LIVE_*` variables in `tests/_craft/.env` are set (see the `.env.example.*` files), so CI skips them. To run only those:
+Tests in the `live` group call the real Shopify API instead of using fixtures. They’re skipped unless `SHOPIFY_LIVE_HOST_NAME`, `SHOPIFY_LIVE_CLIENT_ID`, and `SHOPIFY_LIVE_CLIENT_SECRET` are set in `tests/_craft/.env` (see the `.env.example.*` files), so CI skips them. To run only those:
 
 ```sh
 ./vendor/bin/pest --group=live
