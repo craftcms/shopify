@@ -52,7 +52,7 @@ class WebhooksController extends Controller
 
         try {
             $webhooks = $api->getWebhooks();
-        } catch (ShopifyApiException $e) {
+        } catch (\RuntimeException $e) {
             return $this->_handleWebhooksError($e);
         }
 
@@ -188,7 +188,7 @@ class WebhooksController extends Controller
 
         try {
             $webhooks = $api->getWebhooks();
-        } catch (ShopifyApiException $e) {
+        } catch (\RuntimeException $e) {
             return $this->_handleWebhooksError($e);
         }
 
@@ -238,7 +238,7 @@ class WebhooksController extends Controller
             try {
                 // Fire it off; if anything goes wrong, we’ll just catch + log it.
                 $api->query($query, $variables);
-            } catch (ShopifyApiException $e) {
+            } catch (\RuntimeException $e) {
                 Craft::error('Could not register webhooks with Shopify API: ' . $e->getMessage(), __METHOD__);
                 $errors[] = $e->getMessage();
             }
@@ -263,7 +263,7 @@ class WebhooksController extends Controller
 
         try {
             Plugin::getInstance()->getApi()->deleteWebhookById($id);
-        } catch (ShopifyApiException $e) {
+        } catch (\RuntimeException $e) {
             return $this->asFailure(Craft::t('shopify', 'Webhook could not be deleted'));
         }
 
@@ -271,11 +271,21 @@ class WebhooksController extends Controller
     }
 
     /**
-     * Sends administrators to the settings page when Shopify rejected a non-expiring access token, which apps created
-     * on or after December 1, 2026 can’t use, so they can upgrade it there.
+     * Sends administrators to the settings page when the access token can’t be used here, or when Shopify rejected a
+     * non-expiring access token, which apps created on or after December 1, 2026 can’t use, so they can fix it there.
      */
-    private function _handleWebhooksError(ShopifyApiException $e): YiiResponse
+    private function _handleWebhooksError(\RuntimeException $e): YiiResponse
     {
+        // Without a usable token, the query explains why, such as a token that belongs to another environment
+        if (!$e instanceof ShopifyApiException) {
+            if (!Craft::$app->getUser()->getIsAdmin()) {
+                throw new ConflictHttpException($e->getMessage());
+            }
+
+            Craft::$app->getSession()->setError($e->getMessage());
+            return $this->redirect('shopify/settings');
+        }
+
         $api = Plugin::getInstance()->getApi();
         $status = $e->getPrevious()?->getCode();
 
