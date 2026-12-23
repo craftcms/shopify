@@ -255,6 +255,10 @@ Discover orphaned subscriptions using the [`webhookSubscriptions()`](https://sho
 As of 8.5, every new authorization gets an [expiring access token](#access-tokens).
 Apps created before December 1, 2026 can keep their existing non-expiring token, so **your site keeps working after the update without any changes**.
 
+> [!IMPORTANT]
+> If you authorized an app created on or after December 1, 2026 with an earlier version of the plugin, Shopify gave it a non-expiring token that it rejects, so syncing and creating webhooks fail.
+> Upgrade the token as described below to fix it, without authorizing the app again.
+
 **Shopify** → **Settings** and **Shopify** → **Webhooks** show a warning while the plugin uses a non-expiring token.
 To upgrade it, press **Upgrade token** in **Shopify** → **Settings**, or run this command (for example, in your production deploy script):
 
@@ -264,6 +268,8 @@ php craft shopify/token/upgrade
 
 Run it after `php craft up`, which adds the database columns the new token needs.
 It does nothing in environments that are already upgraded or haven’t been authorized.
+
+If Shopify rejects the upgrade (for example, because another environment already upgraded the same token, or the app was uninstalled), the old token can’t be used anymore, so [authorize the app again](#install-in-a-store).
 
 > [!WARNING]
 > Shopify permanently invalidates the old token during the upgrade.
