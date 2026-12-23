@@ -9,6 +9,7 @@ namespace craft\shopify\controllers;
 
 use Craft;
 use craft\helpers\Html;
+use craft\helpers\UrlHelper;
 use craft\shopify\exceptions\ShopifyApiException;
 use craft\shopify\Plugin;
 use craft\web\Controller;
@@ -51,8 +52,8 @@ class WebhooksController extends Controller
 
         try {
             $webhooks = $api->getWebhooks();
-        } catch (ShopifyApiException $e) {
-            throw new ConflictHttpException('There was an issue connecting to the Shopify API. Please check your credentials.');
+        } catch (\RuntimeException $e) {
+            return $this->_handleWebhooksError($e);
         }
 
         $requiredTopics = array_flip(array_map(
@@ -72,6 +73,13 @@ class WebhooksController extends Controller
         $hasAllHooks = count($requiredTopics) === 0;
 
         $html = '';
+
+        if ($api->hasNonExpiringAccessToken()) {
+            $html .= Html::beginTag('div', ['class' => 'pane warning']) .
+                    Html::tag('p', Craft::t('shopify', 'This environment uses an access token that never expires. An administrator can upgrade it from the Shopify settings.')) .
+                    (Craft::$app->getUser()->getIsAdmin() ? Html::a(Craft::t('shopify', 'Go to Shopify settings'), UrlHelper::cpUrl('shopify/settings'), ['class' => 'btn']) : '') .
+                Html::endTag('div');
+        }
 
         if ($webhooks->isNotEmpty() && !$hasAllHooks) {
             $html .= Html::beginTag('div', ['class' => 'pane warning']) .
@@ -180,8 +188,8 @@ class WebhooksController extends Controller
 
         try {
             $webhooks = $api->getWebhooks();
-        } catch (ShopifyApiException $e) {
-            throw new ConflictHttpException('There was an issue connecting to the Shopify API. Please check your credentials.');
+        } catch (\RuntimeException $e) {
+            return $this->_handleWebhooksError($e);
         }
 
         $errors = [];
@@ -230,7 +238,7 @@ class WebhooksController extends Controller
             try {
                 // Fire it off; if anything goes wrong, we’ll just catch + log it.
                 $api->query($query, $variables);
-            } catch (ShopifyApiException $e) {
+            } catch (\RuntimeException $e) {
                 Craft::error('Could not register webhooks with Shopify API: ' . $e->getMessage(), __METHOD__);
                 $errors[] = $e->getMessage();
             }
@@ -255,10 +263,43 @@ class WebhooksController extends Controller
 
         try {
             Plugin::getInstance()->getApi()->deleteWebhookById($id);
-        } catch (ShopifyApiException $e) {
+        } catch (\RuntimeException $e) {
             return $this->asFailure(Craft::t('shopify', 'Webhook could not be deleted'));
         }
 
         return $this->asSuccess(Craft::t('shopify', 'Webhook deleted'));
+    }
+
+    /**
+     * Sends administrators to the settings page when the access token can’t be used here, or when Shopify rejected a
+     * non-expiring access token, which apps created on or after December 1, 2026 can’t use, so they can fix it there.
+     */
+    private function _handleWebhooksError(\RuntimeException $e): YiiResponse
+    {
+        // Without a usable token, the query explains why, such as a token that belongs to another environment
+        if (!$e instanceof ShopifyApiException) {
+            if (!Craft::$app->getUser()->getIsAdmin()) {
+                throw new ConflictHttpException($e->getMessage());
+            }
+
+            Craft::$app->getSession()->setError($e->getMessage());
+            return $this->redirect('shopify/settings');
+        }
+
+        $api = Plugin::getInstance()->getApi();
+        $status = $e->getPrevious()?->getCode();
+
+        // Other errors, like outages, aren’t a reason to upgrade, which can’t be undone
+        if (!$api->hasNonExpiringAccessToken() || !in_array($status, [401, 403], true)) {
+            throw new ConflictHttpException('There was an issue connecting to the Shopify API. Please check your credentials.');
+        }
+
+        // Only administrators can open the settings page
+        if (!Craft::$app->getUser()->getIsAdmin()) {
+            throw new ConflictHttpException(Craft::t('shopify', 'Couldn’t load webhooks from Shopify. This environment uses an access token that never expires, which Shopify may reject. An administrator can upgrade it from the Shopify settings.'));
+        }
+
+        Craft::$app->getSession()->setError(Craft::t('shopify', 'Couldn’t load webhooks from Shopify, which may reject access tokens that never expire. Press “Upgrade token” to upgrade this environment’s token.'));
+        return $this->redirect('shopify/settings');
     }
 }

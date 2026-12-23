@@ -21,6 +21,7 @@ use craft\db\Query;
 use craft\events\DefineConsoleActionsEvent;
 use craft\events\DefineFieldLayoutFieldsEvent;
 use craft\events\RegisterComponentTypesEvent;
+use craft\events\RegisterCpAlertsEvent;
 use craft\events\RegisterGqlQueriesEvent;
 use craft\events\RegisterGqlSchemaComponentsEvent;
 use craft\events\RegisterGqlTypesEvent;
@@ -29,6 +30,8 @@ use craft\feedme\events\RegisterFeedMeFieldsEvent;
 use craft\fields\Link;
 use craft\helpers\ArrayHelper;
 use craft\helpers\Console;
+use craft\helpers\Cp;
+use craft\helpers\Html;
 use craft\helpers\UrlHelper;
 use craft\models\FieldLayout;
 use craft\queue\Queue;
@@ -49,6 +52,7 @@ use craft\shopify\gql\interfaces\elements\Product as GqlProductInterface;
 use craft\shopify\gql\queries\Product as GqlProductQueries;
 use craft\shopify\handlers\Webhook;
 use craft\shopify\jobs\ProcessBulkOperationData;
+use craft\shopify\jobs\RefreshAccessToken;
 use craft\shopify\linktypes\Product as ProductLinkType;
 use craft\shopify\models\Settings;
 use craft\shopify\services\Api;
@@ -84,7 +88,7 @@ class Plugin extends BasePlugin
     /**
      * @var string
      */
-    public string $schemaVersion = '8.2.1.0';
+    public string $schemaVersion = '8.5.0.0';
 
     /**
      * @inheritdoc
@@ -156,9 +160,12 @@ class Plugin extends BasePlugin
         if (!$request->getIsConsoleRequest()) {
             if ($request->getIsCpRequest()) {
                 $this->_registerCpRoutes();
+                $this->_registerCpAlerts();
             } else {
                 $this->_registerSiteRoutes();
             }
+
+            $this->_registerTokenKeepalive();
         }
 
         $projectConfigService = Craft::$app->getProjectConfig();
@@ -402,6 +409,53 @@ class Plugin extends BasePlugin
             $event->rules['shopify/settings'] = 'shopify/settings';
             $event->rules['shopify/webhooks'] = 'shopify/webhooks/edit';
             $event->rules['shopify/auth'] = 'shopify/auth/index';
+        });
+    }
+
+    /**
+     * Shows a control panel alert when the access token can’t be used in this environment.
+     */
+    private function _registerCpAlerts(): void
+    {
+        Event::on(Cp::class, Cp::EVENT_REGISTER_ALERTS, function(RegisterCpAlertsEvent $event) {
+            if (!Craft::$app->getUser()->checkPermission('accessPlugin-' . $this->id)) {
+                return;
+            }
+
+            $problem = $this->getApi()->getAccessTokenProblem();
+
+            if ($problem !== null) {
+                // Only administrators can open the settings page
+                $event->alerts[] = Html::encode($problem) . (Craft::$app->getUser()->getIsAdmin() ? ' ' .
+                    Html::a(Craft::t('shopify', 'Go to Shopify settings'), UrlHelper::cpUrl('shopify/settings'), ['class' => 'go']) : '');
+            }
+        });
+    }
+
+    /**
+     * Refreshes an expiring token in the background when it hasn’t been refreshed for a while, so its refresh token
+     * doesn’t expire on a site that rarely calls the Shopify API. Each environment checks at most once an hour.
+     */
+    private function _registerTokenKeepalive(): void
+    {
+        Craft::$app->onAfterRequest(function() {
+            // This runs before the response is sent, so a cache, database, or queue error mustn’t fail the request
+            try {
+                if (!Craft::$app->getIsInstalled() || !Craft::$app->getCache()->add('shopify:token-keepalive-check', true, 3600)) {
+                    return;
+                }
+
+                // Uninstalling the plugin drops its tables before this runs
+                if (!Craft::$app->getDb()->tableExists(Table::ACCESS_TOKENS)) {
+                    return;
+                }
+
+                if ($this->getApi()->isAccessTokenStale()) {
+                    Craft::$app->getQueue()->push(new RefreshAccessToken());
+                }
+            } catch (\Throwable $e) {
+                Craft::warning('Couldn’t check whether the Shopify access token needs a refresh: ' . $e->getMessage(), __METHOD__);
+            }
         });
     }
 

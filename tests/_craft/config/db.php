@@ -1,15 +1,11 @@
 <?php
 
-use craft\helpers\App;
+use craft\config\DbConfig;
 
-return [
-    'dsn' => App::env('DB_DSN') ?: null,
-    'driver' => App::env('DB_DRIVER'),
-    'server' => App::env('DB_SERVER'),
-    'port' => App::env('DB_PORT'),
-    'database' => App::env('DB_DATABASE'),
-    'user' => App::env('DB_USER'),
-    'password' => App::env('DB_PASSWORD'),
-    'schema' => App::env('DB_SCHEMA'),
-    'tablePrefix' => App::env('DB_TABLE_PREFIX'),
-];
+/**
+ * Database Configuration
+ *
+ * The test database is set with CRAFT_DB_* variables in tests/_craft/.env, which Craft reads directly.
+ * They must be CRAFT_DB_* (not DB_*) so they overwrite DDEV's CRAFT_DB_* values, which point at the main database.
+ */
+return DbConfig::create();
