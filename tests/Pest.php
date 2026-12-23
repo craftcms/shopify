@@ -25,6 +25,14 @@ foreach (['CRAFT_DB_DRIVER', 'CRAFT_DB_SERVER', 'CRAFT_DB_DATABASE'] as $name) {
     }
 }
 
+// Craft prefers these over the server and database checked above, and reads secrets before the environment, so
+// refuse to start when they come from anywhere but tests/_craft/.env
+foreach (['CRAFT_DB_DSN', 'CRAFT_DB_URL', 'CRAFT_DB_UNIX_SOCKET', 'CRAFT_SECRETS_PATH'] as $name) {
+    if (!isset($testEnv[$name]) && (getenv($name) !== false || isset($_SERVER[$name]))) {
+        throw new RuntimeException("Unset $name before running the tests, or set it in tests/_craft/.env, so they can’t connect to another database.");
+    }
+}
+
 ini_set('date.timezone', 'UTC');
 date_default_timezone_set('UTC');
 
