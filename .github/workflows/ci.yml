@@ -17,14 +17,24 @@ jobs:
     with:
       craft_version: '5'
       jobs: '["ecs", "phpstan", "prettier"]'
-      notify_slack: true
-      slack_subteam: <!subteam^S01CWPYH9D5>
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
-      slack_webhook_url: ${{ secrets.SLACK_COMMERCE_WEBHOOK_URL }}
   pest:
     name: Pest
     needs: ci
     uses: ./.github/workflows/pest.yml
     with:
       php_versions: '["8.2", "8.3", "8.4"]'
+  # Notify after Pest too, rather than from the shared workflow, which finishes before Pest runs
+  notify-slack:
+    name: Notify Slack
+    needs: [ci, pest]
+    if: ${{ always() && github.event_name != 'pull_request' }}
+    uses: craftcms/.github/.github/workflows/notify-slack.yml@v3
+    with:
+      success: ${{ !contains(needs.*.result, 'failure') }}
+      failure: ${{ contains(needs.*.result, 'failure') }}
+      failure_text_prefix: <!subteam^S01CWPYH9D5>
+    secrets:
+      token: ${{ secrets.GITHUB_TOKEN }}
+      slack_webhook_url: ${{ secrets.SLACK_COMMERCE_WEBHOOK_URL }}
