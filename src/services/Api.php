@@ -612,7 +612,9 @@ class Api extends Component
      */
     public function getGqlClient(): GraphqlClient
     {
-        if ($this->_accessTokenExpiresAt !== null && $this->_expiresSoon($this->_accessTokenExpiresAt)) {
+        // Only reconnect once the token has expired. query() has just connected, and a refresh that failed there
+        // left a token that’s due for a refresh but still works, so trying again here would only repeat the failure.
+        if ($this->_accessTokenExpiresAt !== null && $this->_accessTokenExpiresAt <= time()) {
             $this->connect();
         }
 
@@ -711,8 +713,13 @@ class Api extends Component
         // Web requests, like webhooks that Shopify gives five seconds, keep using a token that still works and leave
         // the refresh to the queue
         if ($expiresAt > time() && $this->_isWebRequest()) {
-            if (Craft::$app->getCache()->add('shopify:token-refresh-queued', true, self::TOKEN_REFRESH_LEEWAY)) {
-                Craft::$app->getQueue()->push(new RefreshAccessToken());
+            // The token still works, so failing to queue its refresh mustn’t stop this request
+            try {
+                if (Craft::$app->getCache()->add('shopify:token-refresh-queued', true, self::TOKEN_REFRESH_LEEWAY)) {
+                    Craft::$app->getQueue()->push(new RefreshAccessToken());
+                }
+            } catch (\Throwable $e) {
+                Craft::warning('Couldn’t queue a refresh of the Shopify access token: ' . $e->getMessage(), __METHOD__);
             }
 
             $this->_accessTokenExpiresAt = $expiresAt;

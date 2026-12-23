@@ -439,17 +439,22 @@ class Plugin extends BasePlugin
     private function _registerTokenKeepalive(): void
     {
         Craft::$app->onAfterRequest(function() {
-            if (!Craft::$app->getIsInstalled() || !Craft::$app->getCache()->add('shopify:token-keepalive-check', true, 3600)) {
-                return;
-            }
+            // This runs before the response is sent, so a cache, database, or queue error mustn’t fail the request
+            try {
+                if (!Craft::$app->getIsInstalled() || !Craft::$app->getCache()->add('shopify:token-keepalive-check', true, 3600)) {
+                    return;
+                }
 
-            // Uninstalling the plugin drops its tables before this runs
-            if (!Craft::$app->getDb()->tableExists(Table::ACCESS_TOKENS)) {
-                return;
-            }
+                // Uninstalling the plugin drops its tables before this runs
+                if (!Craft::$app->getDb()->tableExists(Table::ACCESS_TOKENS)) {
+                    return;
+                }
 
-            if ($this->getApi()->isAccessTokenStale()) {
-                Craft::$app->getQueue()->push(new RefreshAccessToken());
+                if ($this->getApi()->isAccessTokenStale()) {
+                    Craft::$app->getQueue()->push(new RefreshAccessToken());
+                }
+            } catch (\Throwable $e) {
+                Craft::warning('Couldn’t check whether the Shopify access token needs a refresh: ' . $e->getMessage(), __METHOD__);
             }
         });
     }

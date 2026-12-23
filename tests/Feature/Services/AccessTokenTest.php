@@ -251,6 +251,20 @@ class AccessTokenTest extends TestCase
         self::assertSame('access-2', $this->_requests[2]['request']->getHeaderLine('X-Shopify-Access-Token'));
     }
 
+    public function testQueryDoesntRepeatAFailedRefreshBeforeSendingTheQuery(): void
+    {
+        // Due for a refresh but still valid, so the query goes ahead with it after the refresh fails
+        $this->_saveToken('access-1', 'refresh-1', expiresIn: 60);
+        $this->_mockResponses([
+            new Response(503),
+            new Response(200, [], '{"data":{"shop":{"name":"Test shop"}}}'),
+        ]);
+
+        self::assertSame(['name' => 'Test shop'], $this->_api()->query('{ shop { name } }'));
+        self::assertCount(2, $this->_requests);
+        self::assertSame('access-1', $this->_requests[1]['request']->getHeaderLine('X-Shopify-Access-Token'));
+    }
+
     public function testUpgradeExchangesTheNonExpiringToken(): void
     {
         $record = new AccessToken();

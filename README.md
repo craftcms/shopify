@@ -201,8 +201,11 @@ php craft shopify/token/refresh
 
 #### Reconnecting
 
-If Shopify rejects the refresh token (for example, because the app was uninstalled or its client secret was rotated), users with access to the Shopify section see an alert in the control panel, and the plugin logs the reason.
+If Shopify rejects the refresh token (for example, because the app was uninstalled), users with access to the Shopify section see an alert in the control panel, and the plugin logs the reason.
 Authorize the app again by repeating the [installation steps](#install-in-a-store) to reconnect.
+
+If you rotate the app’s client secret, update `SHOPIFY_CLIENT_SECRET` right away.
+Shopify refuses refreshes signed with the old secret, so the plugin logs an error and stops syncing once the access token expires, then picks up again with the new secret.
 
 ### Set up Webhooks
 
