@@ -153,14 +153,16 @@ class ProcessBulkOperationData extends BaseBatchedJob implements RetryableJobInt
         $record->data = $item;
         $record->parentId = $item['__parentId'] ?? null;
         $record->position = $this->objectCount > 0 ? $this->objectCount - 1 - $this->itemOffset : null;
-        $record->bulkOperationGid = $this->bulkOperationShopifyGid;
+        if ($this->_tracksBulkOperation()) {
+            $record->bulkOperationGid = $this->bulkOperationShopifyGid;
+        }
         $record->save();
 
         // Process the data based on the type
         if ($record->type === 'Product') {
             // A product’s children come after it in the file, which is read in reverse, so they’ve all been saved by
             // now. Delete the ones this operation didn’t save, so the product isn’t saved with data Shopify removed.
-            if ($this->clearData === BulkOperationRecord::CLEAR_DATA_ALL) {
+            if ($this->clearData === BulkOperationRecord::CLEAR_DATA_ALL && $this->_tracksBulkOperation()) {
                 $childGids = ShopifyData::find()->select('shopifyGid')->where(['parentId' => $item['id']])->column();
                 ShopifyData::deleteAll([
                     'and',
@@ -171,6 +173,15 @@ class ProcessBulkOperationData extends BaseBatchedJob implements RetryableJobInt
 
             Plugin::getInstance()->getProducts()->createOrUpdateProduct($item);
         }
+    }
+
+    /**
+     * Returns whether data rows record the bulk operation that saved them, which they can’t until `craft up` adds the
+     * column. Queue workers can run the new code before that.
+     */
+    private function _tracksBulkOperation(): bool
+    {
+        return ShopifyData::getTableSchema()->getColumn('bulkOperationGid') !== null;
     }
 
     /**
@@ -203,8 +214,13 @@ class ProcessBulkOperationData extends BaseBatchedJob implements RetryableJobInt
 
         Plugin::getInstance()->getBulkOperations()->saveBulkOperation($bulkOperation, false);
 
-        // Clear a single product’s data if requested. Clearing all data waits until every item is saved (see after()).
-        if (!in_array($this->clearData, [BulkOperationRecord::CLEAR_DATA_NONE, BulkOperationRecord::CLEAR_DATA_ALL], true)) {
+        // Clear a single product’s data if requested. Clearing all data waits until every item is saved (see after()),
+        // unless the rows can’t record which operation saved them yet.
+        if ($this->clearData === BulkOperationRecord::CLEAR_DATA_ALL) {
+            if (!$this->_tracksBulkOperation()) {
+                ShopifyData::deleteAll();
+            }
+        } elseif ($this->clearData !== BulkOperationRecord::CLEAR_DATA_NONE) {
             Plugin::getInstance()->getProducts()->deleteShopifyDataByShopifyGid($this->clearData);
         }
     }
@@ -247,7 +263,7 @@ class ProcessBulkOperationData extends BaseBatchedJob implements RetryableJobInt
 
         // Delete the data that this operation didn’t save, now that it has saved everything else. Deleting it
         // up front would hide products from queries until their data was saved again.
-        if ($this->clearData === BulkOperationRecord::CLEAR_DATA_ALL) {
+        if ($this->clearData === BulkOperationRecord::CLEAR_DATA_ALL && $this->_tracksBulkOperation()) {
             ShopifyData::deleteAll($this->_notSavedByThisOperation());
         }
 
