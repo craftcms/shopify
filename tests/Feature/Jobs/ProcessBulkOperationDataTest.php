@@ -605,6 +605,53 @@ class ProcessBulkOperationDataTest extends TestCase
         self::assertNotNull($this->_findProduct($productGid));
     }
 
+    /**
+     * A full sync can span a deploy: batches queued by 8.4, or before `craft up`, save rows without a bulk
+     * operation ID, and the batches after them mustn't delete those rows as stale.
+     */
+    public function testFullSyncThatStartedWithoutTrackingKeepsItsEarlierBatches(): void
+    {
+        $queue = new RecordingQueue();
+        $this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all', batchSize: 10)->execute($queue);
+
+        // What the first batch would have left behind on the earlier code
+        Db::update(\craft\shopify\db\Table::DATA, ['bulkOperationGid' => null]);
+        $next = $queue->popJob();
+        $next->trackingSavedData = false;
+
+        do {
+            $next->execute($queue);
+        } while ($next = $queue->popJob());
+
+        self::assertSame(60, (int)ShopifyData::find()->count());
+        self::assertNotNull($this->_findProduct('gid://shopify/Product/6656149192755'));
+    }
+
+    /**
+     * The queue runs a batch again when its worker dies before the queue records it as done. A last batch that runs
+     * again after a newer sync saved its data mustn't delete that data.
+     */
+    public function testLastBatchRunAgainAfterItsOperationFinishedChangesNothing(): void
+    {
+        $queue = new RecordingQueue();
+        $this->_makeExecutableJob($this->_copyFixtureToTempFile(), 60, 'all', batchSize: 10)->execute($queue);
+        $lastBatch = null;
+
+        while ($next = $queue->popJob()) {
+            $lastBatch = unserialize(serialize($next));
+            $next->execute($queue);
+        }
+
+        $newerGid = 'gid://shopify/BulkOperation/newer-001';
+        Db::update(\craft\shopify\db\Table::DATA, ['bulkOperationGid' => $newerGid]);
+
+        // The first run deleted its data file
+        copy($this->_fixturePath(), $lastBatch->tempFilePath);
+        $lastBatch->execute(new RecordingQueue());
+
+        self::assertSame(60, (int)ShopifyData::find()->where(['bulkOperationGid' => $newerGid])->count());
+    }
+
     public function testBeforeClearDataNoneDoesNotDeleteShopifyData(): void
     {
         \Yii::$app->db->createCommand()->insert(\craft\shopify\db\Table::DATA, [
