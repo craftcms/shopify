@@ -147,6 +147,37 @@ class AccessTokenTest extends TestCase
         self::assertSame('unauthorized - Oauth error invalid_grant', $this->_api()->getAccessTokenRecord()->lastError);
     }
 
+    public function testRefreshErrorWithoutAnOauthErrorCodeKeepsTheToken(): void
+    {
+        // A 401 that doesn't say the refresh token is invalid, such as one from a proxy, may go away
+        $this->_saveToken('access-1', 'refresh-1', expiresIn: 60);
+        $this->_mockResponses([
+            new Response(401, ['Content-Type' => 'text/html'], '<!DOCTYPE html><html><head><title>401 Unauthorized</title></head><body></body></html>'),
+            $this->_tokenResponse('access-2', 'refresh-2'),
+        ]);
+
+        self::assertSame('access-1', $this->_api()->getAccessToken());
+        self::assertNull($this->_api()->getAccessTokenRecord()->lastError);
+        self::assertNull($this->_api()->getAccessTokenProblem());
+
+        // The next attempt still refreshes
+        Plugin::getInstance()->set('api', Api::class);
+        self::assertSame('access-2', $this->_api()->getAccessToken());
+    }
+
+    public function testTokenEncryptedWithAnotherSecurityKeyIsNeitherUsedNorRefreshed(): void
+    {
+        // Due for a refresh, which would otherwise send Shopify an empty refresh token and record it as rejected
+        $this->_saveToken('access-1', 'refresh-1', expiresIn: 60);
+        Craft::$app->getConfig()->getGeneral()->securityKey = 'another-environments-key';
+        $this->_mockResponses([]);
+
+        self::assertNull($this->_api()->getAccessToken());
+        self::assertStringContainsString('security key', $this->_api()->getAccessTokenProblem());
+        self::assertNull($this->_api()->getAccessTokenRecord()->lastError);
+        self::assertCount(0, $this->_requests);
+    }
+
     public function testServerErrorDuringRefreshKeepsUsingTheUnexpiredToken(): void
     {
         $this->_saveToken('access-1', 'refresh-1', expiresIn: 60);

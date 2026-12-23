@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Token akses ini sudah memiliki masa berlaku terbatas.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Token akses ini milik aplikasi Shopify lain. Otorisasi lingkungan ini dengan aplikasi Shopify-nya sendiri.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Token akses ini milik {url}. Otorisasi lingkungan ini dengan aplikasi Shopify-nya sendiri.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Token akses tidak dapat didekripsi dengan kunci keamanan lingkungan ini. Otorisasi lingkungan ini dengan aplikasi Shopify-nya sendiri, atau gunakan kunci keamanan lingkungan yang mengotorisasinya.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Tidak ada token akses untuk ditingkatkan. Otorisasi aplikasi sebagai gantinya.',
     'This environment now uses the access token.' => 'Lingkungan ini sekarang menggunakan token akses tersebut.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Lingkungan ini menggunakan token akses yang tidak pernah kedaluwarsa. Tingkatkan menjadi token dengan masa berlaku terbatas, yang disegarkan otomatis oleh plugin.',

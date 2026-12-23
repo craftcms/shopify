@@ -705,7 +705,7 @@ class Api extends Component
 
         if (!$this->_expiresSoon($expiresAt)) {
             $this->_accessTokenExpiresAt = $expiresAt;
-            return StringHelper::decdec($record->accessToken);
+            return $this->_decrypt($record->accessToken);
         }
 
         // Web requests, like webhooks that Shopify gives five seconds, keep using a token that still works and leave
@@ -716,7 +716,7 @@ class Api extends Component
             }
 
             $this->_accessTokenExpiresAt = $expiresAt;
-            return StringHelper::decdec($record->accessToken);
+            return $this->_decrypt($record->accessToken);
         }
 
         return $this->refreshAccessToken();
@@ -754,7 +754,7 @@ class Api extends Component
                 return null;
             }
 
-            $accessToken = StringHelper::decdec($record->accessToken);
+            $accessToken = $this->_decrypt($record->accessToken);
             $expiresAt = $this->_timestamp($record->expiresAt);
 
             if (!$force && $accessToken !== $rejectedToken && !$this->_expiresSoon($expiresAt)) {
@@ -772,12 +772,13 @@ class Api extends Component
             try {
                 return $this->_requestToken(Plugin::getInstance()->getSettings()->getHostName(true), [
                     'grant_type' => 'refresh_token',
-                    'refresh_token' => StringHelper::decdec($record->refreshToken),
+                    'refresh_token' => $this->_decrypt($record->refreshToken),
                 ], timeout: $requestTimeout);
             } catch (ClientException $e) {
-                // Shopify returns 401 for every refresh token it won’t accept again: expired, already replaced,
-                // revoked, or belonging to an app that was uninstalled or had its secret rotated.
-                if ($e->getResponse()->getStatusCode() === 401) {
+                // Shopify answers 401 with `invalid_grant` or `invalid_request` for a refresh token it won’t accept
+                // again: expired, already replaced, or revoked. Other errors, such as the 400 for a client secret
+                // that was just rotated, may go away, so they don’t stop further refreshes.
+                if ($e->getResponse()->getStatusCode() === 401 && in_array($this->_errorCode($e), ['invalid_grant', 'invalid_request'], true)) {
                     $record->lastError = $this->_errorDescription($e);
                     $record->save(false);
                     Craft::error('Shopify rejected the refresh token, so the app must be authorized again: ' . $record->lastError, __METHOD__);
@@ -807,7 +808,7 @@ class Api extends Component
             return null;
         }
 
-        $accessToken = StringHelper::decdec($record->accessToken);
+        $accessToken = $this->_decrypt($record->accessToken);
         $expiresAt = $this->_timestamp($record->expiresAt);
 
         if ($accessToken === $rejectedToken || $expiresAt === null || $expiresAt <= time()) {
@@ -944,6 +945,10 @@ class Api extends Component
             return Craft::t('shopify', 'The access token belongs to {url}. Authorize this environment with its own Shopify app.', ['url' => $record->siteUrl]);
         }
 
+        if (!$this->_canDecrypt($record)) {
+            return Craft::t('shopify', 'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.');
+        }
+
         return null;
     }
 
@@ -960,6 +965,7 @@ class Api extends Component
         return $record?->isExpiring()
             && !$record->lastError
             && (!$record->clientId || $record->clientId === Plugin::getInstance()->getSettings()->getClientId(true))
+            && $this->_canDecrypt($record)
             && $this->isAccessTokenFromAnotherSite($record);
     }
 
@@ -1110,6 +1116,40 @@ class Api extends Component
     private function _dbDate(int $timestamp): string
     {
         return Db::prepareDateForDb(new \DateTime('@' . $timestamp));
+    }
+
+    /**
+     * Decrypts a stored token. Returns null when it was encrypted with another security key, rather than the empty
+     * string that would otherwise be sent to Shopify.
+     */
+    private function _decrypt(?string $value): ?string
+    {
+        return $value ? (StringHelper::decdec($value) ?: null) : null;
+    }
+
+    private function _canDecrypt(AccessToken $record): bool
+    {
+        return $this->_decrypt($record->accessToken) !== null && $this->_decrypt($record->refreshToken) !== null;
+    }
+
+    /**
+     * Returns the OAuth error code from a token endpoint error, such as `invalid_grant`.
+     */
+    private function _errorCode(ClientException $e): ?string
+    {
+        $body = (string)$e->getResponse()->getBody();
+        $json = json_decode($body, true);
+
+        if (is_array($json) && is_string($json['error'] ?? null)) {
+            return $json['error'];
+        }
+
+        // Shopify usually answers with an HTML page titled like “unauthorized - Oauth error invalid_grant”
+        if (preg_match('/<title>[^<]*Oauth error (\w+)/i', $body, $match)) {
+            return $match[1];
+        }
+
+        return null;
     }
 
     private function _errorDescription(ClientException $e): string

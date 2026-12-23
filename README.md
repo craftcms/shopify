@@ -184,6 +184,10 @@ Press **Use this token here** in **Shopify** → **Settings** to keep using the 
 > Set your primary site’s base URL from an environment variable, like `$PRIMARY_SITE_URL`, rather than the `@web` alias.
 > Craft resolves `@web` from the incoming request, so console commands and queue jobs can’t use it to tell environments apart, and the plugin falls back to comparing only the app’s client ID.
 
+The tokens are encrypted with Craft’s [security key](https://craftcms.com/docs/5.x/reference/config/general.html#securitykey).
+If you change an environment’s `CRAFT_SECURITY_KEY`, or copy a database into an environment with a different one, the control panel shows **The access token can’t be decrypted with this environment’s security key**.
+Restore the previous key, or authorize the app again.
+
 #### Keep Quiet Sites Connected
 
 The refresh token expires if it isn’t used for 90 days.

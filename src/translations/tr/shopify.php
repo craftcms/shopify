@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Erişim belirtecinin zaten bir geçerlilik süresi var.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Erişim belirteci farklı bir Shopify uygulamasına ait. Bu ortamı kendi Shopify uygulamasıyla yetkilendirin.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Erişim belirteci {url} adresine ait. Bu ortamı kendi Shopify uygulamasıyla yetkilendirin.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Erişim belirtecinin şifresi bu ortamın güvenlik anahtarıyla çözülemiyor. Bu ortamı kendi Shopify uygulamasıyla yetkilendirin veya belirteci yetkilendiren ortamın güvenlik anahtarını kullanın.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Yükseltilecek erişim belirteci yok. Bunun yerine uygulamayı yetkilendirin.',
     'This environment now uses the access token.' => 'Bu ortam artık erişim belirtecini kullanıyor.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Bu ortam, süresi hiç dolmayan bir erişim belirteci kullanıyor. Belirteci, eklentinin otomatik olarak yenilediği süreli bir belirtece yükseltin.',

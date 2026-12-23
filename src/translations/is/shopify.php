@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Aðgangstáknið er nú þegar tákn sem rennur út.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Aðgangstáknið tilheyrir öðru Shopify-appi. Heimilaðu þetta umhverfi með eigin Shopify-appi.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Aðgangstáknið tilheyrir {url}. Heimilaðu þetta umhverfi með eigin Shopify-appi.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Ekki er hægt að afkóða aðgangstáknið með öryggislykli þessa umhverfis. Heimilaðu þetta umhverfi með eigin Shopify-appi, eða notaðu öryggislykil umhverfisins sem heimilaði það.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Það er ekkert aðgangstákn til að uppfæra. Heimilaðu appið í staðinn.',
     'This environment now uses the access token.' => 'Þetta umhverfi notar nú aðgangstáknið.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Þetta umhverfi notar aðgangstákn sem rennur aldrei út. Uppfærðu það í tákn sem rennur út og viðbótin endurnýjar sjálfkrafa.',

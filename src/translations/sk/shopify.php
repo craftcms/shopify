@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Prístupový token už má obmedzenú platnosť.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Prístupový token patrí inej aplikácii Shopify. Autorizujte toto prostredie vlastnou aplikáciou Shopify.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Prístupový token patrí webu {url}. Autorizujte toto prostredie vlastnou aplikáciou Shopify.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Prístupový token nemožno dešifrovať bezpečnostným kľúčom tohto prostredia. Autorizujte toto prostredie vlastnou aplikáciou Shopify alebo použite bezpečnostný kľúč prostredia, ktoré token autorizovalo.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Neexistuje žiadny prístupový token na inováciu. Namiesto toho autorizujte aplikáciu.',
     'This environment now uses the access token.' => 'Toto prostredie teraz používa prístupový token.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Toto prostredie používa prístupový token, ktorého platnosť nikdy nevyprší. Inovujte ho na token s obmedzenou platnosťou, ktorý plugin automaticky obnovuje.',

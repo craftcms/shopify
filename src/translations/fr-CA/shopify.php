@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Le jeton d’accès est déjà un jeton à expiration.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Le jeton d’accès appartient à une autre application Shopify. Autorisez cet environnement avec sa propre application Shopify.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Le jeton d’accès appartient à {url}. Autorisez cet environnement avec sa propre application Shopify.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Le jeton d’accès ne peut pas être déchiffré avec la clé de sécurité de cet environnement. Autorisez cet environnement avec sa propre application Shopify, ou utilisez la clé de sécurité de l’environnement qui l’a autorisé.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Il n’y a aucun jeton d’accès à mettre à niveau. Autorisez plutôt l’application.',
     'This environment now uses the access token.' => 'Cet environnement utilise désormais le jeton d’accès.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Cet environnement utilise un jeton d’accès qui n’expire jamais. Mettez-le à niveau vers un jeton à expiration, que le plugiciel actualise automatiquement.',

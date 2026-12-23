@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'โทเคนการเข้าถึงเป็นแบบมีวันหมดอายุอยู่แล้ว',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'โทเคนการเข้าถึงเป็นของแอป Shopify อื่น โปรดอนุญาตสภาพแวดล้อมนี้ด้วยแอป Shopify ของตัวเอง',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'โทเคนการเข้าถึงเป็นของ {url} โปรดอนุญาตสภาพแวดล้อมนี้ด้วยแอป Shopify ของตัวเอง',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'ไม่สามารถถอดรหัสโทเคนการเข้าถึงด้วยคีย์ความปลอดภัยของสภาพแวดล้อมนี้ได้ โปรดอนุญาตสภาพแวดล้อมนี้ด้วยแอป Shopify ของตัวเอง หรือใช้คีย์ความปลอดภัยของสภาพแวดล้อมที่อนุญาตโทเคนนี้',
     'There’s no access token to upgrade. Authorize the app instead.' => 'ไม่มีโทเคนการเข้าถึงให้อัปเกรด โปรดอนุญาตแอปแทน',
     'This environment now uses the access token.' => 'ตอนนี้สภาพแวดล้อมนี้ใช้โทเคนการเข้าถึงนี้แล้ว',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'สภาพแวดล้อมนี้ใช้โทเคนการเข้าถึงที่ไม่มีวันหมดอายุ โปรดอัปเกรดเป็นโทเคนแบบมีวันหมดอายุ ซึ่งปลั๊กอินจะรีเฟรชให้โดยอัตโนมัติ',

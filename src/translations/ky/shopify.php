@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Кирүү токенинин мөөнөтү буга чейин эле чектелген.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Кирүү токени башка Shopify колдонмосуна таандык. Бул чөйрөнү өзүнүн Shopify колдонмосу менен авторизациялаңыз.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Кирүү токени {url} сайтына таандык. Бул чөйрөнү өзүнүн Shopify колдонмосу менен авторизациялаңыз.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Кирүү токенин бул чөйрөнүн коопсуздук ачкычы менен чечмелөө мүмкүн эмес. Бул чөйрөнү өзүнүн Shopify колдонмосу менен авторизациялаңыз же аны авторизациялаган чөйрөнүн коопсуздук ачкычын колдонуңуз.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Өркүндөтө турган кирүү токени жок. Анын ордуна колдонмону авторизациялаңыз.',
     'This environment now uses the access token.' => 'Бул чөйрө эми сакталган кирүү токенин колдонот.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Бул чөйрө мөөнөтү эч качан бүтпөгөн кирүү токенин колдонот. Аны плагин автоматтык түрдө жаңыртып турган, мөөнөтү чектелген токенге өркүндөтүңүз.',

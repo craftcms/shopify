@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Токен доступу вже має обмежений термін дії.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Токен доступу належить іншому застосунку Shopify. Авторизуйте це середовище за допомогою його власного застосунку Shopify.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Токен доступу належить сайту {url}. Авторизуйте це середовище за допомогою його власного застосунку Shopify.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Не вдається розшифрувати токен доступу ключем безпеки цього середовища. Авторизуйте це середовище за допомогою його власного застосунку Shopify або використайте ключ безпеки середовища, яке його авторизувало.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Немає токена доступу для перевипуску. Натомість авторизуйте застосунок.',
     'This environment now uses the access token.' => 'Тепер це середовище використовує збережений токен доступу.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Це середовище використовує безстроковий токен доступу. Перевипустіть його як токен з обмеженим терміном дії, який плагін оновлюватиме автоматично.',
