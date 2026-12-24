@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Il token di accesso è già un token con scadenza.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Il token di accesso appartiene a un’altra app Shopify. Autorizza questo ambiente con una propria app Shopify.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Il token di accesso appartiene a {url}. Autorizza questo ambiente con una propria app Shopify.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Il token di accesso non può essere decifrato con la chiave di sicurezza di questo ambiente. Autorizza questo ambiente con una propria app Shopify o usa la chiave di sicurezza dell’ambiente che lo ha autorizzato.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Non c’è nessun token di accesso di cui eseguire l’upgrade. Autorizza invece l’app.',
     'This environment now uses the access token.' => 'Questo ambiente ora usa il token di accesso.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Questo ambiente usa un token di accesso che non scade mai. Esegui l’upgrade a un token con scadenza, che il plugin rinnova automaticamente.',

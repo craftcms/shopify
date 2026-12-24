@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'このアクセストークンはすでに有効期限付きです。',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'このアクセストークンは別の Shopify アプリのものです。この環境を専用の Shopify アプリで認可してください。',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'このアクセストークンは {url} のものです。この環境を専用の Shopify アプリで認可してください。',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'この環境のセキュリティキーではアクセストークンを復号できません。この環境を専用の Shopify アプリで認可するか、トークンを認可した環境のセキュリティキーを使用してください。',
     'There’s no access token to upgrade. Authorize the app instead.' => 'アップグレードするアクセストークンがありません。代わりにアプリを認可してください。',
     'This environment now uses the access token.' => 'この環境でこのアクセストークンを使用するようになりました。',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'この環境では有効期限のないアクセストークンを使用しています。プラグインが自動的に更新する有効期限付きのトークンにアップグレードしてください。',

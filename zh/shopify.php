@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => '该访问令牌已经是会过期的令牌。',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => '该访问令牌属于另一个 Shopify 应用。请使用此环境专属的 Shopify 应用为其授权。',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => '该访问令牌属于 {url}。请使用此环境专属的 Shopify 应用为其授权。',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => '无法使用此环境的安全密钥解密该访问令牌。请使用此环境专属的 Shopify 应用为其授权，或使用授权该令牌的环境的安全密钥。',
     'There’s no access token to upgrade. Authorize the app instead.' => '没有可升级的访问令牌。请改为授权应用。',
     'This environment now uses the access token.' => '此环境现在使用该访问令牌。',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => '此环境使用的访问令牌永不过期。请将其升级为会过期的令牌，插件会自动刷新该令牌。',

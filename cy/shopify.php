@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Mae’r tocyn mynediad eisoes yn docyn sy’n dod i ben.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Mae’r tocyn mynediad yn perthyn i ap Shopify gwahanol. Awdurdodwch yr amgylchedd hwn gyda’i ap Shopify ei hun.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Mae’r tocyn mynediad yn perthyn i {url}. Awdurdodwch yr amgylchedd hwn gyda’i ap Shopify ei hun.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Does dim modd dadgryptio’r tocyn mynediad gydag allwedd ddiogelwch yr amgylchedd hwn. Awdurdodwch yr amgylchedd hwn gyda’i ap Shopify ei hun, neu defnyddiwch allwedd ddiogelwch yr amgylchedd a’i hawdurdododd.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Does dim tocyn mynediad i’w uwchraddio. Awdurdodwch yr ap yn lle hynny.',
     'This environment now uses the access token.' => 'Mae’r amgylchedd hwn bellach yn defnyddio’r tocyn mynediad.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Mae’r amgylchedd hwn yn defnyddio tocyn mynediad nad yw byth yn dod i ben. Uwchraddiwch ef i docyn sy’n dod i ben, y bydd yr ategyn yn ei adnewyddu’n awtomatig.',

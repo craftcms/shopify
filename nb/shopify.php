@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Tilgangstokenet er allerede et token som utløper.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Tilgangstokenet tilhører en annen Shopify-app. Autoriser dette miljøet med en egen Shopify-app.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Tilgangstokenet tilhører {url}. Autoriser dette miljøet med en egen Shopify-app.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Tilgangstokenet kan ikke dekrypteres med sikkerhetsnøkkelen til dette miljøet. Autoriser dette miljøet med en egen Shopify-app, eller bruk sikkerhetsnøkkelen til miljøet som autoriserte det.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Det finnes ikke noe tilgangstoken å oppgradere. Autoriser appen i stedet.',
     'This environment now uses the access token.' => 'Dette miljøet bruker nå tilgangstokenet.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Dette miljøet bruker et tilgangstoken som aldri utløper. Oppgrader det til et token som utløper, og som programtillegget fornyer automatisk.',

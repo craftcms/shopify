@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => '이미 만료 기한이 있는 액세스 토큰입니다.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => '이 액세스 토큰은 다른 Shopify 앱의 토큰입니다. 이 환경 전용 Shopify 앱으로 이 환경에 권한을 부여하십시오.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => '이 액세스 토큰은 {url}의 토큰입니다. 이 환경 전용 Shopify 앱으로 이 환경에 권한을 부여하십시오.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => '이 환경의 보안 키로 액세스 토큰을 복호화할 수 없습니다. 이 환경 전용 Shopify 앱으로 이 환경에 권한을 부여하거나, 토큰에 권한을 부여한 환경의 보안 키를 사용하십시오.',
     'There’s no access token to upgrade. Authorize the app instead.' => '업그레이드할 액세스 토큰이 없습니다. 대신 앱에 권한을 부여하십시오.',
     'This environment now uses the access token.' => '이제 이 환경에서 이 액세스 토큰을 사용합니다.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => '이 환경은 만료되지 않는 액세스 토큰을 사용하고 있습니다. 플러그인이 자동으로 갱신하는 만료 기한이 있는 토큰으로 업그레이드하십시오.',

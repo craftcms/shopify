@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'رمز الوصول محدود الصلاحية بالفعل.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'ينتمي رمز الوصول إلى تطبيق Shopify مختلف. فوّض هذه البيئة باستخدام تطبيق Shopify خاص بها.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'ينتمي رمز الوصول إلى {url}. فوّض هذه البيئة باستخدام تطبيق Shopify خاص بها.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'لا يمكن فك تشفير رمز الوصول باستخدام مفتاح الأمان لهذه البيئة. فوّض هذه البيئة باستخدام تطبيق Shopify خاص بها، أو استخدم مفتاح الأمان للبيئة التي فوّضته.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'لا يوجد رمز وصول لترقيته. فوّض التطبيق بدلاً من ذلك.',
     'This environment now uses the access token.' => 'تستخدم هذه البيئة رمز الوصول الآن.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'تستخدم هذه البيئة رمز وصول لا تنتهي صلاحيته أبدًا. قم بترقيته إلى رمز محدود الصلاحية يجدّده الملحق تلقائيًا.',

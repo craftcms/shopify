@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'אסימון הגישה כבר מוגבל בזמן.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'אסימון הגישה שייך לאפליקציית Shopify אחרת. אשר את הסביבה הזאת עם אפליקציית Shopify משלה.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'אסימון הגישה שייך ל-{url}. אשר את הסביבה הזאת עם אפליקציית Shopify משלה.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'לא ניתן לפענח את אסימון הגישה עם מפתח האבטחה של הסביבה הזאת. אשר את הסביבה הזאת עם אפליקציית Shopify משלה, או השתמש במפתח האבטחה של הסביבה שאישרה אותו.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'אין אסימון גישה לשדרוג. במקום זאת, אשר את האפליקציה.',
     'This environment now uses the access token.' => 'הסביבה הזאת משתמשת כעת באסימון הגישה.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'הסביבה הזאת משתמשת באסימון גישה שתוקפו לעולם אינו פג. שדרג אותו לאסימון מוגבל בזמן, שהתוסף מרענן אוטומטית.',

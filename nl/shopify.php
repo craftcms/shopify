@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'Het toegangstoken is al een verlopend token.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'Het toegangstoken hoort bij een andere Shopify-app. Autoriseer deze omgeving met een eigen Shopify-app.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'Het toegangstoken hoort bij {url}. Autoriseer deze omgeving met een eigen Shopify-app.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'Het toegangstoken kan niet worden ontsleuteld met de beveiligingssleutel van deze omgeving. Autoriseer deze omgeving met een eigen Shopify-app, of gebruik de beveiligingssleutel van de omgeving die het heeft geautoriseerd.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Er is geen toegangstoken om te upgraden. Autoriseer in plaats daarvan de app.',
     'This environment now uses the access token.' => 'Deze omgeving gebruikt nu het toegangstoken.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Deze omgeving gebruikt een toegangstoken dat nooit verloopt. Upgrade het naar een verlopend token, dat de plug-in automatisch vernieuwt.',

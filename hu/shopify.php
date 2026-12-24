@@ -137,6 +137,7 @@ return [
     'The access token already expires.' => 'A hozzáférési token már lejárati idővel rendelkezik.',
     'The access token belongs to a different Shopify app. Authorize this environment with its own Shopify app.' => 'A hozzáférési token egy másik Shopify-alkalmazáshoz tartozik. Engedélyezze ezt a környezetet a saját Shopify-alkalmazásával.',
     'The access token belongs to {url}. Authorize this environment with its own Shopify app.' => 'A hozzáférési token ehhez tartozik: {url}. Engedélyezze ezt a környezetet a saját Shopify-alkalmazásával.',
+    'The access token can’t be decrypted with this environment’s security key. Authorize this environment with its own Shopify app, or use the security key of the environment that authorized it.' => 'A hozzáférési token nem fejthető vissza ennek a környezetnek a biztonsági kulcsával. Engedélyezze ezt a környezetet a saját Shopify-alkalmazásával, vagy használja annak a környezetnek a biztonsági kulcsát, amely engedélyezte.',
     'There’s no access token to upgrade. Authorize the app instead.' => 'Nincs átállítható hozzáférési token. Ehelyett engedélyezze az alkalmazást.',
     'This environment now uses the access token.' => 'Ez a környezet mostantól ezt a hozzáférési tokent használja.',
     'This environment uses an access token that never expires. Upgrade it to an expiring token, which the plugin refreshes automatically.' => 'Ez a környezet soha le nem járó hozzáférési tokent használ. Állítsa át lejáró tokenre, amelyet a bővítmény automatikusan megújít.',
